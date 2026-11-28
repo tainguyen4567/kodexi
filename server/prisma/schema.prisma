@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  // directUrl = env("DIRECT_URL") // Bỏ comment nếu dùng Supabase/Neon Connection Pooling
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String?
+  passwordHash String?  @map("password_hash") // Nullable để hỗ trợ Google OAuth ở Sprint 3
+  googleId     String?  @unique @map("google_id")
+  role         Role     @default(CUSTOMER)
+  avatarUrl    String?  @map("avatar_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  orders Order[]
+  posts  Post[]
+
+  @@map("users")
+}
+
+model Product {
+  id            String   @id @default(uuid())
+  title         String
+  slug          String   @unique
+  tagline       String?
+  description   String   @db.Text
+  price         Int      @default(0) // Đơn vị: VND (0 = Lead Magnet miễn phí)
+  originalPrice Int?     @map("original_price")
+  isFree        Boolean  @default(false) @map("is_free")
+  thumbnailUrl  String?  @map("thumbnail_url")
+  previewUrl    String?  @map("preview_url") // Link demo live
+  techStack     String[] @default([]) @map("tech_stack")
+  features      String[] @default([])
+  storageKey    String?  @map("storage_key") // Key file .zip trên Private R2 / Supabase Storage
+  version       String   @default("1.0.0")
+  downloadCount Int      @default(0) @map("download_count")
+  isPublished   Boolean  @default(true) @map("is_published")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  orders Order[]
+
+  @@index([slug])
+  @@index([isPublished])
+  @@map("products")
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  orderCode         String      @unique @map("order_code") // VD: KDX839201 (dùng làm nội dung CK VietQR)
+  userId            String?     @map("user_id")
+  customerEmail     String      @map("customer_email")
+  customerName      String?     @map("customer_name")
+  productId         String      @map("product_id")
+  couponId          String?     @map("coupon_id")
+  originalAmount    Int         @map("original_amount")
+  discountAmount    Int         @default(0) @map("discount_amount")
+  finalAmount       Int         @map("final_amount")
+  status            OrderStatus @default(PENDING)
+  paymentMethod     String      @default("VIETQR") @map("payment_method")
+  bankTransactionId String?     @unique @map("bank_transaction_id") // Chống xử lý trùng lặp Webhook
+  paidAt            DateTime?   @map("paid_at")
+  downloadToken     String?     @unique @map("download_token")
+  downloadExpiresAt DateTime?   @map("download_expires_at")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  coupon  Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  @@index([orderCode])
+  @@index([customerEmail])
+  @@index([status])
+  @@map("orders")
+}
+
+model Post {
+  id          String     @id @default(uuid())
+  title       String
+  slug        String     @unique
+  excerpt     String?    @db.Text
+  content     String     @db.Text // Markdown
+  coverImage  String?    @map("cover_image")
+  tags        String[]   @default([])
+  status      PostStatus @default(DRAFT)
+  views       Int        @default(0)
+  readingTime Int        @default(5) @map("reading_time") // Phút đọc
+  authorId    String     @map("author_id")
+  affiliateId String?    @map("affiliate_id") // Gắn link Affiliate gợi ý cuối bài
+  publishedAt DateTime?  @map("published_at")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  affiliateLink AffiliateLink? @relation(fields: [affiliateId], references: [id], onDelete: SetNull)
+
+  @@index([slug])
+  @@index([status])
+  @@map("posts")
+}
+
+model AffiliateLink {
+  id          String   @id @default(uuid())
+  code        String   @unique // Dùng cho /api/go/:id (hỗ trợ cả uuid hoặc slug ngắn gọn như "vultr")
+  name        String
+  targetUrl   String   @map("target_url")
+  category    String?  // VD: "Hosting", "AI Tool", "Domain"
+  description String?
+  clicks      Int      @default(0)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  posts       Post[]
+  clickEvents AffiliateClick[]
+
+  @@index([code])
+  @@map("affiliate_links")
+}
+
+model AffiliateClick {
+  id              String   @id @default(uuid())
+  affiliateLinkId String   @map("affiliate_link_id")
+  ipHash          String?  @map("ip_hash")
+  userAgent       String?  @map("user_agent")
+  referer         String?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  affiliateLink AffiliateLink @relation(fields: [affiliateLinkId], references: [id], onDelete: Cascade)
+
+  @@index([affiliateLinkId])
+  @@index([createdAt])
+  @@map("affiliate_clicks")
+}
+
+model Coupon {
+  id             String       @id @default(uuid())
+  code           String       @unique
+  discountType   DiscountType @map("discount_type")
+  discountValue  Int          @map("discount_value") // % hoặc VND tùy discountType
+  minOrderAmount Int          @default(0) @map("min_order_amount")
+  maxUses        Int?         @map("max_uses")
+  usedCount      Int          @default(0) @map("used_count")
+  expiresAt      DateTime?    @map("expires_at")
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  orders Order[]
+
+  @@map("coupons")
+}
+
+model Subscriber {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  source     String   @default("LEAD_MAGNET") // "LEAD_MAGNET", "FOOTER", "BLOG"
+  productId  String?  @map("product_id")
+  isVerified Boolean  @default(false) @map("is_verified")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("subscribers")
+}
