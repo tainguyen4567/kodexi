@@ -1,84 +1,211 @@
-import React, { useEffect, useState } from 'react';
-import { Braces, CreditCard, Image as ImageIcon, QrCode, Wrench } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+  Activity,
+  ArrowLeftRight,
+  Binary,
+  Braces,
+  Calculator,
+  Clock,
+  CreditCard,
+  FileCode,
+  GitCompare,
+  Image as ImageIcon,
+  KeyRound,
+  Link2,
+  Maximize2,
+  Palette,
+  QrCode,
+  Regex,
+  ShieldCheck,
+  Timer,
+  TrendingUp,
+  Type,
+  Wrench,
+} from 'lucide-react';
 import { QrLogoGenerator } from '../tools/QrLogoGenerator';
 import { WebpCompressor } from '../tools/WebpCompressor';
 import { JsonSqlFormatter } from '../tools/JsonSqlFormatter';
 import { VietQrGenerator } from '../tools/VietQrGenerator';
+import { DevCryptoTools } from '../tools/DevCryptoTools';
+import { RegexTester } from '../tools/RegexTester';
+import { TextSlugCounter } from '../tools/TextSlugCounter';
+import { PasswordSecurityTool } from '../tools/PasswordSecurityTool';
+import { GrossNetCalculator } from '../tools/GrossNetCalculator';
+import { ColorConverterTool } from '../tools/ColorConverterTool';
+import { DiffCheckerTool } from '../tools/DiffCheckerTool';
+import { JsonCsvXmlTool } from '../tools/JsonCsvXmlTool';
+import { TimestampCronTool } from '../tools/TimestampCronTool';
+import { CompoundLoanCalculator } from '../tools/CompoundLoanCalculator';
+import { UtmMetaGenerator } from '../tools/UtmMetaGenerator';
+import { PomodoroWheelTool } from '../tools/PomodoroWheelTool';
+import { ImageTransformTool } from '../tools/ImageTransformTool';
+import { MarkdownPreviewTool } from '../tools/MarkdownPreviewTool';
+import { NumberBaseWordsTool } from '../tools/NumberBaseWordsTool';
+import { BmiUnitConverterTool } from '../tools/BmiUnitConverterTool';
 import { affiliateService } from '../services/affiliateService';
 import { AffiliateLink } from '../types';
 import { AffiliateBanner } from '../components/blog/AffiliateBanner';
 import { CoffeeDonateBar } from '../components/monetization/CoffeeDonateBar';
 import { AdSlot } from '../components/monetization/AdSlot';
+import { SeoHead } from '../components/common/SeoHead';
 
-type ToolId = 'qr' | 'webp' | 'formatter' | 'vietqr';
+type ToolId =
+  | 'qr'
+  | 'webp'
+  | 'formatter'
+  | 'vietqr'
+  | 'devcrypto'
+  | 'regex'
+  | 'text'
+  | 'password'
+  | 'grossnet'
+  | 'color'
+  | 'diff'
+  | 'jsoncsv'
+  | 'timestamp'
+  | 'compound'
+  | 'utm'
+  | 'pomodoro'
+  | 'imgtransform'
+  | 'markdown'
+  | 'numberwords'
+  | 'bmiunit';
 
-const TOOLS: { id: ToolId; name: string; desc: string; icon: React.ReactNode }[] = [
-  {
-    id: 'qr',
-    name: 'QR gắn Logo',
-    desc: 'Tạo QR tùy chỉnh màu & chèn logo',
-    icon: <QrCode className="h-4 w-4 text-indigo-400" />,
-  },
-  {
-    id: 'webp',
-    name: 'Nén ảnh WebP',
-    desc: 'Giảm dung lượng ảnh giữ nguyên nét',
-    icon: <ImageIcon className="h-4 w-4 text-emerald-400" />,
-  },
-  {
-    id: 'formatter',
-    name: 'JSON / SQL Format',
-    desc: 'Format, validate & minify code',
-    icon: <Braces className="h-4 w-4 text-amber-400" />,
-  },
-  {
-    id: 'vietqr',
-    name: 'Tạo mã VietQR',
-    desc: 'Tạo QR chuyển khoản ngân hàng nhanh',
-    icon: <CreditCard className="h-4 w-4 text-blue-400" />,
-  },
+type Category =
+  | 'Tất cả'
+  | 'Lập trình'
+  | 'Hình ảnh & QR'
+  | 'Văn bản'
+  | 'Bảo mật'
+  | 'Tài chính VN'
+  | 'SEO & Tiện ích';
+
+const CATEGORIES: Category[] = [
+  'Tất cả',
+  'Lập trình',
+  'Hình ảnh & QR',
+  'Văn bản',
+  'Bảo mật',
+  'Tài chính VN',
+  'SEO & Tiện ích',
+];
+
+interface ToolMeta {
+  id: ToolId;
+  slug: string;
+  name: string;
+  desc: string;
+  seoTitle: string;
+  seoDesc: string;
+  category: Category;
+  icon: React.ReactNode;
+}
+
+const TOOLS: ToolMeta[] = [
+  { id: 'qr', slug: 'tao-ma-qr-gan-logo', name: 'QR gắn Logo', desc: 'Tạo QR tùy chỉnh màu & chèn logo', seoTitle: 'Tạo mã QR gắn Logo miễn phí online', seoDesc: 'Công cụ tạo mã QR Code gắn logo thương hiệu, tùy chỉnh màu sắc và tải ảnh PNG nét cao 100% miễn phí trên trình duyệt.', category: 'Hình ảnh & QR', icon: <QrCode className="h-4 w-4 text-indigo-400" /> },
+  { id: 'webp', slug: 'nen-anh-webp', name: 'Nén ảnh WebP', desc: 'Giảm dung lượng ảnh giữ nguyên nét', seoTitle: 'Nén ảnh WebP & Chuyển JPG/PNG sang WebP online', seoDesc: 'Giảm dung lượng ảnh đến 80% khi chuyển PNG, JPG sang WebP chuẩn SEO tốc độ cao, bảo mật tuyệt đối trên trình duyệt.', category: 'Hình ảnh & QR', icon: <ImageIcon className="h-4 w-4 text-emerald-400" /> },
+  { id: 'formatter', slug: 'format-json-sql', name: 'JSON / SQL Format', desc: 'Format, validate & minify code', seoTitle: 'Format & Validate JSON, SQL Online miễn phí', seoDesc: 'Làm đẹp JSON, kiểm tra lỗi cú pháp JSON, format câu lệnh SQL và minify chỉ với 1 click.', category: 'Lập trình', icon: <Braces className="h-4 w-4 text-amber-400" /> },
+  { id: 'devcrypto', slug: 'base64-jwt-sha256-uuid', name: 'Base64 / JWT / Hash', desc: 'Base64, URL, JWT Decoder, SHA-256 & UUID', seoTitle: 'Base64 Encode/Decode, JWT Decoder, SHA-256 & UUID v4', seoDesc: 'Bộ công cụ lập trình viên: mã hóa/giải mã Base64, URL, đọc JWT token, băm SHA-256 và tạo UUID v4.', category: 'Lập trình', icon: <KeyRound className="h-4 w-4 text-indigo-400" /> },
+  { id: 'regex', slug: 'regex-tester', name: 'Regex Tester', desc: 'Kiểm tra biểu thức chính quy JS', seoTitle: 'Regex Tester Online — Kiểm tra Regular Expression', seoDesc: 'Test biểu thức chính quy JavaScript trực tiếp kèm mẫu Email, SĐT Việt Nam, URL có sẵn.', category: 'Lập trình', icon: <Regex className="h-4 w-4 text-pink-400" /> },
+  { id: 'jsoncsv', slug: 'chuyen-doi-json-csv', name: 'JSON ↔ CSV', desc: 'Chuyển đổi qua lại JSON & CSV', seoTitle: 'Chuyển đổi JSON sang CSV và CSV sang JSON Online', seoDesc: 'Convert dữ liệu JSON array sang bảng CSV (mở được bằng Excel) và ngược lại nhanh chóng.', category: 'Lập trình', icon: <ArrowLeftRight className="h-4 w-4 text-amber-400" /> },
+  { id: 'timestamp', slug: 'unix-timestamp-cron', name: 'Timestamp & Cron', desc: 'Đổi Unix Timestamp & giải mã Cron', seoTitle: 'Chuyển đổi Unix Timestamp & Cron Expression Helper', seoDesc: 'Đổi Unix Timestamp sang ngày giờ Việt Nam, ISO 8601 và kiểm tra lịch chạy Cron 5 tham số.', category: 'Lập trình', icon: <Clock className="h-4 w-4 text-blue-400" /> },
+  { id: 'color', slug: 'chuyen-mau-hex-rgb-gradient', name: 'HEX ↔ RGB & Gradient', desc: 'Chuyển đổi hệ màu & CSS Gradient', seoTitle: 'Chuyển màu HEX sang RGB, HSL & Tạo CSS Gradient', seoDesc: 'Chuyển đổi hệ màu HEX, RGB, HSL và tạo mã CSS linear-gradient đẹp mắt cho Frontend.', category: 'Lập trình', icon: <Palette className="h-4 w-4 text-indigo-400" /> },
+  { id: 'text', slug: 'dem-tu-tao-slug-tieng-viet', name: 'Đếm từ & Tạo Slug', desc: 'Bỏ dấu tiếng Việt, slug URL, lọc dòng', seoTitle: 'Đếm từ, Bỏ dấu tiếng Việt & Tạo Slug URL SEO', seoDesc: 'Đếm số từ/ký tự, chuyển chữ hoa thường, bỏ dấu tiếng Việt tạo slug URL chuẩn SEO và xóa dòng trùng.', category: 'Văn bản', icon: <Type className="h-4 w-4 text-cyan-400" /> },
+  { id: 'diff', slug: 'so-sanh-van-ban-diff', name: 'So sánh Diff Checker', desc: 'So sánh khác biệt 2 đoạn văn bản/code', seoTitle: 'Diff Checker Online — So sánh 2 đoạn văn bản & Code', seoDesc: 'Tìm nhanh điểm khác nhau giữa 2 phiên bản văn bản hoặc source code theo từng dòng.', category: 'Văn bản', icon: <GitCompare className="h-4 w-4 text-indigo-400" /> },
+  { id: 'password', slug: 'tao-kiem-tra-mat-khau', name: 'Tạo & Check Mật khẩu', desc: 'Sinh mật khẩu mạnh & đo độ an toàn', seoTitle: 'Tạo mật khẩu mạnh & Kiểm tra độ bảo mật Password', seoDesc: 'Sinh mật khẩu ngẫu nhiên an toàn bằng Web Crypto API và đánh giá độ mạnh mật khẩu.', category: 'Bảo mật', icon: <ShieldCheck className="h-4 w-4 text-emerald-400" /> },
+  { id: 'grossnet', slug: 'tinh-luong-gross-net', name: 'Tính lương Gross → Net', desc: 'Tính BHXH, BHYT, BHTN & Thuế TNCN', seoTitle: 'Công cụ tính lương Gross sang Net & Thuế TNCN 2026', seoDesc: 'Tính chính xác lương Net thực nhận tại Việt Nam sau khi trừ BHXH 8%, BHYT 1.5%, BHTN 1% và thuế thu nhập cá nhân.', category: 'Tài chính VN', icon: <Calculator className="h-4 w-4 text-emerald-400" /> },
+  { id: 'compound', slug: 'tinh-lai-kep-vay-ngan-hang', name: 'Lãi kép & Vay trả góp', desc: 'Tính tiết kiệm lãi kép & trả góp ngân hàng', seoTitle: 'Tính Lãi kép Tiết kiệm & Lịch trả góp Vay Ngân hàng', seoDesc: 'Tính toán lợi nhuận đầu tư lãi kép theo tháng/năm và số tiền phải trả hàng tháng khi vay mua nhà/xe.', category: 'Tài chính VN', icon: <TrendingUp className="h-4 w-4 text-emerald-400" /> },
+  { id: 'vietqr', slug: 'tao-ma-vietqr', name: 'Tạo mã VietQR', desc: 'Tạo QR chuyển khoản ngân hàng nhanh', seoTitle: 'Tạo mã VietQR chuyển khoản ngân hàng miễn phí', seoDesc: 'Tạo nhanh mã QR chuyển khoản VietQR cho TPBank, MB, Vietcombank, Techcombank, ACB kèm số tiền và nội dung.', category: 'Tài chính VN', icon: <CreditCard className="h-4 w-4 text-blue-400" /> },
+  { id: 'utm', slug: 'tao-utm-seo-meta-tags', name: 'UTM & SEO Meta Tags', desc: 'Tạo link UTM & thẻ Open Graph SEO', seoTitle: 'Tạo UTM Link Tracking & Open Graph SEO Meta Tags', seoDesc: 'Tạo đường dẫn gắn tham số UTM đo lường chiến dịch marketing và sinh thẻ HTML Meta SEO.', category: 'SEO & Tiện ích', icon: <Link2 className="h-4 w-4 text-indigo-400" /> },
+  { id: 'pomodoro', slug: 'pomodoro-quay-so-ngau-nhien', name: 'Pomodoro & Random', desc: 'Đồng hồ 25 phút & quay số ngẫu nhiên', seoTitle: 'Đồng hồ Pomodoro 25 phút & Quay số chọn ngẫu nhiên', seoDesc: 'Tăng hiệu suất làm việc với đồng hồ Pomodoro 25 phút và công cụ chọn ngẫu nhiên (Random Picker).', category: 'SEO & Tiện ích', icon: <Timer className="h-4 w-4 text-rose-400" /> },
+  { id: 'imgtransform', slug: 'resize-xoay-lat-anh', name: 'Resize & Xoay ảnh', desc: 'Đổi kích thước, xoay 90° & lật ảnh', seoTitle: 'Resize, Xoay 90 độ & Lật ảnh Online miễn phí', seoDesc: 'Thay đổi kích thước ảnh theo pixel, xoay ảnh và lật ảnh trực tiếp trên trình duyệt không giảm chất lượng.', category: 'Hình ảnh & QR', icon: <Maximize2 className="h-4 w-4 text-indigo-400" /> },
+  { id: 'markdown', slug: 'markdown-sang-html', name: 'Markdown → HTML', desc: 'Chuyển đổi nhanh Markdown sang HTML', seoTitle: 'Chuyển đổi Markdown sang HTML Online miễn phí', seoDesc: 'Biên dịch cú pháp Markdown sang mã HTML sạch chỉ trong 1 giây.', category: 'Văn bản', icon: <FileCode className="h-4 w-4 text-amber-400" /> },
+  { id: 'numberwords', slug: 'doc-so-tieng-viet-he-co-so', name: 'Đọc số & Hệ cơ số', desc: 'Đổi số thành chữ VN & Bin/Oct/Hex', seoTitle: 'Đổi số thành chữ Tiếng Việt & Chuyển hệ cơ số Bin/Hex', seoDesc: 'Đọc số tiền bằng chữ tiếng Việt chuẩn xác và quy đổi hệ nhị phân (Binary), bát phân, thập lục phân (Hex).', category: 'Tài chính VN', icon: <Binary className="h-4 w-4 text-cyan-400" /> },
+  { id: 'bmiunit', slug: 'tinh-bmi-doi-du-lieu', name: 'BMI & Đổi dữ liệu', desc: 'Tính BMI sức khỏe & MB/GB/TB', seoTitle: 'Tính chỉ số BMI & Quy đổi đơn vị dữ liệu MB/GB/TB', seoDesc: 'Kiểm tra chỉ số khối cơ thể BMI và quy đổi nhanh dung lượng KB, MB, GB, TB.', category: 'SEO & Tiện ích', icon: <Activity className="h-4 w-4 text-rose-400" /> },
 ];
 
 export const ToolsPage: React.FC = () => {
-  const [activeTool, setActiveTool] = useState<ToolId>('qr');
+  const { slug } = useParams<{ slug?: string }>();
+  const navigate = useNavigate();
+  const [category, setCategory] = useState<Category>('Tất cả');
   const [affiliates, setAffiliates] = useState<AffiliateLink[]>([]);
+
+  const activeMeta = useMemo(() => {
+    return TOOLS.find((t) => t.slug === slug) || TOOLS[0];
+  }, [slug]);
+
+  const activeTool = activeMeta.id;
 
   useEffect(() => {
     affiliateService.listPublic().then((data) => setAffiliates(data.slice(0, 2))).catch(() => {});
   }, []);
 
+  const visibleTools = useMemo(() => {
+    if (category === 'Tất cả') return TOOLS;
+    return TOOLS.filter((t) => t.category === category);
+  }, [category]);
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
+      <SeoHead
+        title={slug ? activeMeta.seoTitle : '20 Công cụ Online Miễn Phí cho Lập trình viên & Dân văn phòng'}
+        description={
+          slug
+            ? activeMeta.seoDesc
+            : 'Bộ 20 công cụ miễn phí 100% Client-Side: Tạo QR gắn logo, nén WebP, format JSON/SQL, tính lương Gross Net, tạo VietQR, Regex Tester...'
+        }
+        path={slug ? `/tools/${activeMeta.slug}` : '/tools'}
+      />
+
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Wrench className="h-6 w-6 text-emerald-400" />
-          Free Client-Side Web Tools
+          Free Client-Side Web Tools ({TOOLS.length} công cụ)
         </h1>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
           Xử lý 100% trên trình duyệt — dữ liệu của bạn không bao giờ rời khỏi máy.
         </p>
       </div>
 
-      {/* Tool Selector Bento Bar */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {TOOLS.map((tool) => {
+      {/* Category Filter */}
+      <div className="flex flex-wrap gap-2">
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => setCategory(cat)}
+            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+              category === cat
+                ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
+                : 'border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Tool Selector Bento Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {visibleTools.map((tool) => {
           const isActive = activeTool === tool.id;
           return (
             <button
               key={tool.id}
               type="button"
-              onClick={() => setActiveTool(tool.id)}
-              className={`text-left rounded-xl border p-4 transition-all ${
+              onClick={() => navigate(`/tools/${tool.slug}`)}
+              className={`text-left rounded-xl border p-3.5 transition-all ${
                 isActive
                   ? 'border-indigo-500 bg-indigo-500/5 dark:bg-indigo-500/10'
                   : 'border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/50 hover:border-zinc-300 dark:hover:border-zinc-700'
               }`}
             >
-              <div className="flex items-center gap-2 font-medium text-sm">
+              <div className="flex items-center gap-2 font-medium text-xs sm:text-sm">
                 {tool.icon}
-                <span>{tool.name}</span>
+                <span className="truncate">{tool.name}</span>
               </div>
-              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1">
+              <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
                 {tool.desc}
               </p>
             </button>
@@ -92,6 +219,22 @@ export const ToolsPage: React.FC = () => {
         {activeTool === 'webp' && <WebpCompressor />}
         {activeTool === 'formatter' && <JsonSqlFormatter />}
         {activeTool === 'vietqr' && <VietQrGenerator />}
+        {activeTool === 'devcrypto' && <DevCryptoTools />}
+        {activeTool === 'regex' && <RegexTester />}
+        {activeTool === 'text' && <TextSlugCounter />}
+        {activeTool === 'password' && <PasswordSecurityTool />}
+        {activeTool === 'grossnet' && <GrossNetCalculator />}
+        {activeTool === 'color' && <ColorConverterTool />}
+        {activeTool === 'diff' && <DiffCheckerTool />}
+        {activeTool === 'jsoncsv' && <JsonCsvXmlTool />}
+        {activeTool === 'timestamp' && <TimestampCronTool />}
+        {activeTool === 'compound' && <CompoundLoanCalculator />}
+        {activeTool === 'utm' && <UtmMetaGenerator />}
+        {activeTool === 'pomodoro' && <PomodoroWheelTool />}
+        {activeTool === 'imgtransform' && <ImageTransformTool />}
+        {activeTool === 'markdown' && <MarkdownPreviewTool />}
+        {activeTool === 'numberwords' && <NumberBaseWordsTool />}
+        {activeTool === 'bmiunit' && <BmiUnitConverterTool />}
       </div>
 
       {/* Donate VietQR */}
@@ -116,7 +259,7 @@ export const ToolsPage: React.FC = () => {
         </div>
       )}
 
-      {/* AdSense Slot */}
+      {/* AdSense / Adsterra Slot */}
       <AdSlot label="Kodexi Tools Sponsor" />
     </div>
   );

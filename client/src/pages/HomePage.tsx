@@ -7,6 +7,7 @@ import { affiliateService } from '../services/affiliateService';
 import { AffiliateLink, Post, Product } from '../types';
 import { formatVND } from '../utils/format';
 import { AffiliateBanner } from '../components/blog/AffiliateBanner';
+import { SeoHead } from '../components/common/SeoHead';
 
 export const HomePage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -21,6 +22,11 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="space-y-12">
+      <SeoHead
+        title="Kodexi — Source Code thực chiến, 20 Dev Tools miễn phí & Tech Blog"
+        description="Nền tảng cung cấp Source Code TypeScript/React/Node.js, 20 công cụ online miễn phí 100% Client-Side và bài viết kỹ thuật lập trình."
+        path="/"
+      />
       {/* Hero */}
       <section className="py-8 md:py-12">
         <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-800 px-3 py-1 text-xs text-zinc-500 dark:text-zinc-400 mb-5">

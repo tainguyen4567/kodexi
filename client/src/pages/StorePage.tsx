@@ -4,6 +4,7 @@ import { Package } from 'lucide-react';
 import { productService } from '../services/productService';
 import { Product } from '../types';
 import { formatVND } from '../utils/format';
+import { SeoHead } from '../components/common/SeoHead';
 
 export const StorePage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -18,6 +19,11 @@ export const StorePage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <SeoHead
+        title="Digital Store — Kho Source Code & Template Fullstack"
+        description="Tải ngay Source Code React, TypeScript, Node.js, Prisma chuẩn Production và các Boilerplate miễn phí 0đ."
+        path="/store"
+      />
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Package className="h-6 w-6 text-indigo-400" />

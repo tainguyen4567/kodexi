@@ -35,6 +35,7 @@ export function App() {
                   <Route path="/store" element={<StorePage />} />
                   <Route path="/store/:slug" element={<ProductDetailPage />} />
                   <Route path="/tools" element={<ToolsPage />} />
+                  <Route path="/tools/:slug" element={<ToolsPage />} />
                   <Route path="/blog" element={<BlogPage />} />
                   <Route path="/blog/:slug" element={<PostDetailPage />} />
                   <Route path="/deals" element={<DealsPage />} />

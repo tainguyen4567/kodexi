@@ -7,6 +7,7 @@ import { affiliateService } from '../services/affiliateService';
 import { AffiliateLink, Product } from '../types';
 import { formatVND } from '../utils/format';
 import { AffiliateBanner } from '../components/blog/AffiliateBanner';
+import { SeoHead } from '../components/common/SeoHead';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -40,6 +41,11 @@ export const ProductDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
+      <SeoHead
+        title={product.title}
+        description={product.tagline || product.description.slice(0, 155)}
+        path={`/store/${product.slug}`}
+      />
       <Link to="/store" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
         <ArrowLeft className="h-3.5 w-3.5" />
         Quay lại Store

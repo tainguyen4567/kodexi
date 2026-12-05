@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://kodexi-vn.vercel.app/</loc><priority>1.0</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/store</loc><priority>0.9</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools</loc><priority>0.9</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/blog</loc><priority>0.9</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/deals</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/privacy</loc><priority>0.3</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/contact</loc><priority>0.4</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/tao-ma-qr-gan-logo</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/nen-anh-webp</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/format-json-sql</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/base64-jwt-sha256-uuid</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/regex-tester</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/chuyen-doi-json-csv</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/unix-timestamp-cron</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/chuyen-mau-hex-rgb-gradient</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/dem-tu-tao-slug-tieng-viet</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/so-sanh-van-ban-diff</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/tao-kiem-tra-mat-khau</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/tinh-luong-gross-net</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/tinh-lai-kep-vay-ngan-hang</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/tao-ma-vietqr</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/tao-utm-seo-meta-tags</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/pomodoro-quay-so-ngau-nhien</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/resize-xoay-lat-anh</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/markdown-sang-html</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/doc-so-tieng-viet-he-co-so</loc><priority>0.8</priority></url>
+  <url><loc>https://kodexi-vn.vercel.app/tools/tinh-bmi-doi-du-lieu</loc><priority>0.8</priority></url>
+</urlset>

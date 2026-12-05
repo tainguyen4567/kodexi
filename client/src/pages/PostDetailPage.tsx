@@ -7,6 +7,7 @@ import { formatDate } from '../utils/format';
 import { AffiliateBanner } from '../components/blog/AffiliateBanner';
 import { CoffeeDonateBar } from '../components/monetization/CoffeeDonateBar';
 import { AdSlot } from '../components/monetization/AdSlot';
+import { SeoHead } from '../components/common/SeoHead';
 
 export const PostDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -26,6 +27,12 @@ export const PostDetailPage: React.FC = () => {
 
   return (
     <article className="max-w-3xl mx-auto space-y-6">
+      <SeoHead
+        title={post.title}
+        description={post.excerpt || post.content.slice(0, 155)}
+        path={`/blog/${post.slug}`}
+        type="article"
+      />
       <Link to="/blog" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
         <ArrowLeft className="h-3.5 w-3.5" />
         Quay lại Blog

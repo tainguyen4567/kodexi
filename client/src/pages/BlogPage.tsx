@@ -5,6 +5,7 @@ import { postService } from '../services/postService';
 import { Post } from '../types';
 import { formatDate } from '../utils/format';
 import { AdSlot } from '../components/monetization/AdSlot';
+import { SeoHead } from '../components/common/SeoHead';
 
 export const BlogPage: React.FC = () => {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -19,6 +20,11 @@ export const BlogPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <SeoHead
+        title="Tech Blog — Kinh nghiệm Lập trình & Kiến trúc Hệ thống"
+        description="Chia sẻ bài viết sửa lỗi, hướng dẫn TypeScript, React, Node.js, PostgreSQL và kinh nghiệm triển khai dự án thực tế."
+        path="/blog"
+      />
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <FileText className="h-6 w-6 text-amber-400" />

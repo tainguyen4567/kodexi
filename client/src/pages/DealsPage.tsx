@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Flame, Sparkles } from 'lucide-react';
 import { affiliateService } from '../services/affiliateService';
 import { AffiliateLink } from '../types';
+import { SeoHead } from '../components/common/SeoHead';
 
 export const DealsPage: React.FC = () => {
   const [links, setLinks] = useState<AffiliateLink[]>([]);
@@ -27,6 +28,11 @@ export const DealsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <SeoHead
+        title="Ưu đãi & Công cụ lập trình khuyên dùng"
+        description="Tổng hợp mã giảm giá Hosting, VPS (Vultr, DigitalOcean), tên miền và công cụ AI cho lập trình viên."
+        path="/deals"
+      />
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Flame className="h-6 w-6 text-amber-400" />
