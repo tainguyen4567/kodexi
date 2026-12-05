@@ -1,18 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Code2, Cpu, FileText, Package, Wrench } from 'lucide-react';
+import { ArrowRight, Code2, Cpu, FileText, Package, Sparkles, Wrench } from 'lucide-react';
 import { productService } from '../services/productService';
 import { postService } from '../services/postService';
-import { Post, Product } from '../types';
+import { affiliateService } from '../services/affiliateService';
+import { AffiliateLink, Post, Product } from '../types';
 import { formatVND } from '../utils/format';
+import { AffiliateBanner } from '../components/blog/AffiliateBanner';
 
 export const HomePage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [affiliates, setAffiliates] = useState<AffiliateLink[]>([]);
 
   useEffect(() => {
     productService.listPublic().then((data) => setProducts(data.slice(0, 3))).catch(() => {});
     postService.listPublic().then((data) => setPosts(data.slice(0, 3))).catch(() => {});
+    affiliateService.listPublic().then((data) => setAffiliates(data.slice(0, 2))).catch(() => {});
   }, []);
 
   return (
@@ -151,6 +155,32 @@ export const HomePage: React.FC = () => {
           ))}
         </div>
       </section>
+
+      {/* Native Sponsor / Recommended Stack */}
+      {affiliates.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-indigo-400" />
+              Hạ tầng & Công cụ khuyên dùng
+            </h2>
+            <Link to="/deals" className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+              Xem tất cả ưu đãi →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {affiliates.map((aff) => (
+              <AffiliateBanner
+                key={aff.id}
+                code={aff.code}
+                name={aff.name}
+                description={aff.description}
+                category={aff.category}
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

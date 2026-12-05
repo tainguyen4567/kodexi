@@ -46,6 +46,30 @@ async function main() {
     },
   });
 
+  await prisma.affiliateLink.upsert({
+    where: { code: 'digitalocean' },
+    update: {},
+    create: {
+      code: 'digitalocean',
+      name: 'DigitalOcean Cloud ($200 Free Credit)',
+      targetUrl: 'https://www.digitalocean.com/',
+      category: 'Hosting / VPS',
+      description: 'Tặng $200 credit 60 ngày cho tài khoản mới để deploy Node.js, Docker & PostgreSQL.',
+    },
+  });
+
+  await prisma.affiliateLink.upsert({
+    where: { code: 'namecheap-domain' },
+    update: {},
+    create: {
+      code: 'namecheap-domain',
+      name: 'Namecheap — Mua tên miền .dev / .com giá rẻ',
+      targetUrl: 'https://www.namecheap.com/',
+      category: 'Domain',
+      description: 'Đăng ký tên miền uy tín, miễn phí WhoisGuard bảo mật thông tin chủ sở hữu.',
+    },
+  });
+
   await prisma.product.upsert({
     where: { slug: 'saas-starter-kit-ts' },
     update: {},

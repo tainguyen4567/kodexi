@@ -3,12 +3,15 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, ExternalLink, Lock, Mail } from 'lucide-react';
 import { productService } from '../services/productService';
 import { subscriberService } from '../services/subscriberService';
-import { Product } from '../types';
+import { affiliateService } from '../services/affiliateService';
+import { AffiliateLink, Product } from '../types';
 import { formatVND } from '../utils/format';
+import { AffiliateBanner } from '../components/blog/AffiliateBanner';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<Product | null>(null);
+  const [sponsor, setSponsor] = useState<AffiliateLink | null>(null);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState('');
   const [leadSent, setLeadSent] = useState(false);
@@ -19,6 +22,10 @@ export const ProductDetailPage: React.FC = () => {
       .getBySlug(slug)
       .then(setProduct)
       .finally(() => setLoading(false));
+    affiliateService
+      .listPublic()
+      .then((list) => setSponsor(list[0] || null))
+      .catch(() => {});
   }, [slug]);
 
   const handleLeadMagnet = async (e: React.FormEvent) => {
@@ -132,6 +139,18 @@ export const ProductDetailPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {sponsor && (
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-zinc-500">Hạ tầng khuyên dùng để deploy project này:</p>
+          <AffiliateBanner
+            code={sponsor.code}
+            name={sponsor.name}
+            description={sponsor.description}
+            category={sponsor.category}
+          />
+        </div>
+      )}
     </div>
   );
 };

@@ -13,6 +13,7 @@ import { BlogPage } from './pages/BlogPage';
 import { PostDetailPage } from './pages/PostDetailPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { ContactPage } from './pages/ContactPage';
+import { DealsPage } from './pages/DealsPage';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminProductsPage } from './pages/admin/AdminProductsPage';
@@ -36,6 +37,7 @@ export function App() {
                   <Route path="/tools" element={<ToolsPage />} />
                   <Route path="/blog" element={<BlogPage />} />
                   <Route path="/blog/:slug" element={<PostDetailPage />} />
+                  <Route path="/deals" element={<DealsPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/contact" element={<ContactPage />} />
 

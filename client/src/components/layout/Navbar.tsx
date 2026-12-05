@@ -35,6 +35,9 @@ export const Navbar: React.FC = () => {
           <NavLink to="/blog" className={navClass}>
             Tech Blog
           </NavLink>
+          <NavLink to="/deals" className={navClass}>
+            Ưu đãi
+          </NavLink>
         </nav>
 
         <div className="flex items-center gap-2">
