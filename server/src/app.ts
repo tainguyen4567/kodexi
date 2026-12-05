@@ -10,10 +10,16 @@ import { errorHandler } from './middlewares/errorHandler';
 
 const app = express();
 
+const allowedOrigins = env.clientUrl
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(
   cors({
-    origin: [env.clientUrl, 'http://localhost:5173'],
+    origin: [...allowedOrigins, 'http://localhost:5173'],
     credentials: true,
   })
 );
