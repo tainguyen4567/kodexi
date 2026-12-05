@@ -1,0 +1,70 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { postService } from '../services/postService';
+import { Post } from '../types';
+import { formatDate } from '../utils/format';
+import { AffiliateBanner } from '../components/blog/AffiliateBanner';
+
+export const PostDetailPage: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const [post, setPost] = useState<Post | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!slug) return;
+    postService
+      .getBySlug(slug)
+      .then(setPost)
+      .finally(() => setLoading(false));
+  }, [slug]);
+
+  if (loading) return <div className="text-sm text-zinc-500">Đang tải bài viết...</div>;
+  if (!post) return <div className="text-sm text-red-400">Không tìm thấy bài viết.</div>;
+
+  return (
+    <article className="max-w-3xl mx-auto space-y-6">
+      <Link to="/blog" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Quay lại Blog
+      </Link>
+
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 text-xs text-zinc-500">
+          <span>{formatDate(post.publishedAt || post.createdAt)}</span>
+          <span>•</span>
+          <span>{post.readingTime} phút đọc</span>
+          <span>•</span>
+          <span>{post.views} lượt xem</span>
+        </div>
+        <h1 className="text-2xl md:text-3xl font-bold leading-snug">{post.title}</h1>
+        <div className="flex flex-wrap gap-1.5">
+          {post.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-xs text-zinc-500"
+            >
+              #{tag}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="bento-card p-6 md:p-8 whitespace-pre-wrap text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        {post.content}
+      </div>
+
+      {post.affiliateLink && (
+        <div className="space-y-2 pt-2">
+          <p className="text-xs font-medium text-zinc-500">Tài nguyên đề xuất trong bài:</p>
+          <AffiliateBanner
+            code={post.affiliateLink.code}
+            name={post.affiliateLink.name}
+            description={post.affiliateLink.description}
+            category={post.affiliateLink.category}
+          />
+        </div>
+      )}
+    </article>
+  );
+};

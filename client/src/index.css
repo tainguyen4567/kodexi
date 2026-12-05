@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .bento-card {
+    @apply rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/50 backdrop-blur-md transition-all duration-200;
+  }
+  .bento-card-hover {
+    @apply bento-card hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm;
+  }
+}

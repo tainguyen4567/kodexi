@@ -1,0 +1,121 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { productService } from '../../services/productService';
+import { Product } from '../../types';
+import { formatVND } from '../../utils/format';
+
+export const AdminProductsPage: React.FC = () => {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [title, setTitle] = useState('');
+  const [tagline, setTagline] = useState('');
+  const [description, setDescription] = useState('');
+  const [price, setPrice] = useState(0);
+  const [techStack, setTechStack] = useState('React, TypeScript, Node.js');
+
+  const load = () => productService.listAdmin().then(setProducts).catch(() => {});
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await productService.create({
+      title,
+      tagline,
+      description,
+      price: Number(price),
+      techStack: techStack.split(',').map((s) => s.trim()).filter(Boolean),
+      isPublished: true,
+    });
+    setTitle('');
+    setTagline('');
+    setDescription('');
+    setPrice(0);
+    load();
+  };
+
+  const handleDelete = async (id: string) => {
+    await productService.remove(id);
+    load();
+  };
+
+  return (
+    <div className="space-y-6">
+      <Link to="/admin" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white">
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Quay lại Dashboard
+      </Link>
+
+      <h1 className="text-xl font-bold">Quản lý Source Code (Products)</h1>
+
+      <form onSubmit={handleCreate} className="bento-card p-5 space-y-4">
+        <h2 className="text-sm font-semibold">Thêm sản phẩm mới</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Tên sản phẩm..."
+            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+          />
+          <input
+            type="number"
+            min={0}
+            value={price}
+            onChange={(e) => setPrice(Number(e.target.value))}
+            placeholder="Giá (VND, 0 = miễn phí)"
+            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+          />
+        </div>
+        <input
+          value={tagline}
+          onChange={(e) => setTagline(e.target.value)}
+          placeholder="Tagline ngắn..."
+          className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+        />
+        <input
+          value={techStack}
+          onChange={(e) => setTechStack(e.target.value)}
+          placeholder="Tech stack (cách nhau dấu phẩy)"
+          className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+        />
+        <textarea
+          required
+          rows={3}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Mô tả chi tiết sản phẩm (tối thiểu 10 ký tự)..."
+          className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+        />
+        <button
+          type="submit"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-2 text-xs font-medium"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Tạo sản phẩm
+        </button>
+      </form>
+
+      <div className="space-y-2">
+        {products.map((p) => (
+          <div key={p.id} className="bento-card p-4 flex items-center justify-between gap-4">
+            <div>
+              <p className="font-medium text-sm">{p.title}</p>
+              <p className="text-xs text-zinc-500">
+                /{p.slug} • {formatVND(p.price)}
+              </p>
+            </div>
+            <button
+              onClick={() => handleDelete(p.id)}
+              className="rounded-lg border border-red-500/30 p-2 text-red-400 hover:bg-red-500/10"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};

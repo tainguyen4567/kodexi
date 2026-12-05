@@ -1,0 +1,68 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FileText } from 'lucide-react';
+import { postService } from '../services/postService';
+import { Post } from '../types';
+import { formatDate } from '../utils/format';
+
+export const BlogPage: React.FC = () => {
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    postService
+      .listPublic()
+      .then(setPosts)
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold flex items-center gap-2">
+          <FileText className="h-6 w-6 text-amber-400" />
+          Tech Blog
+        </h1>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+          Hướng dẫn lập trình, sửa lỗi thực tế và chia sẻ kiến trúc hệ thống.
+        </p>
+      </div>
+
+      {loading ? (
+        <div className="text-sm text-zinc-500">Đang tải bài viết...</div>
+      ) : posts.length === 0 ? (
+        <div className="bento-card p-8 text-center text-sm text-zinc-500">
+          Chưa có bài viết nào được xuất bản.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {posts.map((post) => (
+            <Link key={post.id} to={`/blog/${post.slug}`} className="bento-card-hover p-5">
+              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                <span>{formatDate(post.publishedAt || post.createdAt)}</span>
+                <span>•</span>
+                <span>{post.readingTime} phút đọc</span>
+                <span>•</span>
+                <span>{post.views} lượt xem</span>
+              </div>
+              <h2 className="mt-2 font-semibold text-base">{post.title}</h2>
+              <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                {post.excerpt}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {post.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-500"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,156 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Code2, Cpu, FileText, Package, Wrench } from 'lucide-react';
+import { productService } from '../services/productService';
+import { postService } from '../services/postService';
+import { Post, Product } from '../types';
+import { formatVND } from '../utils/format';
+
+export const HomePage: React.FC = () => {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+
+  useEffect(() => {
+    productService.listPublic().then((data) => setProducts(data.slice(0, 3))).catch(() => {});
+    postService.listPublic().then((data) => setPosts(data.slice(0, 3))).catch(() => {});
+  }, []);
+
+  return (
+    <div className="space-y-12">
+      {/* Hero */}
+      <section className="py-8 md:py-12">
+        <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-800 px-3 py-1 text-xs text-zinc-500 dark:text-zinc-400 mb-5">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          Nền tảng Source Code, Dev Tools & Tech Blog
+        </div>
+        <h1 className="text-3xl md:text-5xl font-bold tracking-tight max-w-3xl">
+          Xây dựng sản phẩm nhanh hơn với{' '}
+          <span className="text-indigo-500 dark:text-indigo-400">Kodexi</span>
+        </h1>
+        <p className="mt-4 text-zinc-600 dark:text-zinc-400 max-w-2xl text-base leading-relaxed">
+          Kho Source Code thực chiến (TypeScript, React, Node.js), bộ công cụ miễn phí chạy
+          100% trên trình duyệt và các bài viết kỹ thuật chuyên sâu.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            to="/store"
+            className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-2.5 text-sm font-medium hover:opacity-90"
+          >
+            Khám phá Source Code
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link
+            to="/tools"
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-4 py-2.5 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
+          >
+            Dùng Web Tools miễn phí
+          </Link>
+        </div>
+      </section>
+
+      {/* Bento Grid 3 trụ cột */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Link to="/store" className="bento-card-hover p-6">
+          <Package className="h-6 w-6 text-indigo-400 mb-3" />
+          <h3 className="font-semibold">Digital Store</h3>
+          <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Source code & Boilerplate chuẩn production, tự động giao file .zip qua VietQR và tặng code 0đ.
+          </p>
+        </Link>
+
+        <Link to="/tools" className="bento-card-hover p-6">
+          <Wrench className="h-6 w-6 text-emerald-400 mb-3" />
+          <h3 className="font-semibold">Client-Side Tools</h3>
+          <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Tạo mã QR gắn logo, nén ảnh WebP, format JSON/SQL — bảo mật tuyệt đối trên trình duyệt.
+          </p>
+        </Link>
+
+        <Link to="/blog" className="bento-card-hover p-6">
+          <FileText className="h-6 w-6 text-amber-400 mb-3" />
+          <h3 className="font-semibold">Tech Blog</h3>
+          <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Chia sẻ kinh nghiệm sửa lỗi, kiến trúc hệ thống và các công cụ tối ưu cho lập trình viên.
+          </p>
+        </Link>
+      </section>
+
+      {/* Featured Products */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Code2 className="h-5 w-5 text-indigo-400" />
+            Source Code nổi bật
+          </h2>
+          <Link to="/store" className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+            Xem tất cả →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {products.map((p) => (
+            <Link key={p.id} to={`/store/${p.slug}`} className="bento-card-hover p-5 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono text-zinc-500">v{p.version}</span>
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                      p.price === 0
+                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                        : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                    }`}
+                  >
+                    {formatVND(p.price)}
+                  </span>
+                </div>
+                <h3 className="mt-3 font-semibold text-sm">{p.title}</h3>
+                <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                  {p.tagline || p.description}
+                </p>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {p.techStack.slice(0, 3).map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded border border-zinc-200 dark:border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-500"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Latest Posts */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Cpu className="h-5 w-5 text-amber-400" />
+            Bài viết mới nhất
+          </h2>
+          <Link to="/blog" className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+            Đọc thêm →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {posts.map((post) => (
+            <Link key={post.id} to={`/blog/${post.slug}`} className="bento-card-hover p-5">
+              <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+                <span>{post.readingTime} phút đọc</span>
+                <span>•</span>
+                <span>{post.views} lượt xem</span>
+              </div>
+              <h3 className="mt-2 font-semibold text-sm line-clamp-2">{post.title}</h3>
+              <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                {post.excerpt}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};
