@@ -8,6 +8,12 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   res.json({ success: true, data: result });
 });
 
+export const googleLogin = asyncHandler(async (req: Request, res: Response) => {
+  const { credential } = req.body;
+  const result = await authService.loginWithGoogle(credential);
+  res.json({ success: true, data: result });
+});
+
 export const getMe = asyncHandler(async (req: Request, res: Response) => {
   const user = await authService.getMe(req.user!.userId);
   res.json({ success: true, data: user });

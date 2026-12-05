@@ -2,7 +2,7 @@ import { Router } from 'express';
 import * as authController from '../controllers/authController';
 import { authenticate } from '../middlewares/authMiddleware';
 import { validate } from '../middlewares/validate';
-import { loginSchema } from '../validators/authValidator';
+import { loginSchema, googleLoginSchema } from '../validators/authValidator';
 
 const router = Router();
 
@@ -27,6 +27,7 @@ const router = Router();
  *         description: Đăng nhập thành công
  */
 router.post('/login', validate(loginSchema), authController.login);
+router.post('/google', validate(googleLoginSchema), authController.googleLogin);
 router.get('/me', authenticate, authController.getMe);
 
 export default router;

@@ -4,6 +4,7 @@ import { FileText } from 'lucide-react';
 import { postService } from '../services/postService';
 import { Post } from '../types';
 import { formatDate } from '../utils/format';
+import { AdSlot } from '../components/monetization/AdSlot';
 
 export const BlogPage: React.FC = () => {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -63,6 +64,8 @@ export const BlogPage: React.FC = () => {
           ))}
         </div>
       )}
+
+      <AdSlot label="Kodexi Blog Feed Sponsor" />
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Send, CheckCircle2 } from 'lucide-react';
 import { subscriberService } from '../../services/subscriberService';
 
@@ -27,6 +28,14 @@ export const Footer: React.FC = () => {
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
             Digital Store, Client-Side Dev Tools & Tech Blog — Built with TypeScript.
           </p>
+          <div className="mt-2 flex items-center gap-4 text-xs text-zinc-500">
+            <Link to="/privacy" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              Chính sách bảo mật
+            </Link>
+            <Link to="/contact" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              Liên hệ
+            </Link>
+          </div>
         </div>
 
         <form onSubmit={handleSubscribe} className="flex w-full md:w-auto items-center gap-2">

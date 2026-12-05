@@ -5,6 +5,8 @@ import { postService } from '../services/postService';
 import { Post } from '../types';
 import { formatDate } from '../utils/format';
 import { AffiliateBanner } from '../components/blog/AffiliateBanner';
+import { CoffeeDonateBar } from '../components/monetization/CoffeeDonateBar';
+import { AdSlot } from '../components/monetization/AdSlot';
 
 export const PostDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -65,6 +67,9 @@ export const PostDetailPage: React.FC = () => {
           />
         </div>
       )}
+
+      <CoffeeDonateBar />
+      <AdSlot label="Kodexi Blog Sponsor" />
     </article>
   );
 };
