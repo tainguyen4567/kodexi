@@ -50,14 +50,24 @@ async function ensureUniquePostSlug(baseTitle: string): Promise<string> {
   return `${baseSlug}-${suffix}`;
 }
 
+const FALLBACK_MODELS = [
+  'gemini-2.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-3-flash-preview',
+  'gemini-flash-lite-latest',
+];
+const RETRYABLE_STATUS_CODES = new Set([429, 500, 502, 503, 504]);
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function callGeminiCurator(
   candidates: NewsCandidate[],
   affiliates: Array<{ id: string; name: string; category: string | null; description: string | null }>,
   limit: number
 ) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    env.geminiModel
-  )}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
+  const modelChain = Array.from(new Set([env.geminiModel, ...FALLBACK_MODELS].filter(Boolean)));
 
   const systemPrompt = [
     'Bạn là biên tập viên kỹ thuật cho Kodexi — nền tảng chia sẻ Source Code, 20 Web Tools miễn phí, Game Dev và Tech Blog cho lập trình viên Việt Nam.',
@@ -83,67 +93,109 @@ async function callGeminiCurator(
     })),
   };
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(35000),
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: 'user', parts: [{ text: JSON.stringify(userPayload) }] }],
-      generationConfig: {
-        temperature: 0.4,
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: 'OBJECT',
-          properties: {
-            articles: {
-              type: 'ARRAY',
-              items: {
-                type: 'OBJECT',
-                properties: {
-                  sourceUrl: { type: 'STRING' },
-                  relevant: { type: 'BOOLEAN' },
-                  title: { type: 'STRING' },
-                  excerpt: { type: 'STRING' },
-                  content: { type: 'STRING' },
-                  tags: { type: 'ARRAY', items: { type: 'STRING' } },
-                  readingTime: { type: 'INTEGER' },
-                  affiliateId: { type: 'STRING', nullable: true },
-                },
-                required: ['sourceUrl', 'relevant', 'title', 'excerpt', 'content', 'tags', 'readingTime'],
+  const requestBody = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: [{ role: 'user', parts: [{ text: JSON.stringify(userPayload) }] }],
+    generationConfig: {
+      temperature: 0.4,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          articles: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                sourceUrl: { type: 'STRING' },
+                relevant: { type: 'BOOLEAN' },
+                title: { type: 'STRING' },
+                excerpt: { type: 'STRING' },
+                content: { type: 'STRING' },
+                tags: { type: 'ARRAY', items: { type: 'STRING' } },
+                readingTime: { type: 'INTEGER' },
+                affiliateId: { type: 'STRING', nullable: true },
               },
+              required: ['sourceUrl', 'relevant', 'title', 'excerpt', 'content', 'tags', 'readingTime'],
             },
           },
-          required: ['articles'],
         },
+        required: ['articles'],
       },
-    }),
+    },
   });
 
-  if (!response.ok) {
-    const errText = await response.text().catch(() => '');
-    throw new AppError(
-      `Gemini API lỗi (${response.status}): ${errText.slice(0, 200) || 'Không thể xử lý yêu cầu'}`,
-      502
-    );
+  let lastStatus = 502;
+  let lastErrorText = '';
+
+  for (const model of modelChain) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let response: Response;
+      try {
+        response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(45000),
+          body: requestBody,
+        });
+      } catch (err) {
+        lastStatus = 504;
+        lastErrorText = err instanceof Error ? err.message : 'Timeout kết nối Gemini API';
+        if (attempt === 0) await sleep(1000);
+        continue;
+      }
+
+      if (response.ok) {
+        const data = (await response.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        };
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new AppError('Gemini API không trả về nội dung hợp lệ', 502);
+        }
+
+        let parsedJson: unknown;
+        try {
+          parsedJson = JSON.parse(rawText);
+        } catch {
+          throw new AppError('Dữ liệu JSON từ Gemini không đúng định dạng', 502);
+        }
+
+        return geminiResponseSchema.parse(parsedJson);
+      }
+
+      lastStatus = response.status;
+      lastErrorText = await response.text().catch(() => '');
+
+      // Retry same model once on transient overload, otherwise move to next fallback model
+      if (RETRYABLE_STATUS_CODES.has(response.status)) {
+        if (attempt === 0) {
+          await sleep(1200);
+          continue;
+        }
+        break;
+      }
+
+      // Skip unavailable/deprecated model name and try next fallback
+      if (response.status === 404) {
+        break;
+      }
+
+      throw new AppError(
+        `Gemini API lỗi (${response.status}): ${lastErrorText.slice(0, 200) || 'Không thể xử lý yêu cầu'}`,
+        502
+      );
+    }
   }
 
-  const data = (await response.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new AppError('Gemini API không trả về nội dung hợp lệ', 502);
-  }
-
-  let parsedJson: unknown;
-  try {
-    parsedJson = JSON.parse(rawText);
-  } catch {
-    throw new AppError('Dữ liệu JSON từ Gemini không đúng định dạng', 502);
-  }
-
-  return geminiResponseSchema.parse(parsedJson);
+  throw new AppError(
+    `Các model Gemini đều đang quá tải tạm thời (${lastStatus}). Vui lòng thử lại sau vài giây hoặc giảm số bài xuống 1–2 bài.`,
+    503
+  );
 }
 
 /**
