@@ -5,6 +5,7 @@ import * as geminiBlogService from '../services/geminiBlogService';
 
 export const listPublic = asyncHandler(async (_req: Request, res: Response) => {
   const posts = await postService.listPosts(false);
+  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
   res.json({ success: true, data: posts });
 });
 

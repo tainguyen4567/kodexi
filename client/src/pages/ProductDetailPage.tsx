@@ -8,23 +8,31 @@ import { AffiliateLink, Product } from '../types';
 import { formatVND } from '../utils/format';
 import { AffiliateBanner } from '../components/blog/AffiliateBanner';
 import { SeoHead } from '../components/common/SeoHead';
+import { DetailPageSkeleton } from '../components/common/Skeleton';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [sponsor, setSponsor] = useState<AffiliateLink | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cachedProduct = slug ? productService.getCachedBySlug(slug) : null;
+  const cachedAffiliates = affiliateService.getCachedPublic();
+  const [product, setProduct] = useState<Product | null>(cachedProduct);
+  const [sponsor, setSponsor] = useState<AffiliateLink | null>(cachedAffiliates?.[0] ?? null);
+  const [loading, setLoading] = useState(!cachedProduct);
   const [email, setEmail] = useState('');
   const [leadSent, setLeadSent] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
+    const preCached = productService.getCachedBySlug(slug);
+    setProduct(preCached);
+    setLoading(!preCached);
+
     productService
-      .getBySlug(slug)
+      .getBySlug(slug, setProduct)
       .then(setProduct)
+      .catch(() => setProduct(null))
       .finally(() => setLoading(false));
     affiliateService
-      .listPublic()
+      .listPublic((list) => setSponsor(list[0] || null))
       .then((list) => setSponsor(list[0] || null))
       .catch(() => {});
   }, [slug]);
@@ -36,7 +44,7 @@ export const ProductDetailPage: React.FC = () => {
     setLeadSent(true);
   };
 
-  if (loading) return <div className="text-sm text-zinc-500">Đang tải...</div>;
+  if (loading) return <DetailPageSkeleton maxWidthClass="max-w-4xl" />;
   if (!product) return <div className="text-sm text-red-400">Không tìm thấy sản phẩm.</div>;
 
   return (

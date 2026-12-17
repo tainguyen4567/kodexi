@@ -3,16 +3,19 @@ import { ExternalLink, Flame, Sparkles } from 'lucide-react';
 import { affiliateService } from '../services/affiliateService';
 import { AffiliateLink } from '../types';
 import { SeoHead } from '../components/common/SeoHead';
+import { DealCardSkeleton } from '../components/common/Skeleton';
 
 export const DealsPage: React.FC = () => {
-  const [links, setLinks] = useState<AffiliateLink[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cached = affiliateService.getCachedPublic();
+  const [links, setLinks] = useState<AffiliateLink[]>(cached ?? []);
+  const [loading, setLoading] = useState(!cached);
   const [selectedCategory, setSelectedCategory] = useState('Tất cả');
 
   useEffect(() => {
     affiliateService
-      .listPublic()
+      .listPublic(setLinks)
       .then(setLinks)
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
@@ -61,7 +64,11 @@ export const DealsPage: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="text-sm text-zinc-500">Đang tải danh sách ưu đãi...</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <DealCardSkeleton key={idx} />
+          ))}
+        </div>
       ) : filtered.length === 0 ? (
         <div className="bento-card p-8 text-center text-sm text-zinc-500">
           Chưa có ưu đãi nào trong danh mục này.

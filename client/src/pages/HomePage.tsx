@@ -1,23 +1,40 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Code2, Cpu, FileText, Package, Sparkles, Wrench } from 'lucide-react';
+import { homeService } from '../services/homeService';
 import { productService } from '../services/productService';
 import { postService } from '../services/postService';
-import { affiliateService } from '../services/affiliateService';
 import { AffiliateLink, Post, Product } from '../types';
 import { formatVND } from '../utils/format';
 import { AffiliateBanner } from '../components/blog/AffiliateBanner';
 import { SeoHead } from '../components/common/SeoHead';
+import {
+  AffiliateBannerSkeleton,
+  PostCardSkeleton,
+  ProductCardSkeleton,
+} from '../components/common/Skeleton';
 
 export const HomePage: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [affiliates, setAffiliates] = useState<AffiliateLink[]>([]);
+  const initial = homeService.getCached();
+  const [products, setProducts] = useState<Product[]>(initial?.products ?? []);
+  const [posts, setPosts] = useState<Post[]>(initial?.posts ?? []);
+  const [affiliates, setAffiliates] = useState<AffiliateLink[]>(initial?.affiliates ?? []);
+  const [loading, setLoading] = useState(!initial);
 
   useEffect(() => {
-    productService.listPublic().then((data) => setProducts(data.slice(0, 3))).catch(() => {});
-    postService.listPublic().then((data) => setPosts(data.slice(0, 3))).catch(() => {});
-    affiliateService.listPublic().then((data) => setAffiliates(data.slice(0, 2))).catch(() => {});
+    homeService
+      .getHome((fresh) => {
+        setProducts(fresh.products);
+        setPosts(fresh.posts);
+        setAffiliates(fresh.affiliates);
+      })
+      .then((data) => {
+        setProducts(data.products);
+        setPosts(data.posts);
+        setAffiliates(data.affiliates);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -98,38 +115,51 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {products.map((p) => (
-            <Link key={p.id} to={`/store/${p.slug}`} className="bento-card-hover p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-zinc-500">v{p.version}</span>
-                  <span
-                    className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
-                      p.price === 0
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                        : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
-                    }`}
-                  >
-                    {formatVND(p.price)}
-                  </span>
+          {loading && products.length === 0 ? (
+            <>
+              <ProductCardSkeleton />
+              <ProductCardSkeleton />
+              <ProductCardSkeleton />
+            </>
+          ) : (
+            products.map((p) => (
+              <Link
+                key={p.id}
+                to={`/store/${p.slug}`}
+                onMouseEnter={() => productService.prefetchBySlug(p.slug)}
+                className="bento-card-hover p-5 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono text-zinc-500">v{p.version}</span>
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                        p.price === 0
+                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                          : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                      }`}
+                    >
+                      {formatVND(p.price)}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-semibold text-sm">{p.title}</h3>
+                  <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                    {p.tagline || p.description}
+                  </p>
                 </div>
-                <h3 className="mt-3 font-semibold text-sm">{p.title}</h3>
-                <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
-                  {p.tagline || p.description}
-                </p>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {p.techStack.slice(0, 3).map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded border border-zinc-200 dark:border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-500"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </Link>
-          ))}
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {p.techStack.slice(0, 3).map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded border border-zinc-200 dark:border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-500"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </Link>
+            ))
+          )}
         </div>
       </section>
 
@@ -146,39 +176,52 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {posts.map((post) => (
-            <Link key={post.id} to={`/blog/${post.slug}`} className="bento-card-hover overflow-hidden flex flex-col">
-              {post.coverImage && (
-                <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
-                  <img
-                    src={post.coverImage}
-                    alt={post.title}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.parentElement!.style.display = 'none';
-                    }}
-                    className="h-full w-full object-cover"
-                  />
+          {loading && posts.length === 0 ? (
+            <>
+              <PostCardSkeleton />
+              <PostCardSkeleton />
+              <PostCardSkeleton />
+            </>
+          ) : (
+            posts.map((post) => (
+              <Link
+                key={post.id}
+                to={`/blog/${post.slug}`}
+                onMouseEnter={() => postService.prefetchBySlug(post.slug)}
+                className="bento-card-hover overflow-hidden flex flex-col"
+              >
+                {post.coverImage && (
+                  <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
+                    <img
+                      src={post.coverImage}
+                      alt={post.title}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.parentElement!.style.display = 'none';
+                      }}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className="p-5 flex-1">
+                  <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+                    <span>{post.readingTime} phút đọc</span>
+                    <span>•</span>
+                    <span>{post.views} lượt xem</span>
+                  </div>
+                  <h3 className="mt-2 font-semibold text-sm line-clamp-2">{post.title}</h3>
+                  <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                    {post.excerpt}
+                  </p>
                 </div>
-              )}
-              <div className="p-5 flex-1">
-                <div className="flex items-center gap-2 text-[11px] text-zinc-500">
-                  <span>{post.readingTime} phút đọc</span>
-                  <span>•</span>
-                  <span>{post.views} lượt xem</span>
-                </div>
-                <h3 className="mt-2 font-semibold text-sm line-clamp-2">{post.title}</h3>
-                <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
-                  {post.excerpt}
-                </p>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            ))
+          )}
         </div>
       </section>
 
       {/* Native Sponsor / Recommended Stack */}
-      {affiliates.length > 0 && (
+      {(loading || affiliates.length > 0) && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -190,15 +233,22 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {affiliates.map((aff) => (
-              <AffiliateBanner
-                key={aff.id}
-                code={aff.code}
-                name={aff.name}
-                description={aff.description}
-                category={aff.category}
-              />
-            ))}
+            {loading && affiliates.length === 0 ? (
+              <>
+                <AffiliateBannerSkeleton />
+                <AffiliateBannerSkeleton />
+              </>
+            ) : (
+              affiliates.map((aff) => (
+                <AffiliateBanner
+                  key={aff.id}
+                  code={aff.code}
+                  name={aff.name}
+                  description={aff.description}
+                  category={aff.category}
+                />
+              ))
+            )}
           </div>
         </section>
       )}

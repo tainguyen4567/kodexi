@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { GoogleOAuthProvider } from '@react-oauth/google';
@@ -5,20 +6,36 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { MainLayout } from './components/layout/MainLayout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
+import { PageRouteFallback } from './components/common/Skeleton';
 import { HomePage } from './pages/HomePage';
-import { StorePage } from './pages/StorePage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { ToolsPage } from './pages/ToolsPage';
-import { BlogPage } from './pages/BlogPage';
-import { PostDetailPage } from './pages/PostDetailPage';
-import { PrivacyPage } from './pages/PrivacyPage';
-import { ContactPage } from './pages/ContactPage';
-import { DealsPage } from './pages/DealsPage';
-import { AdminLoginPage } from './pages/admin/AdminLoginPage';
-import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
-import { AdminProductsPage } from './pages/admin/AdminProductsPage';
-import { AdminPostsPage } from './pages/admin/AdminPostsPage';
-import { AdminAffiliatesPage } from './pages/admin/AdminAffiliatesPage';
+
+const StorePage = lazy(() => import('./pages/StorePage').then((m) => ({ default: m.StorePage })));
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const ToolsPage = lazy(() => import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
+const BlogPage = lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })));
+const PostDetailPage = lazy(() =>
+  import('./pages/PostDetailPage').then((m) => ({ default: m.PostDetailPage }))
+);
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const DealsPage = lazy(() => import('./pages/DealsPage').then((m) => ({ default: m.DealsPage })));
+const AdminLoginPage = lazy(() =>
+  import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
+const AdminProductsPage = lazy(() =>
+  import('./pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage }))
+);
+const AdminPostsPage = lazy(() =>
+  import('./pages/admin/AdminPostsPage').then((m) => ({ default: m.AdminPostsPage }))
+);
+const AdminAffiliatesPage = lazy(() =>
+  import('./pages/admin/AdminAffiliatesPage').then((m) => ({ default: m.AdminAffiliatesPage }))
+);
 
 export function App() {
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
@@ -29,55 +46,57 @@ export function App() {
         <ThemeProvider>
           <AuthProvider>
             <BrowserRouter>
-              <Routes>
-                <Route element={<MainLayout />}>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/store" element={<StorePage />} />
-                  <Route path="/store/:slug" element={<ProductDetailPage />} />
-                  <Route path="/tools" element={<ToolsPage />} />
-                  <Route path="/tools/:slug" element={<ToolsPage />} />
-                  <Route path="/blog" element={<BlogPage />} />
-                  <Route path="/blog/:slug" element={<PostDetailPage />} />
-                  <Route path="/deals" element={<DealsPage />} />
-                  <Route path="/privacy" element={<PrivacyPage />} />
-                  <Route path="/contact" element={<ContactPage />} />
+              <Suspense fallback={<PageRouteFallback />}>
+                <Routes>
+                  <Route element={<MainLayout />}>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/store" element={<StorePage />} />
+                    <Route path="/store/:slug" element={<ProductDetailPage />} />
+                    <Route path="/tools" element={<ToolsPage />} />
+                    <Route path="/tools/:slug" element={<ToolsPage />} />
+                    <Route path="/blog" element={<BlogPage />} />
+                    <Route path="/blog/:slug" element={<PostDetailPage />} />
+                    <Route path="/deals" element={<DealsPage />} />
+                    <Route path="/privacy" element={<PrivacyPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
 
-                  <Route path="/login" element={<AdminLoginPage />} />
-                  <Route path="/admin/login" element={<AdminLoginPage />} />
-                <Route
-                  path="/admin"
-                  element={
-                    <ProtectedRoute>
-                      <AdminDashboardPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/products"
-                  element={
-                    <ProtectedRoute>
-                      <AdminProductsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/posts"
-                  element={
-                    <ProtectedRoute>
-                      <AdminPostsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/admin/affiliates"
-                  element={
-                    <ProtectedRoute>
-                      <AdminAffiliatesPage />
-                    </ProtectedRoute>
-                  }
-                />
-              </Route>
-            </Routes>
+                    <Route path="/login" element={<AdminLoginPage />} />
+                    <Route path="/admin/login" element={<AdminLoginPage />} />
+                    <Route
+                      path="/admin"
+                      element={
+                        <ProtectedRoute>
+                          <AdminDashboardPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/products"
+                      element={
+                        <ProtectedRoute>
+                          <AdminProductsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/posts"
+                      element={
+                        <ProtectedRoute>
+                          <AdminPostsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/affiliates"
+                      element={
+                        <ProtectedRoute>
+                          <AdminAffiliatesPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                  </Route>
+                </Routes>
+              </Suspense>
             </BrowserRouter>
           </AuthProvider>
         </ThemeProvider>

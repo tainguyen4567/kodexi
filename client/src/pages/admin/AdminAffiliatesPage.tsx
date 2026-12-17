@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Copy, ExternalLink, Plus, Power, Trash2 } from 'lucide-react';
 import { affiliateService } from '../../services/affiliateService';
 import { AffiliateLink } from '../../types';
+import { AdminRowSkeleton } from '../../components/common/Skeleton';
 
 export const AdminAffiliatesPage: React.FC = () => {
-  const [links, setLinks] = useState<AffiliateLink[]>([]);
+  const cached = affiliateService.getCachedAdmin();
+  const [links, setLinks] = useState<AffiliateLink[]>(cached ?? []);
+  const [loading, setLoading] = useState(!cached);
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [targetUrl, setTargetUrl] = useState('');
@@ -13,7 +16,12 @@ export const AdminAffiliatesPage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const load = () => affiliateService.listAdmin().then(setLinks).catch(() => {});
+  const load = () =>
+    affiliateService
+      .listAdmin(setLinks)
+      .then(setLinks)
+      .catch(() => {})
+      .finally(() => setLoading(false));
 
   useEffect(() => {
     load();
@@ -116,8 +124,15 @@ export const AdminAffiliatesPage: React.FC = () => {
       </form>
 
       <div className="space-y-2">
-        {links.map((link) => (
-          <div key={link.id} className="bento-card p-4 flex flex-wrap items-center justify-between gap-4">
+        {loading ? (
+          <>
+            <AdminRowSkeleton />
+            <AdminRowSkeleton />
+            <AdminRowSkeleton />
+          </>
+        ) : (
+          links.map((link) => (
+            <div key={link.id} className="bento-card p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="font-medium text-sm truncate">{link.name}</p>
@@ -172,7 +187,8 @@ export const AdminAffiliatesPage: React.FC = () => {
               </button>
             </div>
           </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );

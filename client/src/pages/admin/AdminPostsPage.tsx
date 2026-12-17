@@ -12,9 +12,12 @@ import {
 } from 'lucide-react';
 import { AiNewsTopic, AiSyncResponse, postService } from '../../services/postService';
 import { Post } from '../../types';
+import { AdminRowSkeleton } from '../../components/common/Skeleton';
 
 export const AdminPostsPage: React.FC = () => {
-  const [posts, setPosts] = useState<Post[]>([]);
+  const cached = postService.getCachedAdmin();
+  const [posts, setPosts] = useState<Post[]>(cached ?? []);
+  const [loading, setLoading] = useState(!cached);
   const [title, setTitle] = useState('');
   const [excerpt, setExcerpt] = useState('');
   const [coverImage, setCoverImage] = useState('');
@@ -28,7 +31,12 @@ export const AdminPostsPage: React.FC = () => {
   const [aiError, setAiError] = useState('');
   const [aiResult, setAiResult] = useState<AiSyncResponse | null>(null);
 
-  const load = () => postService.listAdmin().then(setPosts).catch(() => {});
+  const load = () =>
+    postService
+      .listAdmin(setPosts)
+      .then(setPosts)
+      .catch(() => {})
+      .finally(() => setLoading(false));
 
   useEffect(() => {
     load();
@@ -240,8 +248,15 @@ export const AdminPostsPage: React.FC = () => {
 
       {/* Posts List */}
       <div className="space-y-2">
-        {posts.map((post) => (
-          <div key={post.id} className="bento-card p-4 flex flex-wrap items-center justify-between gap-4">
+        {loading ? (
+          <>
+            <AdminRowSkeleton withThumb />
+            <AdminRowSkeleton withThumb />
+            <AdminRowSkeleton withThumb />
+          </>
+        ) : (
+          posts.map((post) => (
+            <div key={post.id} className="bento-card p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0 flex-1">
               {post.coverImage && (
                 <img
@@ -317,7 +332,8 @@ export const AdminPostsPage: React.FC = () => {
               </button>
             </div>
           </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );
