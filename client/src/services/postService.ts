@@ -42,9 +42,22 @@ export const postService = {
   prefetchPublic() {
     void this.listPublic().catch(() => {});
   },
-  async listAdmin() {
-    const { data } = await api.get<ApiResponse<Post[]>>('/posts/admin/all');
-    return data.data;
+  getCachedAdmin(): Post[] | null {
+    return getCachedData<Post[]>('admin:posts');
+  },
+  async listAdmin(onUpdate?: (fresh: Post[]) => void) {
+    return fetchWithCache(
+      'admin:posts',
+      LIST_TTL_MS,
+      async () => {
+        const { data } = await api.get<ApiResponse<Post[]>>('/posts/admin/all');
+        return data.data;
+      },
+      onUpdate
+    );
+  },
+  prefetchAdmin() {
+    void this.listAdmin().catch(() => {});
   },
   async getBySlug(slug: string, onUpdate?: (fresh: Post) => void) {
     return fetchWithCache(
@@ -62,26 +75,26 @@ export const postService = {
   },
   async create(payload: Partial<Post> & { affiliateId?: string | null }) {
     const { data } = await api.post<ApiResponse<Post>>('/posts', payload);
-    invalidateClientCache(['posts:', 'home']);
+    invalidateClientCache(['posts:', 'admin:posts', 'home']);
     return data.data;
   },
   async update(id: string, payload: Partial<Post> & { affiliateId?: string | null }) {
     const { data } = await api.put<ApiResponse<Post>>(`/posts/${id}`, payload);
-    invalidateClientCache(['posts:', 'home']);
+    invalidateClientCache(['posts:', 'admin:posts', 'home']);
     return data.data;
   },
   async updateStatus(id: string, status: 'DRAFT' | 'PUBLISHED') {
     const { data } = await api.patch<ApiResponse<Post>>(`/posts/${id}/status`, { status });
-    invalidateClientCache(['posts:', 'home']);
+    invalidateClientCache(['posts:', 'admin:posts', 'home']);
     return data.data;
   },
   async aiSync(payload: { topic: AiNewsTopic; limit: number; autoPublish?: boolean }) {
     const { data } = await api.post<ApiResponse<AiSyncResponse>>('/posts/ai-sync', payload);
-    invalidateClientCache(['posts:', 'home']);
+    invalidateClientCache(['posts:', 'admin:posts', 'home']);
     return data.data;
   },
   async remove(id: string) {
     await api.delete(`/posts/${id}`);
-    invalidateClientCache(['posts:', 'home']);
+    invalidateClientCache(['posts:', 'admin:posts', 'home']);
   },
 };

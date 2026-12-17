@@ -1,6 +1,32 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User } from '../types';
 import { authService } from '../services/authService';
+import { invalidateClientCache } from '../utils/clientCache';
+
+const USER_STORAGE_KEY = 'kodexi_user';
+
+function readCachedUser(): User | null {
+  try {
+    const token = localStorage.getItem('kodexi_token');
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    if (!token || !raw) return null;
+    return JSON.parse(raw) as User;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUser(user: User | null): void {
+  try {
+    if (user) {
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(USER_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 interface AuthContextType {
   user: User | null;
@@ -13,37 +39,51 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialUser = readCachedUser();
+  const [user, setUser] = useState<User | null>(initialUser);
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('kodexi_token') && !initialUser));
 
   useEffect(() => {
     const token = localStorage.getItem('kodexi_token');
     if (!token) {
+      writeCachedUser(null);
       setLoading(false);
       return;
     }
     authService
       .getMe()
-      .then((res) => setUser(res))
-      .catch(() => localStorage.removeItem('kodexi_token'))
+      .then((res) => {
+        setUser(res);
+        writeCachedUser(res);
+      })
+      .catch(() => {
+        localStorage.removeItem('kodexi_token');
+        writeCachedUser(null);
+        setUser(null);
+        invalidateClientCache(['admin:']);
+      })
       .finally(() => setLoading(false));
   }, []);
 
   const login = async (email: string, password: string) => {
     const res = await authService.login(email, password);
     localStorage.setItem('kodexi_token', res.token);
+    writeCachedUser(res.user);
     setUser(res.user);
   };
 
   const loginWithGoogle = async (credential: string) => {
     const res = await authService.loginWithGoogle(credential);
     localStorage.setItem('kodexi_token', res.token);
+    writeCachedUser(res.user);
     setUser(res.user);
     return res.user;
   };
 
   const logout = () => {
     localStorage.removeItem('kodexi_token');
+    writeCachedUser(null);
+    invalidateClientCache(['admin:']);
     setUser(null);
   };
 

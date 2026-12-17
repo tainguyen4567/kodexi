@@ -26,9 +26,22 @@ export const productService = {
   async prefetchPublic() {
     void this.listPublic().catch(() => {});
   },
-  async listAdmin() {
-    const { data } = await api.get<ApiResponse<Product[]>>('/products/admin/all');
-    return data.data;
+  getCachedAdmin(): Product[] | null {
+    return getCachedData<Product[]>('admin:products');
+  },
+  async listAdmin(onUpdate?: (fresh: Product[]) => void) {
+    return fetchWithCache(
+      'admin:products',
+      LIST_TTL_MS,
+      async () => {
+        const { data } = await api.get<ApiResponse<Product[]>>('/products/admin/all');
+        return data.data;
+      },
+      onUpdate
+    );
+  },
+  prefetchAdmin() {
+    void this.listAdmin().catch(() => {});
   },
   async getBySlug(slug: string, onUpdate?: (fresh: Product) => void) {
     return fetchWithCache(
@@ -46,16 +59,16 @@ export const productService = {
   },
   async create(payload: Partial<Product>) {
     const { data } = await api.post<ApiResponse<Product>>('/products', payload);
-    invalidateClientCache(['products:', 'home']);
+    invalidateClientCache(['products:', 'admin:products', 'home']);
     return data.data;
   },
   async update(id: string, payload: Partial<Product>) {
     const { data } = await api.put<ApiResponse<Product>>(`/products/${id}`, payload);
-    invalidateClientCache(['products:', 'home']);
+    invalidateClientCache(['products:', 'admin:products', 'home']);
     return data.data;
   },
   async remove(id: string) {
     await api.delete(`/products/${id}`);
-    invalidateClientCache(['products:', 'home']);
+    invalidateClientCache(['products:', 'admin:products', 'home']);
   },
 };

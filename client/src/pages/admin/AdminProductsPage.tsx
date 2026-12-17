@@ -4,16 +4,24 @@ import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { productService } from '../../services/productService';
 import { Product } from '../../types';
 import { formatVND } from '../../utils/format';
+import { AdminRowSkeleton } from '../../components/common/Skeleton';
 
 export const AdminProductsPage: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>([]);
+  const cached = productService.getCachedAdmin();
+  const [products, setProducts] = useState<Product[]>(cached ?? []);
+  const [loading, setLoading] = useState(!cached);
   const [title, setTitle] = useState('');
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState(0);
   const [techStack, setTechStack] = useState('React, TypeScript, Node.js');
 
-  const load = () => productService.listAdmin().then(setProducts).catch(() => {});
+  const load = () =>
+    productService
+      .listAdmin(setProducts)
+      .then(setProducts)
+      .catch(() => {})
+      .finally(() => setLoading(false));
 
   useEffect(() => {
     load();
@@ -99,22 +107,30 @@ export const AdminProductsPage: React.FC = () => {
       </form>
 
       <div className="space-y-2">
-        {products.map((p) => (
-          <div key={p.id} className="bento-card p-4 flex items-center justify-between gap-4">
-            <div>
-              <p className="font-medium text-sm">{p.title}</p>
-              <p className="text-xs text-zinc-500">
-                /{p.slug} • {formatVND(p.price)}
-              </p>
+        {loading ? (
+          <>
+            <AdminRowSkeleton />
+            <AdminRowSkeleton />
+            <AdminRowSkeleton />
+          </>
+        ) : (
+          products.map((p) => (
+            <div key={p.id} className="bento-card p-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="font-medium text-sm">{p.title}</p>
+                <p className="text-xs text-zinc-500">
+                  /{p.slug} • {formatVND(p.price)}
+                </p>
+              </div>
+              <button
+                onClick={() => handleDelete(p.id)}
+                className="rounded-lg border border-red-500/30 p-2 text-red-400 hover:bg-red-500/10"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              onClick={() => handleDelete(p.id)}
-              className="rounded-lg border border-red-500/30 p-2 text-red-400 hover:bg-red-500/10"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );

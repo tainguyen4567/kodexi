@@ -22,23 +22,36 @@ export const affiliateService = {
   prefetchPublic() {
     void this.listPublic().catch(() => {});
   },
-  async listAdmin() {
-    const { data } = await api.get<ApiResponse<AffiliateLink[]>>('/affiliates/admin/all');
-    return data.data;
+  getCachedAdmin(): AffiliateLink[] | null {
+    return getCachedData<AffiliateLink[]>('admin:affiliates');
+  },
+  async listAdmin(onUpdate?: (fresh: AffiliateLink[]) => void) {
+    return fetchWithCache(
+      'admin:affiliates',
+      AFFILIATES_TTL_MS,
+      async () => {
+        const { data } = await api.get<ApiResponse<AffiliateLink[]>>('/affiliates/admin/all');
+        return data.data;
+      },
+      onUpdate
+    );
+  },
+  prefetchAdmin() {
+    void this.listAdmin().catch(() => {});
   },
   async create(payload: Partial<AffiliateLink>) {
     const { data } = await api.post<ApiResponse<AffiliateLink>>('/affiliates', payload);
-    invalidateClientCache(['affiliates:', 'home']);
+    invalidateClientCache(['affiliates:', 'admin:affiliates', 'home']);
     return data.data;
   },
   async update(id: string, payload: Partial<AffiliateLink>) {
     const { data } = await api.put<ApiResponse<AffiliateLink>>(`/affiliates/${id}`, payload);
-    invalidateClientCache(['affiliates:', 'home']);
+    invalidateClientCache(['affiliates:', 'admin:affiliates', 'home']);
     return data.data;
   },
   async remove(id: string) {
     await api.delete(`/affiliates/${id}`);
-    invalidateClientCache(['affiliates:', 'home']);
+    invalidateClientCache(['affiliates:', 'admin:affiliates', 'home']);
   },
   getTrackingUrl(codeOrId: string) {
     return `${API_BASE_URL}/go/${codeOrId}`;

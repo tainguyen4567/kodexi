@@ -65,6 +65,11 @@ export const Navbar: React.FC = () => {
               {user.role === 'ADMIN' ? (
                 <Link
                   to="/admin"
+                  onMouseEnter={() => {
+                    productService.prefetchAdmin();
+                    postService.prefetchAdmin();
+                    affiliateService.prefetchAdmin();
+                  }}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-3 py-1.5 text-xs font-medium hover:opacity-90 transition-opacity"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
