@@ -247,7 +247,7 @@ export const AdminPostsPage: React.FC = () => {
       </form>
 
       {/* Posts List */}
-      <div className="space-y-2">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
         {loading ? (
           <>
             <AdminRowSkeleton withThumb />

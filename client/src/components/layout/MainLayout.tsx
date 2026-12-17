@@ -7,7 +7,7 @@ export const MainLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8">
+      <main className="flex-1 w-full px-4 sm:px-8 lg:px-12 py-8">
         <Outlet />
       </main>
       <Footer />
