@@ -40,6 +40,7 @@ export const createPost = async (
     excerpt?: string;
     content: string;
     coverImage?: string | null;
+    sourceUrl?: string | null;
     tags: string[];
     status: PostStatus;
     readingTime: number;
@@ -55,6 +56,7 @@ export const createPost = async (
       ...data,
       slug,
       coverImage: data.coverImage || null,
+      sourceUrl: data.sourceUrl || null,
       affiliateId: data.affiliateId || null,
       authorId,
       publishedAt: data.status === PostStatus.PUBLISHED ? new Date() : null,

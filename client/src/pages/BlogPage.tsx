@@ -44,27 +44,42 @@ export const BlogPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {posts.map((post) => (
-            <Link key={post.id} to={`/blog/${post.slug}`} className="bento-card-hover p-5">
-              <div className="flex items-center gap-2 text-xs text-zinc-500">
-                <span>{formatDate(post.publishedAt || post.createdAt)}</span>
-                <span>•</span>
-                <span>{post.readingTime} phút đọc</span>
-                <span>•</span>
-                <span>{post.views} lượt xem</span>
-              </div>
-              <h2 className="mt-2 font-semibold text-base">{post.title}</h2>
-              <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
-                {post.excerpt}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {post.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-500"
-                  >
-                    #{tag}
-                  </span>
-                ))}
+            <Link key={post.id} to={`/blog/${post.slug}`} className="bento-card-hover overflow-hidden flex flex-col">
+              {post.coverImage && (
+                <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
+                  <img
+                    src={post.coverImage}
+                    alt={post.title}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.parentElement!.style.display = 'none';
+                    }}
+                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                  />
+                </div>
+              )}
+              <div className="p-5 flex-1">
+                <div className="flex items-center gap-2 text-xs text-zinc-500">
+                  <span>{formatDate(post.publishedAt || post.createdAt)}</span>
+                  <span>•</span>
+                  <span>{post.readingTime} phút đọc</span>
+                  <span>•</span>
+                  <span>{post.views} lượt xem</span>
+                </div>
+                <h2 className="mt-2 font-semibold text-base">{post.title}</h2>
+                <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                  {post.excerpt}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {post.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-500"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
               </div>
             </Link>
           ))}

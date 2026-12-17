@@ -32,6 +32,7 @@ export const PostDetailPage: React.FC = () => {
         description={post.excerpt || post.content.slice(0, 155)}
         path={`/blog/${post.slug}`}
         type="article"
+        image={post.coverImage || undefined}
       />
       <Link to="/blog" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
         <ArrowLeft className="h-3.5 w-3.5" />
@@ -58,6 +59,19 @@ export const PostDetailPage: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {post.coverImage && (
+        <div className="overflow-hidden rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
+          <img
+            src={post.coverImage}
+            alt={post.title}
+            onError={(e) => {
+              e.currentTarget.parentElement!.style.display = 'none';
+            }}
+            className="w-full max-h-96 object-cover"
+          />
+        </div>
+      )}
 
       <div className="bento-card p-6 md:p-8 whitespace-pre-wrap text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
         {post.content}
