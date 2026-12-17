@@ -30,6 +30,11 @@ enum PostStatus {
   PUBLISHED
 }
 
+enum ProductCategory {
+  SOURCE_CODE
+  GAME
+}
+
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
@@ -48,29 +53,33 @@ model User {
 }
 
 model Product {
-  id            String   @id @default(uuid())
+  id            String          @id @default(uuid())
   title         String
-  slug          String   @unique
+  slug          String          @unique
+  category      ProductCategory @default(SOURCE_CODE)
   tagline       String?
-  description   String   @db.Text
-  price         Int      @default(0) // Đơn vị: VND (0 = Lead Magnet miễn phí)
-  originalPrice Int?     @map("original_price")
-  isFree        Boolean  @default(false) @map("is_free")
-  thumbnailUrl  String?  @map("thumbnail_url")
-  previewUrl    String?  @map("preview_url") // Link demo live
-  techStack     String[] @default([]) @map("tech_stack")
-  features      String[] @default([])
-  storageKey    String?  @map("storage_key") // Key file .zip trên Private R2 / Supabase Storage
-  version       String   @default("1.0.0")
-  downloadCount Int      @default(0) @map("download_count")
-  isPublished   Boolean  @default(true) @map("is_published")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  description   String          @db.Text
+  price         Int             @default(0) // Đơn vị: VND (0 = Lead Magnet / Chơi thử miễn phí)
+  originalPrice Int?            @map("original_price")
+  isFree        Boolean         @default(false) @map("is_free")
+  thumbnailUrl  String?         @map("thumbnail_url")
+  previewUrl    String?         @map("preview_url") // Link demo live / WebGL chơi thử trực tiếp
+  demoUrl       String?         @map("demo_url") // Link tải bản demo chơi thử miễn phí
+  downloadUrl   String?         @map("download_url") // Link tải bản đầy đủ (hoặc miễn phí)
+  techStack     String[]        @default([]) @map("tech_stack")
+  features      String[]        @default([])
+  storageKey    String?         @map("storage_key") // Key file .zip trên Private R2 / Supabase Storage
+  version       String          @default("1.0.0")
+  downloadCount Int             @default(0) @map("download_count")
+  isPublished   Boolean         @default(true) @map("is_published")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
 
   orders Order[]
 
   @@index([slug])
   @@index([isPublished])
+  @@index([category])
   @@map("products")
 }
 

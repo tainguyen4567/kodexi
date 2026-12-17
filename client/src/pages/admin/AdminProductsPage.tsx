@@ -7,7 +7,7 @@ import { formatVND } from '../../utils/format';
 import { AdminRowSkeleton } from '../../components/common/Skeleton';
 
 export const AdminProductsPage: React.FC = () => {
-  const cached = productService.getCachedAdmin();
+  const cached = productService.getCachedAdmin('SOURCE_CODE');
   const [products, setProducts] = useState<Product[]>(cached ?? []);
   const [loading, setLoading] = useState(!cached);
   const [title, setTitle] = useState('');
@@ -18,7 +18,7 @@ export const AdminProductsPage: React.FC = () => {
 
   const load = () =>
     productService
-      .listAdmin(setProducts)
+      .listAdmin(setProducts, 'SOURCE_CODE')
       .then(setProducts)
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -31,6 +31,7 @@ export const AdminProductsPage: React.FC = () => {
     e.preventDefault();
     await productService.create({
       title,
+      category: 'SOURCE_CODE',
       tagline,
       description,
       price: Number(price),

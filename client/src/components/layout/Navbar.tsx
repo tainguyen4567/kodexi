@@ -33,10 +33,17 @@ export const Navbar: React.FC = () => {
         <nav className="hidden md:flex items-center gap-6">
           <NavLink
             to="/store"
-            onMouseEnter={() => productService.prefetchPublic()}
+            onMouseEnter={() => productService.prefetchPublic('SOURCE_CODE')}
             className={navClass}
           >
             Source Code
+          </NavLink>
+          <NavLink
+            to="/games"
+            onMouseEnter={() => productService.prefetchPublic('GAME')}
+            className={navClass}
+          >
+            Game Store
           </NavLink>
           <NavLink to="/tools" className={navClass}>
             Web Tools
@@ -66,7 +73,8 @@ export const Navbar: React.FC = () => {
                 <Link
                   to="/admin"
                   onMouseEnter={() => {
-                    productService.prefetchAdmin();
+                    productService.prefetchAdmin('SOURCE_CODE');
+                    productService.prefetchAdmin('GAME');
                     postService.prefetchAdmin();
                     affiliateService.prefetchAdmin();
                   }}

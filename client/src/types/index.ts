@@ -6,10 +6,13 @@ export interface User {
   avatarUrl?: string | null;
 }
 
+export type ProductCategory = 'SOURCE_CODE' | 'GAME';
+
 export interface Product {
   id: string;
   title: string;
   slug: string;
+  category: ProductCategory;
   tagline: string | null;
   description: string;
   price: number;
@@ -17,6 +20,8 @@ export interface Product {
   isFree: boolean;
   thumbnailUrl: string | null;
   previewUrl: string | null;
+  demoUrl: string | null;
+  downloadUrl: string | null;
   techStack: string[];
   features: string[];
   version: string;

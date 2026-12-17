@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Code2, Cpu, FileText, Package, Sparkles, Wrench } from 'lucide-react';
+import { ArrowRight, Code2, Cpu, FileText, Gamepad2, Package, Sparkles, Wrench } from 'lucide-react';
 import { homeService } from '../services/homeService';
 import { productService } from '../services/productService';
 import { postService } from '../services/postService';
@@ -17,6 +17,7 @@ import {
 export const HomePage: React.FC = () => {
   const initial = homeService.getCached();
   const [products, setProducts] = useState<Product[]>(initial?.products ?? []);
+  const [games, setGames] = useState<Product[]>(initial?.games ?? []);
   const [posts, setPosts] = useState<Post[]>(initial?.posts ?? []);
   const [affiliates, setAffiliates] = useState<AffiliateLink[]>(initial?.affiliates ?? []);
   const [loading, setLoading] = useState(!initial);
@@ -25,11 +26,13 @@ export const HomePage: React.FC = () => {
     homeService
       .getHome((fresh) => {
         setProducts(fresh.products);
+        setGames(fresh.games || []);
         setPosts(fresh.posts);
         setAffiliates(fresh.affiliates);
       })
       .then((data) => {
         setProducts(data.products);
+        setGames(data.games || []);
         setPosts(data.posts);
         setAffiliates(data.affiliates);
       })
@@ -67,6 +70,12 @@ export const HomePage: React.FC = () => {
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
+            to="/games"
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-4 py-2.5 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
+          >
+            Chơi thử & Mua Game
+          </Link>
+          <Link
             to="/tools"
             className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-4 py-2.5 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
           >
@@ -75,13 +84,21 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Bento Grid 3 trụ cột */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Bento Grid 4 trụ cột */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link to="/store" className="bento-card-hover p-6">
           <Package className="h-6 w-6 text-indigo-400 mb-3" />
           <h3 className="font-semibold">Digital Store</h3>
           <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
             Source code & Boilerplate chuẩn production, tự động giao file .zip qua VietQR và tặng code 0đ.
+          </p>
+        </Link>
+
+        <Link to="/games" className="bento-card-hover p-6">
+          <Gamepad2 className="h-6 w-6 text-violet-400 mb-3" />
+          <h3 className="font-semibold">Game Store</h3>
+          <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Chơi thử trên web hoặc tải Demo miễn phí — sở hữu bản đầy đủ các tựa game hay do chủ tuyển chọn.
           </p>
         </Link>
 
@@ -164,6 +181,85 @@ export const HomePage: React.FC = () => {
           )}
         </div>
       </section>
+
+      {/* Featured Games */}
+      {(loading || games.length > 0) && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Gamepad2 className="h-5 w-5 text-violet-400" />
+              Game chơi thử & Mở bán
+            </h2>
+            <Link to="/games" className="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+              Xem tất cả →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            {loading && games.length === 0 ? (
+              <>
+                <PostCardSkeleton />
+                <PostCardSkeleton />
+                <PostCardSkeleton />
+                <PostCardSkeleton />
+                <PostCardSkeleton />
+              </>
+            ) : (
+              games.map((game) => (
+                <Link
+                  key={game.id}
+                  to={`/games/${game.slug}`}
+                  onMouseEnter={() => productService.prefetchBySlug(game.slug)}
+                  className="bento-card-hover overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="relative aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-gradient-to-br from-indigo-950/60 via-zinc-900 to-zinc-950 flex items-center justify-center">
+                      {game.thumbnailUrl ? (
+                        <img
+                          src={game.thumbnailUrl}
+                          alt={game.title}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <Gamepad2 className="h-8 w-8 text-indigo-400/50" />
+                      )}
+                      <span
+                        className={`absolute top-2 right-2 rounded-md px-2 py-0.5 text-[10px] font-medium backdrop-blur-md border ${
+                          game.price === 0
+                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                            : 'bg-indigo-500/20 text-indigo-200 border-indigo-500/30'
+                        }`}
+                      >
+                        {game.price === 0 ? 'Chơi thử 0đ' : formatVND(game.price)}
+                      </span>
+                    </div>
+                    <div className="p-4">
+                      <h3 className="font-semibold text-sm line-clamp-1">{game.title}</h3>
+                      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                        {game.tagline || game.description}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-4 pb-4 flex flex-wrap gap-1.5">
+                    {game.techStack.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded border border-zinc-200 dark:border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-500"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </Link>
+              ))
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Latest Posts */}
       <section className="space-y-4">
