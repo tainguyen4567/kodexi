@@ -173,7 +173,7 @@ export const ToolsPage: React.FC = () => {
   const [category, setCategory] = useState<Category>('Tất cả');
   const cachedAffiliates = affiliateService.getCachedPublic();
   const [affiliates, setAffiliates] = useState<AffiliateLink[]>(
-    cachedAffiliates ? cachedAffiliates.slice(0, 2) : []
+    cachedAffiliates ? cachedAffiliates.slice(0, 3) : []
   );
 
   const activeMeta = useMemo(() => {
@@ -184,8 +184,8 @@ export const ToolsPage: React.FC = () => {
 
   useEffect(() => {
     affiliateService
-      .listPublic((data) => setAffiliates(data.slice(0, 2)))
-      .then((data) => setAffiliates(data.slice(0, 2)))
+      .listPublic((data) => setAffiliates(data.slice(0, 3)))
+      .then((data) => setAffiliates(data.slice(0, 3)))
       .catch(() => {});
   }, []);
 
@@ -235,7 +235,7 @@ export const ToolsPage: React.FC = () => {
       </div>
 
       {/* Tool Selector Bento Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {visibleTools.map((tool) => {
           const isActive = activeTool === tool.id;
           return (
@@ -302,7 +302,7 @@ export const ToolsPage: React.FC = () => {
           <h3 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
             Công cụ & Hạ tầng khuyên dùng (Sponsor)
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {affiliates.map((aff) => (
               <AffiliateBanner
                 key={aff.id}

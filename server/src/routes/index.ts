@@ -29,9 +29,9 @@ router.get(
         affiliateService.listAffiliateLinks(true),
       ]);
       return {
-        products: products.slice(0, 3),
-        posts: posts.slice(0, 3),
-        affiliates: affiliates.slice(0, 2),
+        products: products.slice(0, 5),
+        posts: posts.slice(0, 5),
+        affiliates: affiliates.slice(0, 3),
       };
     });
     res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');

@@ -20,7 +20,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/75 dark:bg-[#09090b]/75 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+      <div className="flex h-14 w-full items-center justify-between px-4 sm:px-8 lg:px-12">
         <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
           <img
             src="/logo.png"
