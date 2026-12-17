@@ -44,6 +44,8 @@ export interface Post {
   excerpt: string | null;
   content: string;
   coverImage: string | null;
+  sourceUrl?: string | null;
+  isAiGenerated?: boolean;
   tags: string[];
   status: 'DRAFT' | 'PUBLISHED';
   views: number;

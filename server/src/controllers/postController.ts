@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
 import * as postService from '../services/postService';
+import * as geminiBlogService from '../services/geminiBlogService';
 
 export const listPublic = asyncHandler(async (_req: Request, res: Response) => {
   const posts = await postService.listPosts(false);
@@ -25,6 +26,21 @@ export const create = asyncHandler(async (req: Request, res: Response) => {
 export const update = asyncHandler(async (req: Request, res: Response) => {
   const post = await postService.updatePost(String(req.params.id), req.body);
   res.json({ success: true, data: post });
+});
+
+export const updateStatus = asyncHandler(async (req: Request, res: Response) => {
+  const post = await postService.updatePost(String(req.params.id), { status: req.body.status });
+  res.json({ success: true, data: post });
+});
+
+export const aiSync = asyncHandler(async (req: Request, res: Response) => {
+  const result = await geminiBlogService.syncAiBlogPosts({
+    authorId: req.user!.userId,
+    topic: req.body?.topic,
+    limit: req.body?.limit,
+    autoPublish: req.body?.autoPublish,
+  });
+  res.status(201).json({ success: true, data: result });
 });
 
 export const remove = asyncHandler(async (req: Request, res: Response) => {

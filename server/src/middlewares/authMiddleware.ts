@@ -1,4 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
+import { Role } from '@prisma/client';
+import { prisma } from '../config/db';
+import { env } from '../config/env';
 import { AppError } from '../utils/AppError';
 import { verifyToken } from '../utils/jwt';
 
@@ -30,4 +33,37 @@ export const requireAdmin = (
     throw new AppError('Bạn không có quyền thực hiện thao tác này', 403);
   }
   next();
+};
+
+/**
+ * Allows either an authenticated ADMIN JWT or a valid x-cron-secret header for scheduled jobs.
+ */
+export const authenticateAdminOrCron = async (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> => {
+  const cronHeader = req.headers['x-cron-secret'];
+  if (env.cronSecret && typeof cronHeader === 'string' && cronHeader === env.cronSecret) {
+    const admin = await prisma.user.findFirst({
+      where: { role: Role.ADMIN },
+      select: { id: true, email: true, role: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (!admin) {
+      next(new AppError('Không tìm thấy tài khoản ADMIN để gán tác giả', 500));
+      return;
+    }
+    req.user = { userId: admin.id, email: admin.email, role: admin.role };
+    next();
+    return;
+  }
+
+  try {
+    authenticate(req, _res, () => {
+      requireAdmin(req, _res, next);
+    });
+  } catch (err) {
+    next(err);
+  }
 };

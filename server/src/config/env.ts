@@ -10,4 +10,10 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || 'kodexi-dev-secret-change-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  aiAutoPublish: process.env.AI_AUTO_PUBLISH === 'true',
+  aiCronEnabled: process.env.AI_CRON_ENABLED === 'true',
+  aiCronHour: Number(process.env.AI_CRON_HOUR ?? 7),
+  cronSecret: process.env.CRON_SECRET || '',
 };

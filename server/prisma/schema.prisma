@@ -105,21 +105,23 @@ model Order {
 }
 
 model Post {
-  id          String     @id @default(uuid())
-  title       String
-  slug        String     @unique
-  excerpt     String?    @db.Text
-  content     String     @db.Text // Markdown
-  coverImage  String?    @map("cover_image")
-  tags        String[]   @default([])
-  status      PostStatus @default(DRAFT)
-  views       Int        @default(0)
-  readingTime Int        @default(5) @map("reading_time") // Phút đọc
-  authorId    String     @map("author_id")
-  affiliateId String?    @map("affiliate_id") // Gắn link Affiliate gợi ý cuối bài
-  publishedAt DateTime?  @map("published_at")
-  createdAt   DateTime   @default(now()) @map("created_at")
-  updatedAt   DateTime   @updatedAt @map("updated_at")
+  id            String     @id @default(uuid())
+  title         String
+  slug          String     @unique
+  excerpt       String?    @db.Text
+  content       String     @db.Text // Markdown
+  coverImage    String?    @map("cover_image")
+  sourceUrl     String?    @unique @map("source_url")
+  isAiGenerated Boolean    @default(false) @map("is_ai_generated")
+  tags          String[]   @default([])
+  status        PostStatus @default(DRAFT)
+  views         Int        @default(0)
+  readingTime   Int        @default(5) @map("reading_time") // Phút đọc
+  authorId      String     @map("author_id")
+  affiliateId   String?    @map("affiliate_id") // Gắn link Affiliate gợi ý cuối bài
+  publishedAt   DateTime?  @map("published_at")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
 
   author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   affiliateLink AffiliateLink? @relation(fields: [affiliateId], references: [id], onDelete: SetNull)
