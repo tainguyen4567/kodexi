@@ -24,7 +24,10 @@ export const Footer: React.FC = () => {
     <footer className="border-t border-zinc-200/80 dark:border-zinc-800/80 py-10 mt-16">
       <div className="mx-auto max-w-6xl px-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <p className="font-semibold text-sm">Kodexi</p>
+          <Link to="/" className="inline-flex items-center gap-2 font-semibold text-sm">
+            <img src="/logo.png" alt="Kodexi logo" className="h-5 w-5 object-contain" />
+            <span>Kodexi</span>
+          </Link>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
             Digital Store, Client-Side Dev Tools & Tech Blog — Built with TypeScript.
           </p>

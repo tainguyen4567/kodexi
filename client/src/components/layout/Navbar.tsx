@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Code2, Moon, Sun, ShieldCheck, LogIn, LogOut, User as UserIcon } from 'lucide-react';
+import { Moon, Sun, ShieldCheck, LogIn, LogOut, User as UserIcon } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 
@@ -18,10 +18,12 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/75 dark:bg-[#09090b]/75 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
-            <Code2 className="h-4 w-4" />
-          </div>
+        <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
+          <img
+            src="/logo.png"
+            alt="Kodexi logo"
+            className="h-8 w-8 object-contain drop-shadow-[0_2px_8px_rgba(212,175,55,0.28)]"
+          />
           <span>Kodexi</span>
         </Link>
 
