@@ -3,6 +3,9 @@ import { Link, NavLink } from 'react-router-dom';
 import { Moon, Sun, ShieldCheck, LogIn, LogOut, User as UserIcon } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
+import { productService } from '../../services/productService';
+import { postService } from '../../services/postService';
+import { affiliateService } from '../../services/affiliateService';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
@@ -28,16 +31,28 @@ export const Navbar: React.FC = () => {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
-          <NavLink to="/store" className={navClass}>
+          <NavLink
+            to="/store"
+            onMouseEnter={() => productService.prefetchPublic()}
+            className={navClass}
+          >
             Source Code
           </NavLink>
           <NavLink to="/tools" className={navClass}>
             Web Tools
           </NavLink>
-          <NavLink to="/blog" className={navClass}>
+          <NavLink
+            to="/blog"
+            onMouseEnter={() => postService.prefetchPublic()}
+            className={navClass}
+          >
             Tech Blog
           </NavLink>
-          <NavLink to="/deals" className={navClass}>
+          <NavLink
+            to="/deals"
+            onMouseEnter={() => affiliateService.prefetchPublic()}
+            className={navClass}
+          >
             Ưu đãi
           </NavLink>
         </nav>

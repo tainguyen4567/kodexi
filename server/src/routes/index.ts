@@ -8,12 +8,36 @@ import subscriberRoutes from './subscriberRoutes';
 import { redirectGo } from '../controllers/affiliateController';
 import { prisma } from '../config/db';
 import { asyncHandler } from '../utils/asyncHandler';
+import { CACHE_KEYS, cacheGetOrSet } from '../utils/cache';
+import * as productService from '../services/productService';
+import * as postService from '../services/postService';
+import * as affiliateService from '../services/affiliateService';
 
 const router = Router();
 
 router.get('/health', (_req, res) => {
   res.json({ success: true, service: 'kodexi-api', timestamp: new Date().toISOString() });
 });
+
+router.get(
+  '/home',
+  asyncHandler(async (_req, res) => {
+    const data = await cacheGetOrSet(CACHE_KEYS.PUBLIC_HOME, 45, async () => {
+      const [products, posts, affiliates] = await Promise.all([
+        productService.listProducts(false),
+        postService.listPosts(false),
+        affiliateService.listAffiliateLinks(true),
+      ]);
+      return {
+        products: products.slice(0, 3),
+        posts: posts.slice(0, 3),
+        affiliates: affiliates.slice(0, 2),
+      };
+    });
+    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+    res.json({ success: true, data });
+  })
+);
 
 // Dynamic Sitemap XML for Products & Blog Posts
 router.get(

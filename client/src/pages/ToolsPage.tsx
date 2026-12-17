@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Activity,
@@ -23,32 +23,74 @@ import {
   Type,
   Wrench,
 } from 'lucide-react';
-import { QrLogoGenerator } from '../tools/QrLogoGenerator';
-import { WebpCompressor } from '../tools/WebpCompressor';
-import { JsonSqlFormatter } from '../tools/JsonSqlFormatter';
-import { VietQrGenerator } from '../tools/VietQrGenerator';
-import { DevCryptoTools } from '../tools/DevCryptoTools';
-import { RegexTester } from '../tools/RegexTester';
-import { TextSlugCounter } from '../tools/TextSlugCounter';
-import { PasswordSecurityTool } from '../tools/PasswordSecurityTool';
-import { GrossNetCalculator } from '../tools/GrossNetCalculator';
-import { ColorConverterTool } from '../tools/ColorConverterTool';
-import { DiffCheckerTool } from '../tools/DiffCheckerTool';
-import { JsonCsvXmlTool } from '../tools/JsonCsvXmlTool';
-import { TimestampCronTool } from '../tools/TimestampCronTool';
-import { CompoundLoanCalculator } from '../tools/CompoundLoanCalculator';
-import { UtmMetaGenerator } from '../tools/UtmMetaGenerator';
-import { PomodoroWheelTool } from '../tools/PomodoroWheelTool';
-import { ImageTransformTool } from '../tools/ImageTransformTool';
-import { MarkdownPreviewTool } from '../tools/MarkdownPreviewTool';
-import { NumberBaseWordsTool } from '../tools/NumberBaseWordsTool';
-import { BmiUnitConverterTool } from '../tools/BmiUnitConverterTool';
 import { affiliateService } from '../services/affiliateService';
 import { AffiliateLink } from '../types';
 import { AffiliateBanner } from '../components/blog/AffiliateBanner';
 import { CoffeeDonateBar } from '../components/monetization/CoffeeDonateBar';
 import { AdSlot } from '../components/monetization/AdSlot';
 import { SeoHead } from '../components/common/SeoHead';
+import { SkeletonBox } from '../components/common/Skeleton';
+
+const QrLogoGenerator = lazy(() =>
+  import('../tools/QrLogoGenerator').then((m) => ({ default: m.QrLogoGenerator }))
+);
+const WebpCompressor = lazy(() =>
+  import('../tools/WebpCompressor').then((m) => ({ default: m.WebpCompressor }))
+);
+const JsonSqlFormatter = lazy(() =>
+  import('../tools/JsonSqlFormatter').then((m) => ({ default: m.JsonSqlFormatter }))
+);
+const VietQrGenerator = lazy(() =>
+  import('../tools/VietQrGenerator').then((m) => ({ default: m.VietQrGenerator }))
+);
+const DevCryptoTools = lazy(() =>
+  import('../tools/DevCryptoTools').then((m) => ({ default: m.DevCryptoTools }))
+);
+const RegexTester = lazy(() =>
+  import('../tools/RegexTester').then((m) => ({ default: m.RegexTester }))
+);
+const TextSlugCounter = lazy(() =>
+  import('../tools/TextSlugCounter').then((m) => ({ default: m.TextSlugCounter }))
+);
+const PasswordSecurityTool = lazy(() =>
+  import('../tools/PasswordSecurityTool').then((m) => ({ default: m.PasswordSecurityTool }))
+);
+const GrossNetCalculator = lazy(() =>
+  import('../tools/GrossNetCalculator').then((m) => ({ default: m.GrossNetCalculator }))
+);
+const ColorConverterTool = lazy(() =>
+  import('../tools/ColorConverterTool').then((m) => ({ default: m.ColorConverterTool }))
+);
+const DiffCheckerTool = lazy(() =>
+  import('../tools/DiffCheckerTool').then((m) => ({ default: m.DiffCheckerTool }))
+);
+const JsonCsvXmlTool = lazy(() =>
+  import('../tools/JsonCsvXmlTool').then((m) => ({ default: m.JsonCsvXmlTool }))
+);
+const TimestampCronTool = lazy(() =>
+  import('../tools/TimestampCronTool').then((m) => ({ default: m.TimestampCronTool }))
+);
+const CompoundLoanCalculator = lazy(() =>
+  import('../tools/CompoundLoanCalculator').then((m) => ({ default: m.CompoundLoanCalculator }))
+);
+const UtmMetaGenerator = lazy(() =>
+  import('../tools/UtmMetaGenerator').then((m) => ({ default: m.UtmMetaGenerator }))
+);
+const PomodoroWheelTool = lazy(() =>
+  import('../tools/PomodoroWheelTool').then((m) => ({ default: m.PomodoroWheelTool }))
+);
+const ImageTransformTool = lazy(() =>
+  import('../tools/ImageTransformTool').then((m) => ({ default: m.ImageTransformTool }))
+);
+const MarkdownPreviewTool = lazy(() =>
+  import('../tools/MarkdownPreviewTool').then((m) => ({ default: m.MarkdownPreviewTool }))
+);
+const NumberBaseWordsTool = lazy(() =>
+  import('../tools/NumberBaseWordsTool').then((m) => ({ default: m.NumberBaseWordsTool }))
+);
+const BmiUnitConverterTool = lazy(() =>
+  import('../tools/BmiUnitConverterTool').then((m) => ({ default: m.BmiUnitConverterTool }))
+);
 
 type ToolId =
   | 'qr'
@@ -129,7 +171,10 @@ export const ToolsPage: React.FC = () => {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
   const [category, setCategory] = useState<Category>('Tất cả');
-  const [affiliates, setAffiliates] = useState<AffiliateLink[]>([]);
+  const cachedAffiliates = affiliateService.getCachedPublic();
+  const [affiliates, setAffiliates] = useState<AffiliateLink[]>(
+    cachedAffiliates ? cachedAffiliates.slice(0, 2) : []
+  );
 
   const activeMeta = useMemo(() => {
     return TOOLS.find((t) => t.slug === slug) || TOOLS[0];
@@ -138,7 +183,10 @@ export const ToolsPage: React.FC = () => {
   const activeTool = activeMeta.id;
 
   useEffect(() => {
-    affiliateService.listPublic().then((data) => setAffiliates(data.slice(0, 2))).catch(() => {});
+    affiliateService
+      .listPublic((data) => setAffiliates(data.slice(0, 2)))
+      .then((data) => setAffiliates(data.slice(0, 2)))
+      .catch(() => {});
   }, []);
 
   const visibleTools = useMemo(() => {
@@ -214,28 +262,37 @@ export const ToolsPage: React.FC = () => {
       </div>
 
       {/* Active Tool */}
-      <div>
-        {activeTool === 'qr' && <QrLogoGenerator />}
-        {activeTool === 'webp' && <WebpCompressor />}
-        {activeTool === 'formatter' && <JsonSqlFormatter />}
-        {activeTool === 'vietqr' && <VietQrGenerator />}
-        {activeTool === 'devcrypto' && <DevCryptoTools />}
-        {activeTool === 'regex' && <RegexTester />}
-        {activeTool === 'text' && <TextSlugCounter />}
-        {activeTool === 'password' && <PasswordSecurityTool />}
-        {activeTool === 'grossnet' && <GrossNetCalculator />}
-        {activeTool === 'color' && <ColorConverterTool />}
-        {activeTool === 'diff' && <DiffCheckerTool />}
-        {activeTool === 'jsoncsv' && <JsonCsvXmlTool />}
-        {activeTool === 'timestamp' && <TimestampCronTool />}
-        {activeTool === 'compound' && <CompoundLoanCalculator />}
-        {activeTool === 'utm' && <UtmMetaGenerator />}
-        {activeTool === 'pomodoro' && <PomodoroWheelTool />}
-        {activeTool === 'imgtransform' && <ImageTransformTool />}
-        {activeTool === 'markdown' && <MarkdownPreviewTool />}
-        {activeTool === 'numberwords' && <NumberBaseWordsTool />}
-        {activeTool === 'bmiunit' && <BmiUnitConverterTool />}
-      </div>
+      <Suspense
+        fallback={
+          <div className="bento-card p-6 space-y-4">
+            <SkeletonBox className="h-5 w-48" />
+            <SkeletonBox className="h-44 w-full rounded-xl" />
+          </div>
+        }
+      >
+        <div>
+          {activeTool === 'qr' && <QrLogoGenerator />}
+          {activeTool === 'webp' && <WebpCompressor />}
+          {activeTool === 'formatter' && <JsonSqlFormatter />}
+          {activeTool === 'vietqr' && <VietQrGenerator />}
+          {activeTool === 'devcrypto' && <DevCryptoTools />}
+          {activeTool === 'regex' && <RegexTester />}
+          {activeTool === 'text' && <TextSlugCounter />}
+          {activeTool === 'password' && <PasswordSecurityTool />}
+          {activeTool === 'grossnet' && <GrossNetCalculator />}
+          {activeTool === 'color' && <ColorConverterTool />}
+          {activeTool === 'diff' && <DiffCheckerTool />}
+          {activeTool === 'jsoncsv' && <JsonCsvXmlTool />}
+          {activeTool === 'timestamp' && <TimestampCronTool />}
+          {activeTool === 'compound' && <CompoundLoanCalculator />}
+          {activeTool === 'utm' && <UtmMetaGenerator />}
+          {activeTool === 'pomodoro' && <PomodoroWheelTool />}
+          {activeTool === 'imgtransform' && <ImageTransformTool />}
+          {activeTool === 'markdown' && <MarkdownPreviewTool />}
+          {activeTool === 'numberwords' && <NumberBaseWordsTool />}
+          {activeTool === 'bmiunit' && <BmiUnitConverterTool />}
+        </div>
+      </Suspense>
 
       {/* Donate VietQR */}
       <CoffeeDonateBar />

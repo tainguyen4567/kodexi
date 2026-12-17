@@ -1,10 +1,19 @@
 import crypto from 'crypto';
 import { prisma } from '../config/db';
 import { AppError } from '../utils/AppError';
+import { CACHE_KEYS, cacheDelete, cacheGetOrSet } from '../utils/cache';
 
 export const listAffiliateLinks = async (onlyActive = false) => {
+  if (onlyActive) {
+    return cacheGetOrSet(CACHE_KEYS.PUBLIC_AFFILIATES, 60, () =>
+      prisma.affiliateLink.findMany({
+        where: { isActive: true },
+        orderBy: { createdAt: 'desc' },
+      })
+    );
+  }
+
   return prisma.affiliateLink.findMany({
-    where: onlyActive ? { isActive: true } : {},
     orderBy: { createdAt: 'desc' },
   });
 };
@@ -19,7 +28,9 @@ export const createAffiliateLink = async (data: {
 }) => {
   const existing = await prisma.affiliateLink.findUnique({ where: { code: data.code } });
   if (existing) throw new AppError('Mã Affiliate đã tồn tại', 409);
-  return prisma.affiliateLink.create({ data });
+  const created = await prisma.affiliateLink.create({ data });
+  await cacheDelete([CACHE_KEYS.PUBLIC_AFFILIATES, CACHE_KEYS.PUBLIC_HOME]);
+  return created;
 };
 
 export const updateAffiliateLink = async (
@@ -35,13 +46,17 @@ export const updateAffiliateLink = async (
 ) => {
   const existing = await prisma.affiliateLink.findUnique({ where: { id } });
   if (!existing) throw new AppError('Không tìm thấy Affiliate Link', 404);
-  return prisma.affiliateLink.update({ where: { id }, data });
+  const updated = await prisma.affiliateLink.update({ where: { id }, data });
+  await cacheDelete([CACHE_KEYS.PUBLIC_AFFILIATES, CACHE_KEYS.PUBLIC_HOME]);
+  return updated;
 };
 
 export const deleteAffiliateLink = async (id: string) => {
   const existing = await prisma.affiliateLink.findUnique({ where: { id } });
   if (!existing) throw new AppError('Không tìm thấy Affiliate Link', 404);
-  return prisma.affiliateLink.delete({ where: { id } });
+  const deleted = await prisma.affiliateLink.delete({ where: { id } });
+  await cacheDelete([CACHE_KEYS.PUBLIC_AFFILIATES, CACHE_KEYS.PUBLIC_HOME]);
+  return deleted;
 };
 
 export const trackAndResolveRedirect = async (

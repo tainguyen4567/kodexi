@@ -6,15 +6,18 @@ import { Post } from '../types';
 import { formatDate } from '../utils/format';
 import { AdSlot } from '../components/monetization/AdSlot';
 import { SeoHead } from '../components/common/SeoHead';
+import { PostCardSkeleton } from '../components/common/Skeleton';
 
 export const BlogPage: React.FC = () => {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cached = postService.getCachedPublic();
+  const [posts, setPosts] = useState<Post[]>(cached ?? []);
+  const [loading, setLoading] = useState(!cached);
 
   useEffect(() => {
     postService
-      .listPublic()
+      .listPublic(setPosts)
       .then(setPosts)
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
@@ -36,7 +39,11 @@ export const BlogPage: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="text-sm text-zinc-500">Đang tải bài viết...</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <PostCardSkeleton key={idx} />
+          ))}
+        </div>
       ) : posts.length === 0 ? (
         <div className="bento-card p-8 text-center text-sm text-zinc-500">
           Chưa có bài viết nào được xuất bản.
@@ -44,7 +51,12 @@ export const BlogPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {posts.map((post) => (
-            <Link key={post.id} to={`/blog/${post.slug}`} className="bento-card-hover overflow-hidden flex flex-col">
+            <Link
+              key={post.id}
+              to={`/blog/${post.slug}`}
+              onMouseEnter={() => postService.prefetchBySlug(post.slug)}
+              className="bento-card-hover overflow-hidden flex flex-col"
+            >
               {post.coverImage && (
                 <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
                   <img

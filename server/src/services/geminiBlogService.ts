@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../config/db';
 import { env } from '../config/env';
 import { AppError } from '../utils/AppError';
+import { CACHE_KEYS, cacheDelete } from '../utils/cache';
 import { toSlug } from '../utils/slug';
 import { fetchFreshNewsCandidates, NewsCandidate, NewsTopic } from './newsSourceService';
 
@@ -287,6 +288,10 @@ export async function syncAiBlogPosts(options: AiSyncOptions): Promise<AiSyncRes
     });
 
     createdPosts.push(created);
+  }
+
+  if (createdPosts.length > 0 && targetStatus === PostStatus.PUBLISHED) {
+    await cacheDelete([CACHE_KEYS.PUBLIC_POSTS, CACHE_KEYS.PUBLIC_HOME]);
   }
 
   return {

@@ -4,6 +4,7 @@ import * as affiliateService from '../services/affiliateService';
 
 export const listPublic = asyncHandler(async (_req: Request, res: Response) => {
   const links = await affiliateService.listAffiliateLinks(true);
+  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
   res.json({ success: true, data: links });
 });
 

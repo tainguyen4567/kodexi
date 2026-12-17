@@ -16,4 +16,6 @@ export const env = {
   aiCronEnabled: process.env.AI_CRON_ENABLED === 'true',
   aiCronHour: Number(process.env.AI_CRON_HOUR ?? 7),
   cronSecret: process.env.CRON_SECRET || '',
+  upstashRedisRestUrl: process.env.UPSTASH_REDIS_REST_URL || '',
+  upstashRedisRestToken: process.env.UPSTASH_REDIS_REST_TOKEN || '',
 };

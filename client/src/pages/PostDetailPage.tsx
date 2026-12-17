@@ -8,21 +8,28 @@ import { AffiliateBanner } from '../components/blog/AffiliateBanner';
 import { CoffeeDonateBar } from '../components/monetization/CoffeeDonateBar';
 import { AdSlot } from '../components/monetization/AdSlot';
 import { SeoHead } from '../components/common/SeoHead';
+import { DetailPageSkeleton } from '../components/common/Skeleton';
 
 export const PostDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const [post, setPost] = useState<Post | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cachedPost = slug ? postService.getCachedBySlug(slug) : null;
+  const [post, setPost] = useState<Post | null>(cachedPost);
+  const [loading, setLoading] = useState(!cachedPost);
 
   useEffect(() => {
     if (!slug) return;
+    const preCached = postService.getCachedBySlug(slug);
+    setPost(preCached);
+    setLoading(!preCached);
+
     postService
-      .getBySlug(slug)
+      .getBySlug(slug, setPost)
       .then(setPost)
+      .catch(() => setPost(null))
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <div className="text-sm text-zinc-500">Đang tải bài viết...</div>;
+  if (loading) return <DetailPageSkeleton maxWidthClass="max-w-3xl" />;
   if (!post) return <div className="text-sm text-red-400">Không tìm thấy bài viết.</div>;
 
   return (

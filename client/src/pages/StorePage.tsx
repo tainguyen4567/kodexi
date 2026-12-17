@@ -5,15 +5,18 @@ import { productService } from '../services/productService';
 import { Product } from '../types';
 import { formatVND } from '../utils/format';
 import { SeoHead } from '../components/common/SeoHead';
+import { ProductCardSkeleton } from '../components/common/Skeleton';
 
 export const StorePage: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cached = productService.getCachedPublic();
+  const [products, setProducts] = useState<Product[]>(cached ?? []);
+  const [loading, setLoading] = useState(!cached);
 
   useEffect(() => {
     productService
-      .listPublic()
+      .listPublic(setProducts)
       .then(setProducts)
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
@@ -35,7 +38,11 @@ export const StorePage: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="text-sm text-zinc-500">Đang tải danh sách sản phẩm...</div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <ProductCardSkeleton key={idx} />
+          ))}
+        </div>
       ) : products.length === 0 ? (
         <div className="bento-card p-8 text-center text-sm text-zinc-500">
           Chưa có sản phẩm nào được xuất bản.
@@ -46,6 +53,7 @@ export const StorePage: React.FC = () => {
             <Link
               key={p.id}
               to={`/store/${p.slug}`}
+              onMouseEnter={() => productService.prefetchBySlug(p.slug)}
               className="bento-card-hover p-5 flex flex-col justify-between"
             >
               <div>
