@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { env } from '../config/env';
 import { AppError } from '../utils/AppError';
 
-export type StorageProviderId = 'cloudinary' | 'supabase';
+export type StorageProviderId = 'cloudinary' | 'supabase' | 'imagekit';
 export type UploadFolder = 'posts' | 'games' | 'products';
 export type UploadKind = 'image' | 'package';
 export type UploadVisibility = 'public' | 'private';
@@ -33,6 +33,10 @@ function isCloudinaryConfigured(): boolean {
 
 function isSupabaseConfigured(): boolean {
   return Boolean(env.supabaseUrl && env.supabaseServiceRoleKey);
+}
+
+function isImageKitConfigured(): boolean {
+  return Boolean(env.imagekitPublicKey && env.imagekitPrivateKey && env.imagekitUrlEndpoint);
 }
 
 function sanitizeFileName(rawName: string): string {
@@ -73,6 +77,14 @@ export function getStorageProviders(): StorageProviderStatus[] {
       supportsImages: true,
       supportsPackages: true,
       maxPackageSizeMb: 50,
+    },
+    {
+      id: 'imagekit',
+      label: 'ImageKit.io (20GB Ảnh CDN tự động)',
+      configured: isImageKitConfigured(),
+      supportsImages: true,
+      supportsPackages: false,
+      maxPackageSizeMb: 0,
     },
   ];
 }
@@ -203,6 +215,42 @@ export async function createSignedUpload(options: {
       visibility: options.visibility,
       fileName: options.fileName,
     });
+  }
+
+  if (options.provider === 'imagekit') {
+    if (!isImageKitConfigured()) {
+      throw new AppError(
+        'Chưa cấu hình IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY hoặc IMAGEKIT_URL_ENDPOINT trong server/.env',
+        400
+      );
+    }
+
+    const token = crypto.randomUUID();
+    const expire = String(Math.floor(Date.now() / 1000) + 180);
+    const signature = crypto
+      .createHmac('sha1', env.imagekitPrivateKey)
+      .update(`${token}${expire}`)
+      .digest('hex');
+
+    const baseFolder = env.imagekitFolder.replace(/^\/+|\/+$/g, '') || 'kodexi';
+    const targetFolder = `/${baseFolder}/${options.folder}`;
+
+    return {
+      provider: 'imagekit',
+      uploadUrl: 'https://upload.imagekit.io/api/v1/files/upload',
+      method: 'POST',
+      fields: {
+        publicKey: env.imagekitPublicKey,
+        token,
+        expire,
+        signature,
+        fileName: sanitizeFileName(options.fileName),
+        folder: targetFolder,
+        useUniqueFileName: 'true',
+      },
+      publicUrl: null,
+      storageKey: null,
+    };
   }
 
   throw new AppError(`Nhà cung cấp lưu trữ "${options.provider}" chưa được hỗ trợ`, 400);

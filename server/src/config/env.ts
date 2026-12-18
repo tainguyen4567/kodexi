@@ -26,4 +26,8 @@ export const env = {
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
   supabasePublicBucket: process.env.SUPABASE_PUBLIC_BUCKET || 'kodexi-media',
   supabasePrivateBucket: process.env.SUPABASE_PRIVATE_BUCKET || 'kodexi-private',
+  imagekitPublicKey: process.env.IMAGEKIT_PUBLIC_KEY || '',
+  imagekitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY || '',
+  imagekitUrlEndpoint: (process.env.IMAGEKIT_URL_ENDPOINT || '').replace(/\/+$/, ''),
+  imagekitFolder: process.env.IMAGEKIT_FOLDER || '/kodexi',
 };
