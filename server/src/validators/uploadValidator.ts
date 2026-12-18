@@ -26,7 +26,7 @@ export const signUploadSchema = z.object({
       fileName: z.string().min(1).max(200),
       contentType: z.string().min(1).max(120),
       fileSize: z.number().int().positive(),
-      folder: z.enum(['posts', 'games', 'products']).default('posts'),
+      folder: z.enum(['posts', 'games', 'products', 'avatars']).default('posts'),
     })
     .superRefine((val, ctx) => {
       if (val.kind === 'image') {

@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   FileText,
   Gamepad2,
+  LayoutDashboard,
+  Link2,
   LogIn,
   LogOut,
   Moon,
@@ -94,24 +96,31 @@ export const Navbar: React.FC = () => {
   }, [query, searchOpen]);
 
   const navPillClass = ({ isActive }: { isActive: boolean }) =>
-    `px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] whitespace-nowrap transition-all duration-200 inline-flex items-center gap-1.5 ${
+    `px-3.5 py-1.5 rounded-full text-[13px] sm:text-sm whitespace-nowrap transition-all duration-200 inline-flex items-center gap-1.5 ${
       isActive
         ? 'bg-zinc-900 text-white dark:bg-[#D4AF37]/15 dark:text-[#F3E5AB] font-medium border border-zinc-800 dark:border-[#D4AF37]/35 shadow-sm'
-        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-[#F5F2EA] border border-transparent'
+        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-[#F5F2EA] border border-transparent'
     }`;
 
   const mobileNavClass = ({ isActive }: { isActive: boolean }) =>
-    `text-xs whitespace-nowrap rounded-full px-3 py-1 transition-colors inline-flex items-center gap-1 ${
+    `text-xs sm:text-[13px] whitespace-nowrap rounded-full px-3 py-1.5 transition-colors inline-flex items-center gap-1.5 ${
       isActive
         ? 'bg-amber-500/15 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB] font-medium border border-amber-600/35 dark:border-[#D4AF37]/35'
-        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'
+    }`;
+
+  const adminTabClass = ({ isActive }: { isActive: boolean }) =>
+    `text-xs sm:text-[13px] whitespace-nowrap rounded-full px-3.5 py-1.5 transition-all inline-flex items-center gap-1.5 ${
+      isActive
+        ? 'bg-zinc-900 text-white dark:bg-[#D4AF37] dark:text-[#09090D] font-semibold shadow-sm'
+        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-[#F5F2EA]'
     }`;
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-zinc-200/90 dark:border-[#D4AF37]/15 bg-white/90 dark:bg-[#07070B]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-zinc-200/90 dark:border-[#D4AF37]/15 bg-white/90 dark:bg-[#07070B]/85 backdrop-blur-xl">
         {/* Top subtle luxury announcement strip */}
-        <div className="hidden lg:flex items-center justify-between px-4 sm:px-8 lg:px-12 py-1.5 border-b border-zinc-200/70 dark:border-white/[0.05] text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-600 dark:text-zinc-400">
+        <div className="hidden lg:flex items-center justify-between px-4 sm:px-8 lg:px-12 py-1.5 border-b border-zinc-200/70 dark:border-white/[0.05] text-[11px] font-mono uppercase tracking-[0.12em] text-zinc-600 dark:text-zinc-400">
           <span className="inline-flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Hệ sinh thái mã nguồn · 20 Web Tools 100% Client-Side
@@ -127,19 +136,20 @@ export const Navbar: React.FC = () => {
               className="h-9 w-9 object-contain drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)] transition-transform duration-300 group-hover:scale-105"
             />
             <div className="leading-tight">
-              <span className="block font-semibold tracking-tight text-base">Kodexi</span>
-              <span className="block text-[10px] font-mono text-amber-700 dark:text-[#D4AF37]/80 tracking-wider">
+              <span className="block font-semibold tracking-tight text-base sm:text-lg">Kodexi</span>
+              <span className="block text-[11px] font-mono text-amber-700 dark:text-[#D4AF37]/85 tracking-wider">
                 dev.platform
               </span>
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-zinc-100/90 dark:bg-[#111118]/80 p-1 backdrop-blur-md">
+          <nav className="hidden md:flex items-center gap-1 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-zinc-100/90 dark:bg-[#111118]/85 p-1 backdrop-blur-md">
             <NavLink
               to="/store"
               onMouseEnter={() => productService.prefetchPublic('SOURCE_CODE')}
               className={navPillClass}
             >
+              <Package className="h-4 w-4 text-amber-700 dark:text-[#D4AF37]" />
               Source Code
             </NavLink>
             <NavLink
@@ -147,10 +157,11 @@ export const Navbar: React.FC = () => {
               onMouseEnter={() => productService.prefetchPublic('GAME')}
               className={navPillClass}
             >
-              <Gamepad2 className="h-3.5 w-3.5 text-amber-700 dark:text-[#D4AF37]" />
+              <Gamepad2 className="h-4 w-4 text-violet-600 dark:text-violet-400" />
               Game Store
             </NavLink>
             <NavLink to="/tools" className={navPillClass}>
+              <Wrench className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               Web Tools
             </NavLink>
             <NavLink
@@ -158,6 +169,7 @@ export const Navbar: React.FC = () => {
               onMouseEnter={() => postService.prefetchPublic()}
               className={navPillClass}
             >
+              <FileText className="h-4 w-4 text-sky-600 dark:text-sky-400" />
               Tech Blog
             </NavLink>
             <NavLink
@@ -165,6 +177,7 @@ export const Navbar: React.FC = () => {
               onMouseEnter={() => affiliateService.prefetchPublic()}
               className={navPillClass}
             >
+              <Sparkles className="h-4 w-4 text-amber-600 dark:text-[#F3E5AB]" />
               Ưu đãi
             </NavLink>
           </nav>
@@ -193,34 +206,57 @@ export const Navbar: React.FC = () => {
             {user ? (
               <div className="flex items-center gap-2">
                 {user.role === 'ADMIN' ? (
-                  <Link
-                    to="/admin"
-                    onMouseEnter={() => {
-                      productService.prefetchAdmin('SOURCE_CODE');
-                      productService.prefetchAdmin('GAME');
-                      postService.prefetchAdmin();
-                      affiliateService.prefetchAdmin();
-                    }}
-                    className="gold-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Dashboard
-                  </Link>
+                  <>
+                    <Link
+                      to="/admin"
+                      onMouseEnter={() => {
+                        productService.prefetchAdmin('SOURCE_CODE');
+                        productService.prefetchAdmin('GAME');
+                        postService.prefetchAdmin();
+                        affiliateService.prefetchAdmin();
+                      }}
+                      className="gold-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Dashboard
+                    </Link>
+                    <Link
+                      to="/profile"
+                      title="Hồ sơ cá nhân"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-white/[0.12] px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 transition-colors"
+                    >
+                      {user.avatarUrl ? (
+                        <img
+                          src={user.avatarUrl}
+                          alt={user.name || user.email}
+                          className="h-5 w-5 rounded-full object-cover"
+                        />
+                      ) : (
+                        <UserIcon className="h-3.5 w-3.5 text-amber-700 dark:text-[#D4AF37]" />
+                      )}
+                      <span className="hidden lg:inline max-w-[110px] truncate">
+                        {user.handle ? `@${user.handle}` : user.name || 'Hồ sơ'}
+                      </span>
+                    </Link>
+                  </>
                 ) : (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-white/[0.1] px-2.5 py-1 text-xs">
+                  <Link
+                    to="/profile"
+                    className="gold-btn inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold"
+                  >
                     {user.avatarUrl ? (
                       <img
                         src={user.avatarUrl}
                         alt={user.name || user.email}
-                        className="h-5 w-5 rounded-full object-cover"
+                        className="h-5 w-5 rounded-full object-cover border border-black/15"
                       />
                     ) : (
-                      <UserIcon className="h-3.5 w-3.5 text-zinc-400" />
+                      <UserIcon className="h-3.5 w-3.5" />
                     )}
-                    <span className="max-w-[120px] truncate font-medium">
-                      {user.name || user.email}
+                    <span className="max-w-[130px] truncate">
+                      {user.handle ? `@${user.handle}` : user.name || user.email}
                     </span>
-                  </div>
+                  </Link>
                 )}
                 <button
                   onClick={logout}
@@ -231,72 +267,96 @@ export const Navbar: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <Link
-                to="/login"
-                className="gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                Đăng nhập
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/register"
+                  className="hidden sm:inline-flex items-center rounded-full border border-zinc-200 dark:border-white/[0.12] px-3.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 transition-colors"
+                >
+                  Đăng ký
+                </Link>
+                <Link
+                  to="/login"
+                  className="gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  Đăng nhập
+                </Link>
+              </div>
             )}
           </div>
         </div>
 
         {/* Mobile & Narrow Viewport Nav Row */}
-        <nav className="flex md:hidden items-center gap-2 overflow-x-auto border-t border-zinc-200/70 dark:border-white/[0.06] px-4 py-2">
+        <nav className="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-zinc-200/70 dark:border-white/[0.06] px-4 py-2">
           <NavLink to="/store" className={mobileNavClass}>
+            <Package className="h-3.5 w-3.5 text-amber-700 dark:text-[#D4AF37]" />
             Source Code
           </NavLink>
           <NavLink to="/games" className={mobileNavClass}>
-            <Gamepad2 className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <Gamepad2 className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
             Game Store
           </NavLink>
           <NavLink to="/tools" className={mobileNavClass}>
+            <Wrench className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             Web Tools
           </NavLink>
           <NavLink to="/blog" className={mobileNavClass}>
+            <FileText className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
             Tech Blog
           </NavLink>
           <NavLink to="/deals" className={mobileNavClass}>
+            <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-[#F3E5AB]" />
             Ưu đãi
           </NavLink>
         </nav>
 
-        {/* Quick Admin Navigation Strip */}
+        {/* Executive Atelier Admin Navigation Strip */}
         {user?.role === 'ADMIN' && isAdminRoute && (
-          <nav className="flex items-center gap-2 overflow-x-auto border-t border-zinc-200/70 dark:border-[#D4AF37]/15 px-4 sm:px-8 lg:px-12 py-1.5 bg-zinc-100/70 dark:bg-[#0D0D14]/90">
-            <NavLink to="/admin" end className={mobileNavClass}>
-              Tổng quan
-            </NavLink>
-            <NavLink
-              to="/admin/products"
-              onMouseEnter={() => productService.prefetchAdmin('SOURCE_CODE')}
-              className={mobileNavClass}
-            >
-              Quản lý Source Code
-            </NavLink>
-            <NavLink
-              to="/admin/games"
-              onMouseEnter={() => productService.prefetchAdmin('GAME')}
-              className={mobileNavClass}
-            >
-              Quản lý Game Store
-            </NavLink>
-            <NavLink
-              to="/admin/posts"
-              onMouseEnter={() => postService.prefetchAdmin()}
-              className={mobileNavClass}
-            >
-              Quản lý Tech Blog
-            </NavLink>
-            <NavLink
-              to="/admin/affiliates"
-              onMouseEnter={() => affiliateService.prefetchAdmin()}
-              className={mobileNavClass}
-            >
-              Quản lý Affiliate
-            </NavLink>
-          </nav>
+          <div className="border-t border-zinc-200/70 dark:border-[#D4AF37]/15 px-4 sm:px-8 lg:px-12 py-2 bg-zinc-100/80 dark:bg-[#0D0D14]/95 flex flex-wrap items-center justify-between gap-2">
+            <nav className="flex items-center gap-1.5 overflow-x-auto">
+              <NavLink to="/admin" end className={adminTabClass}>
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                Tổng quan
+              </NavLink>
+              <NavLink
+                to="/admin/products"
+                onMouseEnter={() => productService.prefetchAdmin('SOURCE_CODE')}
+                className={adminTabClass}
+              >
+                <Package className="h-3.5 w-3.5" />
+                Quản lý Source Code
+              </NavLink>
+              <NavLink
+                to="/admin/games"
+                onMouseEnter={() => productService.prefetchAdmin('GAME')}
+                className={adminTabClass}
+              >
+                <Gamepad2 className="h-3.5 w-3.5" />
+                Quản lý Game Store
+              </NavLink>
+              <NavLink
+                to="/admin/posts"
+                onMouseEnter={() => postService.prefetchAdmin()}
+                className={adminTabClass}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                Quản lý Tech Blog
+              </NavLink>
+              <NavLink
+                to="/admin/affiliates"
+                onMouseEnter={() => affiliateService.prefetchAdmin()}
+                className={adminTabClass}
+              >
+                <Link2 className="h-3.5 w-3.5" />
+                Quản lý Affiliate
+              </NavLink>
+            </nav>
+
+            <span className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Executive Atelier · Online
+            </span>
+          </div>
         )}
       </header>
 

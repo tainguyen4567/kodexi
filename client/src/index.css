@@ -9,6 +9,18 @@
   .bento-card-hover {
     @apply bento-card hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 hover:shadow-[0_14px_34px_-12px_rgba(180,130,20,0.2)] dark:hover:shadow-[0_14px_40px_-16px_rgba(212,175,55,0.22)];
   }
+  .admin-label {
+    @apply block text-xs sm:text-[13px] font-medium text-zinc-600 dark:text-zinc-400 mb-1.5;
+  }
+  .admin-input {
+    @apply w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/70 dark:bg-[#0B0B11] px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-amber-600 dark:focus:border-[#D4AF37] transition-colors;
+  }
+  .admin-input-icon-left {
+    @apply pl-10;
+  }
+  .admin-input-icon-both {
+    @apply pl-10 pr-10;
+  }
   .gold-gradient-text {
     background: linear-gradient(125deg, #7a5207 0%, #b47d14 45%, #8a5a08 80%, #c48d1f 100%);
     -webkit-background-clip: text;
@@ -67,6 +79,32 @@
       transparent
     );
   }
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #f8fafc inset !important;
+  -webkit-text-fill-color: #18181b !important;
+  caret-color: #18181b;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill,
+.dark select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0b0b11 inset !important;
+  -webkit-text-fill-color: #f4f4f5 !important;
+  caret-color: #f3e5ab;
+  transition: background-color 9999s ease-out 0s;
 }
 
 @keyframes kodexi-shimmer {

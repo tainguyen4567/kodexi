@@ -3,13 +3,13 @@ import { Mail, MessageSquare } from 'lucide-react';
 
 export const ContactPage: React.FC = () => {
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center gap-2">
-        <MessageSquare className="h-6 w-6 text-indigo-400" />
-        <h1 className="text-2xl font-bold">Liên hệ & Hợp tác</h1>
+    <div className="w-full space-y-6">
+      <div className="flex items-center gap-2.5">
+        <MessageSquare className="h-6 w-6 text-amber-700 dark:text-[#D4AF37]" />
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold">Liên hệ &amp; Hợp tác</h1>
       </div>
 
-      <div className="bento-card p-6 md:p-8 space-y-5 text-sm text-zinc-600 dark:text-zinc-300">
+      <div className="bento-card p-6 md:p-8 space-y-5 text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-300">
         <p>
           Bạn có câu hỏi về Source Code, báo lỗi công cụ, hoặc muốn hợp tác đặt quảng cáo / tài trợ
           trên <strong>Kodexi</strong>? Hãy liên hệ trực tiếp qua các kênh bên dưới:

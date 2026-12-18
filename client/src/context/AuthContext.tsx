@@ -31,8 +31,11 @@ function writeCachedUser(user: User | null): void {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
+  verifyRegisterOtp: (email: string, code: string, password: string, name?: string) => Promise<User>;
   loginWithGoogle: (credential: string) => Promise<User>;
+  applyAuthSession: (token: string, nextUser: User) => void;
+  updateUserLocal: (nextUser: User) => void;
   logout: () => void;
 }
 
@@ -65,18 +68,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .finally(() => setLoading(false));
   }, []);
 
+  const applyAuthSession = (token: string, nextUser: User) => {
+    localStorage.setItem('kodexi_token', token);
+    writeCachedUser(nextUser);
+    setUser(nextUser);
+  };
+
+  const updateUserLocal = (nextUser: User) => {
+    writeCachedUser(nextUser);
+    setUser(nextUser);
+  };
+
   const login = async (email: string, password: string) => {
     const res = await authService.login(email, password);
-    localStorage.setItem('kodexi_token', res.token);
-    writeCachedUser(res.user);
-    setUser(res.user);
+    applyAuthSession(res.token, res.user);
+    return res.user;
+  };
+
+  const verifyRegisterOtp = async (email: string, code: string, password: string, name?: string) => {
+    const res = await authService.verifyRegisterOtp(email, code, password, name);
+    applyAuthSession(res.token, res.user);
+    return res.user;
   };
 
   const loginWithGoogle = async (credential: string) => {
     const res = await authService.loginWithGoogle(credential);
-    localStorage.setItem('kodexi_token', res.token);
-    writeCachedUser(res.user);
-    setUser(res.user);
+    applyAuthSession(res.token, res.user);
     return res.user;
   };
 
@@ -88,7 +105,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginWithGoogle, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        verifyRegisterOtp,
+        loginWithGoogle,
+        applyAuthSession,
+        updateUserLocal,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

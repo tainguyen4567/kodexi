@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Activity,
@@ -6,7 +6,11 @@ import {
   Binary,
   Braces,
   Calculator,
+  Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  Copy,
   CreditCard,
   FileCode,
   GitCompare,
@@ -17,11 +21,13 @@ import {
   Palette,
   QrCode,
   Regex,
+  Search,
   ShieldCheck,
   Timer,
   TrendingUp,
   Type,
   Wrench,
+  X,
 } from 'lucide-react';
 import { affiliateService } from '../services/affiliateService';
 import { AffiliateLink } from '../types';
@@ -170,7 +176,10 @@ const TOOLS: ToolMeta[] = [
 export const ToolsPage: React.FC = () => {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
+  const workbenchRef = useRef<HTMLDivElement | null>(null);
   const [category, setCategory] = useState<Category>('Tất cả');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [copiedToolUrl, setCopiedToolUrl] = useState(false);
   const cachedAffiliates = affiliateService.getCachedPublic();
   const [affiliates, setAffiliates] = useState<AffiliateLink[]>(
     cachedAffiliates ? cachedAffiliates.slice(0, 3) : []
@@ -181,6 +190,10 @@ export const ToolsPage: React.FC = () => {
   }, [slug]);
 
   const activeTool = activeMeta.id;
+  const activeIndex = useMemo(
+    () => TOOLS.findIndex((t) => t.id === activeMeta.id),
+    [activeMeta.id]
+  );
 
   useEffect(() => {
     affiliateService
@@ -190,12 +203,40 @@ export const ToolsPage: React.FC = () => {
   }, []);
 
   const visibleTools = useMemo(() => {
-    if (category === 'Tất cả') return TOOLS;
-    return TOOLS.filter((t) => t.category === category);
-  }, [category]);
+    const q = searchQuery.trim().toLowerCase();
+    return TOOLS.filter((t) => {
+      const matchesCat = category === 'Tất cả' || t.category === category;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.desc.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q)
+      );
+    });
+  }, [category, searchQuery]);
+
+  const handleSelectTool = (toolSlug: string) => {
+    navigate(`/tools/${toolSlug}`);
+    if (window.innerWidth < 1024 && workbenchRef.current) {
+      setTimeout(() => {
+        workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  };
+
+  const handleCopyToolLink = async () => {
+    const url = `${window.location.origin}/tools/${activeMeta.slug}`;
+    await navigator.clipboard.writeText(url);
+    setCopiedToolUrl(true);
+    setTimeout(() => setCopiedToolUrl(false), 1600);
+  };
+
+  const prevTool = TOOLS[(activeIndex - 1 + TOOLS.length) % TOOLS.length];
+  const nextTool = TOOLS[(activeIndex + 1) % TOOLS.length];
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6 w-full">
       <SeoHead
         title={slug ? activeMeta.seoTitle : '20 Công cụ Online Miễn Phí cho Lập trình viên & Dân văn phòng'}
         description={
@@ -206,93 +247,207 @@ export const ToolsPage: React.FC = () => {
         path={slug ? `/tools/${activeMeta.slug}` : '/tools'}
       />
 
-      <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Wrench className="h-6 w-6 text-emerald-400" />
-          Free Client-Side Web Tools ({TOOLS.length} công cụ)
-        </h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-          Xử lý 100% trên trình duyệt — dữ liệu của bạn không bao giờ rời khỏi máy.
-        </p>
+      {/* Page Editorial Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 dark:border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-medium text-emerald-700 dark:text-emerald-400">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              100% Client-Side · Bảo mật tuyệt đối
+            </span>
+            <span className="font-mono text-zinc-500 dark:text-zinc-400">
+              /tools/{activeMeta.slug} · Không gửi dữ liệu lên server
+            </span>
+          </div>
+
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight flex items-center gap-3 text-zinc-900 dark:text-[#F5F2EA]">
+            <Wrench className="h-7 w-7 text-amber-700 dark:text-[#D4AF37] shrink-0" />
+            {TOOLS.length} Công cụ Miễn phí cho Developer &amp; Tài chính VN
+          </h1>
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400">
+            Xử lý hoàn toàn trong RAM trình duyệt — phản hồi tức thì 0ms, miễn phí trọn đời và không giới hạn lượt dùng.
+          </p>
+        </div>
+
+        {/* Quick tool search */}
+        <div className="relative w-full lg:w-72 shrink-0">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Tìm nhanh tool (QR, JSON, Gross...)"
+            className="admin-input admin-input-icon-both py-2 text-xs sm:text-sm"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Xóa tìm kiếm"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Category Filter */}
-      <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setCategory(cat)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-              category === cat
-                ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
-                : 'border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      {/* Tool Selector Bento Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {visibleTools.map((tool) => {
-          const isActive = activeTool === tool.id;
+      {/* Category Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {CATEGORIES.map((cat) => {
+          const isSelected = category === cat;
+          const count = cat === 'Tất cả' ? TOOLS.length : TOOLS.filter((t) => t.category === cat).length;
           return (
             <button
-              key={tool.id}
+              key={cat}
               type="button"
-              onClick={() => navigate(`/tools/${tool.slug}`)}
-              className={`text-left rounded-xl border p-3.5 transition-all ${
-                isActive
-                  ? 'border-indigo-500 bg-indigo-500/5 dark:bg-indigo-500/10'
-                  : 'border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/50 hover:border-zinc-300 dark:hover:border-zinc-700'
+              onClick={() => setCategory(cat)}
+              className={`rounded-full border px-4 py-1.5 text-xs sm:text-sm font-medium transition-all ${
+                isSelected
+                  ? 'gold-btn border-transparent font-semibold'
+                  : 'border-zinc-200 dark:border-white/[0.1] bg-white/80 dark:bg-[#111118]/75 text-zinc-600 dark:text-zinc-300 hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
-              <div className="flex items-center gap-2 font-medium text-xs sm:text-sm">
-                {tool.icon}
-                <span className="truncate">{tool.name}</span>
-              </div>
-              <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
-                {tool.desc}
-              </p>
+              {cat} ({count})
             </button>
           );
         })}
       </div>
 
-      {/* Active Tool */}
-      <Suspense
-        fallback={
-          <div className="bento-card p-6 space-y-4">
-            <SkeletonBox className="h-5 w-48" />
-            <SkeletonBox className="h-44 w-full rounded-xl" />
-          </div>
-        }
-      >
-        <div>
-          {activeTool === 'qr' && <QrLogoGenerator />}
-          {activeTool === 'webp' && <WebpCompressor />}
-          {activeTool === 'formatter' && <JsonSqlFormatter />}
-          {activeTool === 'vietqr' && <VietQrGenerator />}
-          {activeTool === 'devcrypto' && <DevCryptoTools />}
-          {activeTool === 'regex' && <RegexTester />}
-          {activeTool === 'text' && <TextSlugCounter />}
-          {activeTool === 'password' && <PasswordSecurityTool />}
-          {activeTool === 'grossnet' && <GrossNetCalculator />}
-          {activeTool === 'color' && <ColorConverterTool />}
-          {activeTool === 'diff' && <DiffCheckerTool />}
-          {activeTool === 'jsoncsv' && <JsonCsvXmlTool />}
-          {activeTool === 'timestamp' && <TimestampCronTool />}
-          {activeTool === 'compound' && <CompoundLoanCalculator />}
-          {activeTool === 'utm' && <UtmMetaGenerator />}
-          {activeTool === 'pomodoro' && <PomodoroWheelTool />}
-          {activeTool === 'imgtransform' && <ImageTransformTool />}
-          {activeTool === 'markdown' && <MarkdownPreviewTool />}
-          {activeTool === 'numberwords' && <NumberBaseWordsTool />}
-          {activeTool === 'bmiunit' && <BmiUnitConverterTool />}
+      {/* Tool Selector Bento Grid (5 columns) */}
+      {visibleTools.length === 0 ? (
+        <div className="bento-card p-8 text-center space-y-2">
+          <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Không tìm thấy công cụ phù hợp với &ldquo;{searchQuery}&rdquo;
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setCategory('Tất cả');
+              setSearchQuery('');
+            }}
+            className="text-xs font-medium text-amber-700 dark:text-[#F3E5AB] hover:underline"
+          >
+            Xem lại toàn bộ 20 công cụ
+          </button>
         </div>
-      </Suspense>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {visibleTools.map((tool) => {
+            const isActive = activeTool === tool.id;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => handleSelectTool(tool.slug)}
+                className={`group relative text-left rounded-xl border px-3.5 py-3 transition-all duration-200 ${
+                  isActive
+                    ? 'border-amber-600 dark:border-[#D4AF37] bg-amber-500/10 dark:bg-[#D4AF37]/12 shadow-[0_10px_28px_-14px_rgba(212,175,55,0.45)]'
+                    : 'border-zinc-200/80 dark:border-white/[0.08] bg-white/85 dark:bg-[#111118]/75 hover:border-amber-600/40 dark:hover:border-[#D4AF37]/35 hover:-translate-y-0.5'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0 font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100">
+                    <span className="shrink-0">{tool.icon}</span>
+                    <span className="truncate">{tool.name}</span>
+                  </div>
+                  {isActive && (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-amber-600 dark:bg-[#D4AF37]" />
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                  {tool.desc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Active Workbench Container */}
+      <div ref={workbenchRef} className="space-y-3 scroll-mt-28">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 dark:border-white/[0.08] bg-white/75 dark:bg-[#0E0E14]/90 px-4 py-2.5 backdrop-blur-md">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-mono uppercase tracking-wider text-zinc-400">
+              Workbench #{String(activeIndex + 1).padStart(2, '0')}
+            </span>
+            <span className="text-zinc-400">•</span>
+            <span className="rounded-md border border-zinc-200 dark:border-white/[0.1] px-2 py-0.5 text-[11px] text-zinc-600 dark:text-zinc-300">
+              {activeMeta.category}
+            </span>
+            <span className="font-semibold text-zinc-900 dark:text-[#F5F2EA]">
+              {activeMeta.name}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyToolLink}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-white/[0.1] px-2.5 py-1.5 text-xs text-zinc-600 dark:text-zinc-300 hover:border-amber-600/40 dark:hover:border-[#D4AF37]/40 hover:text-zinc-900 dark:hover:text-white transition-colors"
+            >
+              {copiedToolUrl ? (
+                <Check className="h-3.5 w-3.5 text-emerald-500" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+              {copiedToolUrl ? 'Đã sao chép link' : 'Chia sẻ tool'}
+            </button>
+
+            <div className="flex items-center rounded-lg border border-zinc-200 dark:border-white/[0.1] overflow-hidden">
+              <button
+                type="button"
+                onClick={() => navigate(`/tools/${prevTool.slug}`)}
+                title={`Công cụ trước: ${prevTool.name}`}
+                className="p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/tools/${nextTool.slug}`)}
+                title={`Công cụ tiếp: ${nextTool.name}`}
+                className="border-l border-zinc-200 dark:border-white/[0.1] p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white transition-colors"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Active Tool */}
+        <Suspense
+          fallback={
+            <div className="bento-card p-6 space-y-4">
+              <SkeletonBox className="h-5 w-48" />
+              <SkeletonBox className="h-44 w-full rounded-xl" />
+            </div>
+          }
+        >
+          <div>
+            {activeTool === 'qr' && <QrLogoGenerator />}
+            {activeTool === 'webp' && <WebpCompressor />}
+            {activeTool === 'formatter' && <JsonSqlFormatter />}
+            {activeTool === 'vietqr' && <VietQrGenerator />}
+            {activeTool === 'devcrypto' && <DevCryptoTools />}
+            {activeTool === 'regex' && <RegexTester />}
+            {activeTool === 'text' && <TextSlugCounter />}
+            {activeTool === 'password' && <PasswordSecurityTool />}
+            {activeTool === 'grossnet' && <GrossNetCalculator />}
+            {activeTool === 'color' && <ColorConverterTool />}
+            {activeTool === 'diff' && <DiffCheckerTool />}
+            {activeTool === 'jsoncsv' && <JsonCsvXmlTool />}
+            {activeTool === 'timestamp' && <TimestampCronTool />}
+            {activeTool === 'compound' && <CompoundLoanCalculator />}
+            {activeTool === 'utm' && <UtmMetaGenerator />}
+            {activeTool === 'pomodoro' && <PomodoroWheelTool />}
+            {activeTool === 'imgtransform' && <ImageTransformTool />}
+            {activeTool === 'markdown' && <MarkdownPreviewTool />}
+            {activeTool === 'numberwords' && <NumberBaseWordsTool />}
+            {activeTool === 'bmiunit' && <BmiUnitConverterTool />}
+          </div>
+        </Suspense>
+      </div>
 
       {/* Donate VietQR */}
       <CoffeeDonateBar />

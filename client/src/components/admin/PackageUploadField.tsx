@@ -82,12 +82,12 @@ export const PackageUploadField: React.FC<PackageUploadFieldProps> = ({
   return (
     <div className="space-y-1.5">
       {label && (
-        <div className="flex items-center justify-between text-[11px] text-zinc-500">
-          <span className="inline-flex items-center gap-1">
-            {visibility === 'private' && <Lock className="h-3 w-3 text-amber-400" />}
+        <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="inline-flex items-center gap-1 font-medium">
+            {visibility === 'private' && <Lock className="h-3.5 w-3.5 text-amber-500" />}
             {label}
           </span>
-          <span>Supabase (.apk / .zip ≤ 50MB)</span>
+          <span className="text-[11px] font-mono">Supabase (.apk / .zip ≤ 50MB)</span>
         </div>
       )}
 
@@ -98,7 +98,7 @@ export const PackageUploadField: React.FC<PackageUploadFieldProps> = ({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 pr-8 text-sm font-mono"
+            className="admin-input pr-8 font-mono"
           />
           {value && (
             <button

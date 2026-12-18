@@ -37,11 +37,11 @@ export const DealsPage: React.FC = () => {
         path="/deals"
       />
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Flame className="h-6 w-6 text-amber-400" />
-          Ưu đãi & Công cụ khuyên dùng
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold flex items-center gap-2.5">
+          <Flame className="h-6 w-6 text-amber-600 dark:text-[#D4AF37]" />
+          Ưu đãi &amp; Công cụ khuyên dùng
         </h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+        <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-1">
           Tổng hợp VPS, Hosting, Domain và công cụ AI thực chiến dành cho lập trình viên (kèm ưu đãi credit).
         </p>
       </div>
@@ -52,9 +52,9 @@ export const DealsPage: React.FC = () => {
             key={cat}
             type="button"
             onClick={() => setSelectedCategory(cat)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-lg border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
               selectedCategory === cat
-                ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
+                ? 'border-amber-600/50 dark:border-[#D4AF37]/50 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB]'
                 : 'border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
@@ -85,25 +85,25 @@ export const DealsPage: React.FC = () => {
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-400">
-                    <Sparkles className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-md border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:text-[#F3E5AB]">
+                    <Sparkles className="h-3.5 w-3.5" />
                     {item.category || 'Đề xuất'}
                   </span>
-                  <ExternalLink className="h-4 w-4 text-zinc-400 group-hover:text-indigo-400 transition-colors" />
+                  <ExternalLink className="h-4 w-4 text-zinc-400 group-hover:text-amber-600 dark:group-hover:text-[#F3E5AB] transition-colors" />
                 </div>
-                <h2 className="mt-3 font-semibold text-base group-hover:text-indigo-400 transition-colors">
+                <h2 className="mt-3 font-semibold text-base group-hover:text-amber-700 dark:group-hover:text-[#F3E5AB] transition-colors">
                   {item.name}
                 </h2>
                 {item.description && (
-                  <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                  <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
                     {item.description}
                   </p>
                 )}
               </div>
 
               <div className="mt-4 pt-3 border-t border-zinc-200/70 dark:border-zinc-800/70 flex items-center justify-between text-xs">
-                <span className="font-mono text-zinc-400">/api/go/{item.code}</span>
-                <span className="font-medium text-indigo-400 group-hover:underline">
+                <span className="font-mono text-zinc-500">/api/go/{item.code}</span>
+                <span className="font-medium text-amber-700 dark:text-[#D4AF37] group-hover:underline">
                   Nhận ưu đãi →
                 </span>
               </div>
