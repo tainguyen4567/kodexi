@@ -6,6 +6,7 @@ import postRoutes from './postRoutes';
 import affiliateRoutes from './affiliateRoutes';
 import subscriberRoutes from './subscriberRoutes';
 import uploadRoutes from './uploadRoutes';
+import feedbackRoutes from './feedbackRoutes';
 import { redirectGo } from '../controllers/affiliateController';
 import { prisma } from '../config/db';
 import { asyncHandler } from '../utils/asyncHandler';
@@ -81,5 +82,6 @@ router.use('/posts', postRoutes);
 router.use('/affiliates', affiliateRoutes);
 router.use('/subscribers', subscriberRoutes);
 router.use('/uploads', uploadRoutes);
+router.use('/feedback', feedbackRoutes);
 
 export default router;

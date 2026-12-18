@@ -53,7 +53,7 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({
   );
 
   return (
-    <div className="py-2 sm:py-6 space-y-6">
+    <div className="mx-auto w-full max-w-5xl py-2 sm:py-6 space-y-6">
       {/* Auth quick switcher bar */}
       <div className="flex justify-center">
         <div className="inline-flex items-center gap-1 rounded-full border border-zinc-200 dark:border-white/[0.1] bg-white/80 dark:bg-[#111118]/85 p-1 backdrop-blur-md shadow-sm">
@@ -73,7 +73,7 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center w-full">
         {/* Left Luxury Editorial Panel */}
         <div className="lg:col-span-6 space-y-5 order-2 lg:order-1">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-3 py-1 text-[10px] font-mono uppercase tracking-[0.14em] text-amber-800 dark:text-[#F3E5AB]">

@@ -95,4 +95,6 @@ export const CACHE_KEYS = {
   PUBLIC_POSTS: 'kodexi:public:posts',
   PUBLIC_AFFILIATES: 'kodexi:public:affiliates',
   productBySlug: (slug: string) => `kodexi:public:product:${slug}`,
+  feedbackByTarget: (targetType: string, targetId: string) =>
+    `kodexi:public:feedback:${targetType}:${targetId}`,
 };

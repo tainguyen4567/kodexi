@@ -35,6 +35,11 @@ enum ProductCategory {
   GAME
 }
 
+enum FeedbackTargetType {
+  PRODUCT
+  POST
+}
+
 model User {
   id             String    @id @default(uuid())
   email          String    @unique
@@ -54,8 +59,9 @@ model User {
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  orders Order[]
-  posts  Post[]
+  orders    Order[]
+  posts     Post[]
+  feedbacks Feedback[]
 
   @@map("users")
 }
@@ -97,7 +103,8 @@ model Product {
   createdAt     DateTime        @default(now()) @map("created_at")
   updatedAt     DateTime        @updatedAt @map("updated_at")
 
-  orders Order[]
+  orders    Order[]
+  feedbacks Feedback[]
 
   @@index([slug])
   @@index([isPublished])
@@ -156,6 +163,7 @@ model Post {
 
   author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   affiliateLink AffiliateLink? @relation(fields: [affiliateId], references: [id], onDelete: SetNull)
+  feedbacks     Feedback[]
 
   @@index([slug])
   @@index([status])
@@ -223,4 +231,26 @@ model Subscriber {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@map("subscribers")
+}
+
+model Feedback {
+  id              String             @id @default(uuid())
+  targetType      FeedbackTargetType @map("target_type")
+  productId       String?            @map("product_id")
+  postId          String?            @map("post_id")
+  userId          String             @map("user_id")
+  rating          Int                @default(5)
+  comment         String             @db.Text
+  isVerifiedBuyer Boolean            @default(false) @map("is_verified_buyer")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@index([postId, createdAt])
+  @@index([userId])
+  @@map("feedbacks")
 }

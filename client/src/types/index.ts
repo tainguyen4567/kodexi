@@ -129,6 +129,35 @@ export interface Post {
   } | null;
 }
 
+export type FeedbackTargetType = 'PRODUCT' | 'POST';
+
+export interface FeedbackUser {
+  id: string;
+  name: string | null;
+  handle: string | null;
+  avatarUrl: string | null;
+  role: 'ADMIN' | 'CUSTOMER';
+}
+
+export interface FeedbackItem {
+  id: string;
+  targetType: FeedbackTargetType;
+  productId: string | null;
+  postId: string | null;
+  rating: number;
+  comment: string;
+  isVerifiedBuyer: boolean;
+  createdAt: string;
+  user: FeedbackUser;
+}
+
+export interface FeedbackSummary {
+  items: FeedbackItem[];
+  totalCount: number;
+  averageRating: number;
+  distribution: Record<1 | 2 | 3 | 4 | 5, number>;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
