@@ -206,34 +206,57 @@ export const Navbar: React.FC = () => {
             {user ? (
               <div className="flex items-center gap-2">
                 {user.role === 'ADMIN' ? (
-                  <Link
-                    to="/admin"
-                    onMouseEnter={() => {
-                      productService.prefetchAdmin('SOURCE_CODE');
-                      productService.prefetchAdmin('GAME');
-                      postService.prefetchAdmin();
-                      affiliateService.prefetchAdmin();
-                    }}
-                    className="gold-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Dashboard
-                  </Link>
+                  <>
+                    <Link
+                      to="/admin"
+                      onMouseEnter={() => {
+                        productService.prefetchAdmin('SOURCE_CODE');
+                        productService.prefetchAdmin('GAME');
+                        postService.prefetchAdmin();
+                        affiliateService.prefetchAdmin();
+                      }}
+                      className="gold-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Dashboard
+                    </Link>
+                    <Link
+                      to="/profile"
+                      title="Hồ sơ cá nhân"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-white/[0.12] px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 transition-colors"
+                    >
+                      {user.avatarUrl ? (
+                        <img
+                          src={user.avatarUrl}
+                          alt={user.name || user.email}
+                          className="h-5 w-5 rounded-full object-cover"
+                        />
+                      ) : (
+                        <UserIcon className="h-3.5 w-3.5 text-amber-700 dark:text-[#D4AF37]" />
+                      )}
+                      <span className="hidden lg:inline max-w-[110px] truncate">
+                        {user.handle ? `@${user.handle}` : user.name || 'Hồ sơ'}
+                      </span>
+                    </Link>
+                  </>
                 ) : (
-                  <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-white/[0.1] px-2.5 py-1 text-xs">
+                  <Link
+                    to="/profile"
+                    className="gold-btn inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold"
+                  >
                     {user.avatarUrl ? (
                       <img
                         src={user.avatarUrl}
                         alt={user.name || user.email}
-                        className="h-5 w-5 rounded-full object-cover"
+                        className="h-5 w-5 rounded-full object-cover border border-black/15"
                       />
                     ) : (
-                      <UserIcon className="h-3.5 w-3.5 text-zinc-400" />
+                      <UserIcon className="h-3.5 w-3.5" />
                     )}
-                    <span className="max-w-[120px] truncate font-medium">
-                      {user.name || user.email}
+                    <span className="max-w-[130px] truncate">
+                      {user.handle ? `@${user.handle}` : user.name || user.email}
                     </span>
-                  </div>
+                  </Link>
                 )}
                 <button
                   onClick={logout}

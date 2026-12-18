@@ -20,12 +20,47 @@ const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 const sha256 = (value: string) => crypto.createHash('sha256').update(value).digest('hex');
 
+const serializeUser = (user: {
+  id: string;
+  email: string;
+  name: string | null;
+  handle?: string | null;
+  bio?: string | null;
+  location?: string | null;
+  role: Role;
+  avatarUrl: string | null;
+  coverUrl?: string | null;
+  passwordHash?: string | null;
+  googleId?: string | null;
+  createdAt?: Date;
+}) => ({
+  id: user.id,
+  email: user.email,
+  name: user.name,
+  handle: user.handle ?? null,
+  bio: user.bio ?? null,
+  location: user.location ?? null,
+  role: user.role,
+  avatarUrl: user.avatarUrl,
+  coverUrl: user.coverUrl ?? null,
+  hasPassword: Boolean(user.passwordHash),
+  hasGoogle: Boolean(user.googleId),
+  createdAt: user.createdAt ? user.createdAt.toISOString() : undefined,
+});
+
 const formatAuthResponse = (user: {
   id: string;
   email: string;
   name: string | null;
+  handle?: string | null;
+  bio?: string | null;
+  location?: string | null;
   role: Role;
   avatarUrl: string | null;
+  coverUrl?: string | null;
+  passwordHash?: string | null;
+  googleId?: string | null;
+  createdAt?: Date;
 }) => {
   const token = signToken({
     userId: user.id,
@@ -35,13 +70,7 @@ const formatAuthResponse = (user: {
 
   return {
     token,
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      avatarUrl: user.avatarUrl,
-    },
+    user: serializeUser(user),
   };
 };
 
@@ -387,8 +416,145 @@ export const loginWithGoogle = async (credential: string) => {
 export const getMe = async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, email: true, name: true, role: true, avatarUrl: true },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      handle: true,
+      bio: true,
+      location: true,
+      role: true,
+      avatarUrl: true,
+      coverUrl: true,
+      passwordHash: true,
+      googleId: true,
+      createdAt: true,
+    },
   });
   if (!user) throw new AppError('Không tìm thấy người dùng', 404);
-  return user;
+  return serializeUser(user);
+};
+
+export const updateProfile = async (
+  userId: string,
+  payload: {
+    name?: string;
+    handle?: string;
+    bio?: string;
+    location?: string;
+    avatarUrl?: string;
+    coverUrl?: string;
+  }
+) => {
+  const current = await prisma.user.findUnique({ where: { id: userId } });
+  if (!current) throw new AppError('Không tìm thấy người dùng', 404);
+
+  let nextHandle = current.handle;
+  if (payload.handle !== undefined) {
+    const cleaned = payload.handle.trim().toLowerCase().replace(/^@+/, '');
+    if (!cleaned) {
+      nextHandle = null;
+    } else {
+      const conflict = await prisma.user.findFirst({
+        where: { handle: cleaned, NOT: { id: userId } },
+      });
+      if (conflict) {
+        throw new AppError(`Handle @${cleaned} đã có người sử dụng`, 409);
+      }
+      nextHandle = cleaned;
+    }
+  }
+
+  const updated = await prisma.user.update({
+    where: { id: userId },
+    data: {
+      ...(payload.name !== undefined ? { name: payload.name.trim() } : {}),
+      ...(payload.handle !== undefined ? { handle: nextHandle } : {}),
+      ...(payload.bio !== undefined ? { bio: payload.bio.trim() || null } : {}),
+      ...(payload.location !== undefined ? { location: payload.location.trim() || null } : {}),
+      ...(payload.avatarUrl !== undefined ? { avatarUrl: payload.avatarUrl.trim() || null } : {}),
+      ...(payload.coverUrl !== undefined ? { coverUrl: payload.coverUrl.trim() || null } : {}),
+    },
+  });
+
+  return serializeUser(updated);
+};
+
+export const changePassword = async (
+  userId: string,
+  currentPassword: string | undefined,
+  newPassword: string
+) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new AppError('Không tìm thấy người dùng', 404);
+
+  if (user.passwordHash) {
+    if (!currentPassword) {
+      throw new AppError('Vui lòng nhập mật khẩu hiện tại để đổi mật khẩu', 400);
+    }
+    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isMatch) {
+      throw new AppError('Mật khẩu hiện tại không chính xác', 401);
+    }
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash },
+  });
+
+  return { message: 'Cập nhật mật khẩu thành công' };
+};
+
+export const getUserLibrary = async (userId: string, email: string) => {
+  const normalizedEmail = normalizeEmail(email);
+
+  const [orders, freeProducts] = await Promise.all([
+    prisma.order.findMany({
+      where: {
+        OR: [{ userId }, { customerEmail: normalizedEmail }],
+      },
+      include: {
+        product: {
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            category: true,
+            tagline: true,
+            thumbnailUrl: true,
+            price: true,
+            version: true,
+            downloadUrl: true,
+            previewUrl: true,
+            demoUrl: true,
+            techStack: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.product.findMany({
+      where: { isPublished: true, price: 0 },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        category: true,
+        tagline: true,
+        thumbnailUrl: true,
+        price: true,
+        version: true,
+        downloadUrl: true,
+        previewUrl: true,
+        demoUrl: true,
+        techStack: true,
+      },
+      orderBy: { downloadCount: 'desc' },
+      take: 12,
+    }),
+  ]);
+
+  return { orders, freeProducts };
 };

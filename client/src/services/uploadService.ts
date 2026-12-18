@@ -2,7 +2,7 @@ import { api } from './api';
 import { ApiResponse } from '../types';
 
 export type StorageProviderId = 'cloudinary' | 'supabase' | 'imagekit';
-export type UploadFolder = 'posts' | 'games' | 'products';
+export type UploadFolder = 'posts' | 'games' | 'products' | 'avatars';
 export type UploadKind = 'image' | 'package';
 export type UploadVisibility = 'public' | 'private';
 
@@ -49,7 +49,8 @@ export const uploadService = {
   async uploadImage(
     file: File,
     folder: UploadFolder,
-    provider: StorageProviderId = 'cloudinary'
+    provider: StorageProviderId = 'cloudinary',
+    signEndpoint = '/uploads/sign'
   ): Promise<string> {
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
       throw new Error('Chỉ hỗ trợ ảnh JPG, PNG, WebP hoặc AVIF (tối đa 5MB).');
@@ -58,7 +59,7 @@ export const uploadService = {
       throw new Error('Dung lượng ảnh vượt quá 5MB.');
     }
 
-    const { data: signRes } = await api.post<ApiResponse<SignedUploadResponse>>('/uploads/sign', {
+    const { data: signRes } = await api.post<ApiResponse<SignedUploadResponse>>(signEndpoint, {
       provider,
       kind: 'image',
       visibility: 'public',
@@ -114,6 +115,15 @@ export const uploadService = {
     }
 
     return optimizeCloudinaryUrl(uploadJson.secure_url);
+  },
+
+  async uploadProfileImage(file: File): Promise<string> {
+    const providers = await this.getProviders();
+    const configured = providers.find((p) => p.supportsImages && p.configured);
+    if (!configured) {
+      throw new Error('Chưa cấu hình kho lưu ảnh (Cloudinary / ImageKit / Supabase) trên server.');
+    }
+    return this.uploadImage(file, 'avatars', configured.id, '/uploads/profile-image');
   },
 
   async uploadPackage(

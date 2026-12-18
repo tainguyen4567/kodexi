@@ -35,6 +35,7 @@ interface AuthContextType {
   verifyRegisterOtp: (email: string, code: string, password: string, name?: string) => Promise<User>;
   loginWithGoogle: (credential: string) => Promise<User>;
   applyAuthSession: (token: string, nextUser: User) => void;
+  updateUserLocal: (nextUser: User) => void;
   logout: () => void;
 }
 
@@ -73,6 +74,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(nextUser);
   };
 
+  const updateUserLocal = (nextUser: User) => {
+    writeCachedUser(nextUser);
+    setUser(nextUser);
+  };
+
   const login = async (email: string, password: string) => {
     const res = await authService.login(email, password);
     applyAuthSession(res.token, res.user);
@@ -107,6 +113,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         verifyRegisterOtp,
         loginWithGoogle,
         applyAuthSession,
+        updateUserLocal,
         logout,
       }}
     >

@@ -6,8 +6,14 @@ import { signedDownloadSchema, signUploadSchema } from '../validators/uploadVali
 
 const router = Router();
 
-router.get('/providers', authenticate, requireAdmin, uploadController.listProviders);
+router.get('/providers', authenticate, uploadController.listProviders);
 router.post('/sign', authenticate, requireAdmin, validate(signUploadSchema), uploadController.signUpload);
+router.post(
+  '/profile-image',
+  authenticate,
+  validate(signUploadSchema),
+  uploadController.signProfileImageUpload
+);
 router.post(
   '/signed-download',
   authenticate,

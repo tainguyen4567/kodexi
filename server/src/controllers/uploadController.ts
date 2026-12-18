@@ -18,6 +18,17 @@ export const signUpload = asyncHandler(async (req: Request, res: Response) => {
   res.json({ success: true, data: payload });
 });
 
+export const signProfileImageUpload = asyncHandler(async (req: Request, res: Response) => {
+  const payload = await uploadService.createSignedUpload({
+    provider: req.body.provider,
+    kind: 'image',
+    visibility: 'public',
+    folder: 'avatars',
+    fileName: req.body.fileName,
+  });
+  res.json({ success: true, data: payload });
+});
+
 export const signDownload = asyncHandler(async (req: Request, res: Response) => {
   const downloadUrl = await uploadService.createSignedDownloadUrl(
     req.body.storageKey,

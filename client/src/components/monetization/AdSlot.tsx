@@ -78,12 +78,14 @@ export const AdSlot: React.FC<AdSlotProps> = ({
   }
 
   return (
-    <div className="rounded-xl border border-dashed border-zinc-200 dark:border-zinc-800/80 px-4 py-3 flex items-center justify-between text-xs text-zinc-500">
-      <div className="flex items-center gap-2">
-        <Megaphone className="h-3.5 w-3.5 text-zinc-400" />
-        <span>{label} — Sẵn sàng gắn Adsterra / Google AdSense</span>
+    <div className="rounded-2xl border border-dashed border-zinc-200 dark:border-white/[0.1] bg-zinc-50/60 dark:bg-[#0B0B11]/60 px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
+      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
+        <Megaphone className="h-3.5 w-3.5 text-amber-700 dark:text-[#D4AF37]" />
+        <span>ADSLOT · {label}</span>
       </div>
-      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">AD</span>
+      <span className="text-xs text-zinc-500 dark:text-zinc-400">
+        Vị trí dành cho đối tác công nghệ Việt Nam
+      </span>
     </div>
   );
 };

@@ -3,7 +3,7 @@ import { env } from '../config/env';
 import { AppError } from '../utils/AppError';
 
 export type StorageProviderId = 'cloudinary' | 'supabase' | 'imagekit';
-export type UploadFolder = 'posts' | 'games' | 'products';
+export type UploadFolder = 'posts' | 'games' | 'products' | 'avatars';
 export type UploadKind = 'image' | 'package';
 export type UploadVisibility = 'public' | 'private';
 

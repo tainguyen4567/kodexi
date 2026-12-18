@@ -27,15 +27,15 @@ export const CoffeeDonateBar: React.FC = () => {
 
   return (
     <>
-      <div className="bento-card p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400">
-            <Coffee className="h-4 w-4" />
+      <div className="bento-card p-5 flex flex-wrap items-center justify-between gap-4 border-amber-600/20 dark:border-[#D4AF37]/20">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-600/35 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-700 dark:text-[#F3E5AB]">
+            <Coffee className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-medium">Công cụ này hữu ích với bạn?</p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Mời Kodexi một ly cà phê để duy trì server và các tool miễn phí 0đ.
+            <p className="text-sm sm:text-base font-semibold">Công cụ hữu ích cho công việc của bạn?</p>
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+              Mời đội ngũ Kodexi một ly cà phê qua VietQR để duy trì 20 công cụ miễn phí không giới hạn.
             </p>
           </div>
         </div>
@@ -43,10 +43,10 @@ export const CoffeeDonateBar: React.FC = () => {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-500 dark:text-amber-400 px-3.5 py-2 text-xs font-medium hover:bg-amber-500/25 transition-colors"
+          className="gold-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold"
         >
-          <Coffee className="h-3.5 w-3.5" />
-          Mời cà phê (VietQR)
+          <Coffee className="h-4 w-4" />
+          Mời cà phê VietQR
         </button>
       </div>
 

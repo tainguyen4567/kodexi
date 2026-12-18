@@ -39,10 +39,14 @@ model User {
   id             String    @id @default(uuid())
   email          String    @unique
   name           String?
+  handle         String?   @unique
+  bio            String?   @db.Text
+  location       String?
   passwordHash   String?   @map("password_hash") // Nullable để hỗ trợ Google OAuth ở Sprint 3
   googleId       String?   @unique @map("google_id")
   role           Role      @default(CUSTOMER)
   avatarUrl      String?   @map("avatar_url")
+  coverUrl       String?   @map("cover_url")
   resetCodeHash  String?   @map("reset_code_hash")
   resetExpiresAt DateTime? @map("reset_expires_at")
   resetAttempts  Int       @default(0) @map("reset_attempts")

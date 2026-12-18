@@ -1,5 +1,5 @@
 import { api } from './api';
-import { ApiResponse, User } from '../types';
+import { ApiResponse, User, UserLibrary } from '../types';
 
 export interface AuthPayload {
   token: string;
@@ -55,6 +55,28 @@ export const authService = {
   },
   async getMe() {
     const { data } = await api.get<ApiResponse<User>>('/auth/me');
+    return data.data;
+  },
+  async updateProfile(payload: {
+    name?: string;
+    handle?: string;
+    bio?: string;
+    location?: string;
+    avatarUrl?: string;
+    coverUrl?: string;
+  }) {
+    const { data } = await api.patch<ApiResponse<User>>('/auth/profile', payload);
+    return data.data;
+  },
+  async changePassword(payload: { currentPassword?: string; newPassword: string }) {
+    const { data } = await api.post<ApiResponse<{ message: string }>>(
+      '/auth/change-password',
+      payload
+    );
+    return data.data;
+  },
+  async getLibrary() {
+    const { data } = await api.get<ApiResponse<UserLibrary>>('/auth/profile/library');
     return data.data;
   },
 };

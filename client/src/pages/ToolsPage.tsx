@@ -206,35 +206,51 @@ export const ToolsPage: React.FC = () => {
         path={slug ? `/tools/${activeMeta.slug}` : '/tools'}
       />
 
-      <div>
-        <h1 className="font-serif text-2xl sm:text-3xl font-semibold flex items-center gap-2.5">
-          <Wrench className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />
-          Free Client-Side Web Tools ({TOOLS.length} công cụ)
-        </h1>
-        <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-1">
-          Xử lý 100% trên trình duyệt — dữ liệu của bạn không bao giờ rời khỏi máy.
-        </p>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 dark:border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-medium text-emerald-700 dark:text-emerald-400">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            100% Client-Side · Bảo mật tuyệt đối
+          </span>
+          <span className="font-mono text-zinc-500 dark:text-zinc-400">
+            /tools · Không lưu dữ liệu trên máy chủ
+          </span>
+        </div>
+
+        <div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight flex items-center gap-3 text-zinc-900 dark:text-[#F5F2EA]">
+            <Wrench className="h-7 w-7 text-amber-700 dark:text-[#D4AF37] shrink-0" />
+            {TOOLS.length} Công cụ Miễn phí cho Developer &amp; Tài chính VN
+          </h1>
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-1.5">
+            Xử lý hoàn toàn trong RAM trình duyệt — nhanh 0ms và dữ liệu không bao giờ rời khỏi máy bạn.
+          </p>
+        </div>
       </div>
 
-      {/* Category Filter */}
+      {/* Category Filter Pills */}
       <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setCategory(cat)}
-            className={`rounded-lg border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
-              category === cat
-                ? 'border-amber-600/50 dark:border-[#D4AF37]/50 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB]'
-                : 'border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+        {CATEGORIES.map((cat) => {
+          const isSelected = category === cat;
+          const count = cat === 'Tất cả' ? TOOLS.length : TOOLS.filter((t) => t.category === cat).length;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`rounded-full border px-4 py-1.5 text-xs sm:text-sm font-medium transition-all ${
+                isSelected
+                  ? 'gold-btn border-transparent font-semibold'
+                  : 'border-zinc-200 dark:border-white/[0.1] bg-white/80 dark:bg-[#111118]/75 text-zinc-600 dark:text-zinc-300 hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 hover:text-zinc-900 dark:hover:text-white'
+              }`}
+            >
+              {cat === 'Tất cả' ? `${cat} (${count})` : cat}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Tool Selector Bento Grid */}
+      {/* Tool Selector Bento Grid (5 columns) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {visibleTools.map((tool) => {
           const isActive = activeTool === tool.id;
@@ -243,14 +259,14 @@ export const ToolsPage: React.FC = () => {
               key={tool.id}
               type="button"
               onClick={() => navigate(`/tools/${tool.slug}`)}
-              className={`text-left rounded-xl border p-3.5 transition-all ${
+              className={`text-left rounded-xl border px-3.5 py-3 transition-all ${
                 isActive
-                  ? 'border-amber-600/60 dark:border-[#D4AF37]/60 bg-amber-500/10 dark:bg-[#D4AF37]/10'
-                  : 'border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/50 hover:border-zinc-300 dark:hover:border-zinc-700'
+                  ? 'border-amber-600 dark:border-[#D4AF37] bg-amber-500/10 dark:bg-[#D4AF37]/10 shadow-[0_10px_28px_-14px_rgba(212,175,55,0.45)]'
+                  : 'border-zinc-200/80 dark:border-white/[0.08] bg-white/85 dark:bg-[#111118]/75 hover:border-amber-600/40 dark:hover:border-[#D4AF37]/35'
               }`}
             >
-              <div className="flex items-center gap-2 font-semibold text-sm">
-                {tool.icon}
+              <div className="flex items-center gap-2 font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100">
+                <span className="shrink-0">{tool.icon}</span>
                 <span className="truncate">{tool.name}</span>
               </div>
               <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1">

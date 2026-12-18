@@ -42,3 +42,19 @@ export const getMe = asyncHandler(async (req: Request, res: Response) => {
   const user = await authService.getMe(req.user!.userId);
   res.json({ success: true, data: user });
 });
+
+export const updateProfile = asyncHandler(async (req: Request, res: Response) => {
+  const user = await authService.updateProfile(req.user!.userId, req.body);
+  res.json({ success: true, data: user });
+});
+
+export const changePassword = asyncHandler(async (req: Request, res: Response) => {
+  const { currentPassword, newPassword } = req.body;
+  const result = await authService.changePassword(req.user!.userId, currentPassword, newPassword);
+  res.json({ success: true, data: result });
+});
+
+export const getUserLibrary = asyncHandler(async (req: Request, res: Response) => {
+  const library = await authService.getUserLibrary(req.user!.userId, req.user!.email);
+  res.json({ success: true, data: library });
+});

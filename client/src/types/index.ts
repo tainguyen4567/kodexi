@@ -2,8 +2,49 @@ export interface User {
   id: string;
   email: string;
   name: string | null;
+  handle?: string | null;
+  bio?: string | null;
+  location?: string | null;
   role: 'ADMIN' | 'CUSTOMER';
   avatarUrl?: string | null;
+  coverUrl?: string | null;
+  hasPassword?: boolean;
+  hasGoogle?: boolean;
+  createdAt?: string;
+}
+
+export interface ProfileProductItem {
+  id: string;
+  title: string;
+  slug: string;
+  category: ProductCategory;
+  tagline: string | null;
+  thumbnailUrl: string | null;
+  price: number;
+  version: string;
+  downloadUrl: string | null;
+  previewUrl: string | null;
+  demoUrl: string | null;
+  techStack: string[];
+}
+
+export interface ProfileOrderItem {
+  id: string;
+  orderCode: string;
+  originalAmount: number;
+  discountAmount: number;
+  finalAmount: number;
+  status: 'PENDING' | 'PAID' | 'FAILED' | 'EXPIRED';
+  paymentMethod: string;
+  paidAt: string | null;
+  downloadToken: string | null;
+  createdAt: string;
+  product: ProfileProductItem;
+}
+
+export interface UserLibrary {
+  orders: ProfileOrderItem[];
+  freeProducts: ProfileProductItem[];
 }
 
 export type ProductCategory = 'SOURCE_CODE' | 'GAME';

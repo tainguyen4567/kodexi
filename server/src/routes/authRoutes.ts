@@ -4,12 +4,14 @@ import { authenticate } from '../middlewares/authMiddleware';
 import { createRateLimiter } from '../middlewares/rateLimit';
 import { validate } from '../middlewares/validate';
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   googleLoginSchema,
   loginSchema,
   registerOtpRequestSchema,
   registerOtpVerifySchema,
   resetPasswordSchema,
+  updateProfileSchema,
 } from '../validators/authValidator';
 
 const router = Router();
@@ -87,5 +89,13 @@ router.post(
 
 router.post('/google', validate(googleLoginSchema), authController.googleLogin);
 router.get('/me', authenticate, authController.getMe);
+router.patch('/profile', authenticate, validate(updateProfileSchema), authController.updateProfile);
+router.post(
+  '/change-password',
+  authenticate,
+  validate(changePasswordSchema),
+  authController.changePassword
+);
+router.get('/profile/library', authenticate, authController.getUserLibrary);
 
 export default router;
