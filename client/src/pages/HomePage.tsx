@@ -135,7 +135,7 @@ export const HomePage: React.FC = () => {
   const restPosts = posts.slice(1, 5);
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-12">
       <SeoHead
         title="Kodexi — Source Code thực chiến, Game Store, 20 Dev Tools miễn phí & Tech Blog"
         description="Nền tảng cung cấp Source Code TypeScript/React/Node.js, Game chơi thử & bản quyền, 20 công cụ online miễn phí 100% Client-Side và bài viết kỹ thuật lập trình."
@@ -143,14 +143,14 @@ export const HomePage: React.FC = () => {
       />
 
       {/* 1. LUXURY 3D HERO SECTION */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pt-2 pb-4">
-        <div className="lg:col-span-7 space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-3.5 py-1 text-[11px] font-medium text-amber-800 dark:text-[#F3E5AB]">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center pt-1 pb-2">
+        <div className="lg:col-span-7 space-y-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-3.5 py-1 text-xs font-medium text-amber-800 dark:text-[#F3E5AB]">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Nền tảng Source Code, Game Studio, Dev Tools & Tech Blog
+            Nền tảng Source Code, Game Studio, Dev Tools &amp; Tech Blog
           </div>
 
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight leading-[1.08]">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight leading-[1.1]">
             Xây dựng sản phẩm
             <br />
             nhanh hơn với <span className="italic gold-gradient-text">Kodexi</span>
@@ -165,45 +165,45 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               to="/store"
-              className="gold-btn inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs sm:text-sm font-semibold"
+              className="gold-btn inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
             >
               Khám phá Source Code
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/tools"
-              className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 dark:border-white/[0.12] bg-white dark:bg-[#111118]/80 px-5 py-3 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-100 hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 shadow-sm transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 dark:border-white/[0.12] bg-white dark:bg-[#111118]/80 px-4 py-2.5 text-sm font-medium text-zinc-800 dark:text-zinc-100 hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 shadow-sm transition-colors"
             >
               <Wrench className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
               Dùng Web Tools miễn phí
             </Link>
             <Link
               to="/games"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-600/30 dark:border-violet-500/25 bg-violet-500/10 px-4 py-3 text-xs sm:text-sm font-medium text-violet-700 dark:text-violet-400 hover:bg-violet-500/20 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-600/30 dark:border-violet-500/25 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-700 dark:text-violet-400 hover:bg-violet-500/20 transition-colors"
             >
               <Gamepad2 className="h-4 w-4" />
               Game Store
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-zinc-200 dark:border-white/[0.06] max-w-xl">
+          <div className="grid grid-cols-3 gap-4 pt-3 border-t border-zinc-200 dark:border-white/[0.06] max-w-xl">
             <div>
               <p className="font-serif text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-[#F5F2EA]">
                 20+
               </p>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-500 mt-0.5">Công cụ Client-Side</p>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">Công cụ Client-Side</p>
             </div>
             <div>
               <p className="font-serif text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-[#F5F2EA]">
                 100%
               </p>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-500 mt-0.5">Xử lý tại trình duyệt</p>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">Xử lý tại trình duyệt</p>
             </div>
             <div>
               <p className="font-serif text-2xl sm:text-3xl font-semibold gold-gradient-text">
                 VietQR
               </p>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-500 mt-0.5">Giao hàng tự động</p>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">Giao hàng tự động</p>
             </div>
           </div>
         </div>
@@ -211,23 +211,23 @@ export const HomePage: React.FC = () => {
         {/* 3D Interactive Obsidian Showcase Card */}
         <div className="lg:col-span-5">
           <Tilt3DCard maxTilt={5}>
-            <div className="bento-card p-5 space-y-4 border-[#D4AF37]/25 shadow-[0_24px_70px_-24px_rgba(0,0,0,0.7)]">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200/70 dark:border-white/[0.06]">
-                <div className="flex items-center gap-2">
+            <div className="bento-card p-5 space-y-3.5 border-[#D4AF37]/25 shadow-[0_24px_70px_-24px_rgba(0,0,0,0.7)]">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/[0.06]">
+                <div className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-                  <span className="ml-2 font-mono text-[11px] text-zinc-500">
+                  <span className="ml-2 font-mono text-xs text-zinc-500">
                     kodexi-stack.ts
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-medium text-emerald-400">
-                  <ShieldCheck className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <ShieldCheck className="h-3.5 w-3.5" />
                   Client-Side Verified
                 </span>
               </div>
 
-              <pre className="rounded-xl border border-zinc-200/70 dark:border-white/[0.06] bg-zinc-950/90 p-4 text-xs font-mono leading-relaxed overflow-x-auto text-zinc-300">
+              <pre className="rounded-xl border border-zinc-200/70 dark:border-white/[0.06] bg-zinc-950/90 p-3.5 text-xs font-mono leading-relaxed overflow-x-auto text-zinc-300">
                 <code>
                   <span className="text-zinc-500">// Khởi tạo hệ sinh thái Kodexi</span>
                   {'\n'}
@@ -252,8 +252,8 @@ export const HomePage: React.FC = () => {
                     <QrCode className="h-4 w-4 text-amber-700 dark:text-[#D4AF37]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold truncate">QR gắn Logo</p>
-                    <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">Miễn phí 0đ</p>
+                    <p className="text-xs sm:text-sm font-semibold truncate">QR gắn Logo</p>
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">Miễn phí 0đ</p>
                   </div>
                 </Link>
 
@@ -265,8 +265,8 @@ export const HomePage: React.FC = () => {
                     <Gamepad2 className="h-4 w-4 text-violet-700 dark:text-violet-400" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold truncate">Game Studio</p>
-                    <p className="text-[10px] text-amber-700 dark:text-[#D4AF37] font-medium">Chơi thử &amp; Bán</p>
+                    <p className="text-xs sm:text-sm font-semibold truncate">Game Studio</p>
+                    <p className="text-xs text-amber-700 dark:text-[#D4AF37] font-medium">Chơi thử &amp; Bán</p>
                   </div>
                 </Link>
               </div>
@@ -276,18 +276,18 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 2. LIVE ECOSYSTEM PULSE & TOP RANKING BENTO */}
-      <section className="bento-card p-6 md:p-7 space-y-5">
+      <section className="bento-card p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-600/35 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-amber-800 dark:text-[#D4AF37]">
-              <Flame className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1 rounded-md border border-amber-600/35 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-2.5 py-0.5 text-xs font-mono uppercase tracking-wider text-amber-800 dark:text-[#D4AF37]">
+              <Flame className="h-3.5 w-3.5" />
               Xu hướng
             </span>
             <h2 className="font-serif text-xl sm:text-2xl font-semibold">
               Nổi bật trên toàn hệ sinh thái
             </h2>
           </div>
-          <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-600 dark:text-zinc-500">
+          <div className="flex items-center gap-3 text-xs font-mono text-zinc-600 dark:text-zinc-500">
             <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               DỮ LIỆU THỜI GIAN THỰC
@@ -295,30 +295,30 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
           {/* Left Gold Curve Summary */}
-          <div className="lg:col-span-5 rounded-xl border border-zinc-200 dark:border-white/[0.06] bg-zinc-50 dark:bg-[#0B0B11] p-5 space-y-4">
+          <div className="lg:col-span-5 rounded-xl border border-zinc-200 dark:border-white/[0.06] bg-zinc-50 dark:bg-[#0B0B11] p-4 sm:p-5 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-500">
+                <p className="text-[11px] font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
                   Tổng lượt tải &amp; lượt đọc hiển thị
                 </p>
                 <div className="mt-1 flex items-baseline gap-2.5">
-                  <span className="font-serif text-3xl font-bold">
+                  <span className="font-serif text-2xl sm:text-3xl font-bold">
                     {totalInteractions.toLocaleString('vi-VN')}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
                     <TrendingUp className="h-3.5 w-3.5" />
                     Hoạt động
                   </span>
                 </div>
               </div>
-              <span className="rounded-lg border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-2.5 py-1 text-[10px] font-mono text-amber-800 dark:text-[#D4AF37]">
+              <span className="rounded-lg border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-2.5 py-1 text-xs font-mono text-amber-800 dark:text-[#D4AF37]">
                 {products.length + games.length} SP • {posts.length} Bài
               </span>
             </div>
 
-            <svg viewBox="0 0 320 84" className="w-full h-20 overflow-visible" aria-hidden="true">
+            <svg viewBox="0 0 320 84" className="w-full h-16 overflow-visible" aria-hidden="true">
               <defs>
                 <linearGradient id="kodexiGoldArea" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.35" />
@@ -399,16 +399,16 @@ export const HomePage: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-700 dark:text-[#D4AF37]">
+              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-amber-700 dark:text-[#D4AF37]">
                 Digital Store
               </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold flex items-center gap-2">
+              <h2 className="font-serif text-2xl sm:text-[1.7rem] font-semibold flex items-center gap-2">
                 Source Code Nổi Bật
               </h2>
             </div>
             <Link
               to="/store"
-              className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37] inline-flex items-center gap-1 transition-colors"
+              className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37] inline-flex items-center gap-1 transition-colors"
             >
               Tất cả →
             </Link>
@@ -421,7 +421,7 @@ export const HomePage: React.FC = () => {
               <ProductCardSkeleton />
             </div>
           ) : products.length === 0 ? (
-            <div className="bento-card p-6 text-xs text-zinc-500">
+            <div className="bento-card p-6 text-sm text-zinc-500">
               Chưa có Source Code nào được xuất bản.
             </div>
           ) : (
@@ -434,7 +434,7 @@ export const HomePage: React.FC = () => {
                     className="bento-card-hover block overflow-hidden"
                   >
                     {featuredProduct.thumbnailUrl && (
-                      <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-zinc-900">
+                      <div className="h-44 sm:h-48 w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-zinc-900">
                         <img
                           src={featuredProduct.thumbnailUrl}
                           alt={featuredProduct.title}
@@ -446,13 +446,13 @@ export const HomePage: React.FC = () => {
                         />
                       </div>
                     )}
-                    <div className="p-5 space-y-3">
+                    <div className="p-4 sm:p-5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="rounded bg-amber-500/15 dark:bg-[#D4AF37]/15 border border-amber-600/35 dark:border-[#D4AF37]/35 px-2 py-0.5 text-[10px] font-mono uppercase text-amber-800 dark:text-[#D4AF37]">
+                          <span className="rounded bg-amber-500/15 dark:bg-[#D4AF37]/15 border border-amber-600/35 dark:border-[#D4AF37]/35 px-2 py-0.5 text-[11px] font-mono uppercase text-amber-800 dark:text-[#D4AF37]">
                             Flagship
                           </span>
-                          <span className="text-[11px] font-mono text-zinc-500">
+                          <span className="text-xs font-mono text-zinc-500">
                             v{featuredProduct.version}
                           </span>
                         </div>
@@ -468,10 +468,10 @@ export const HomePage: React.FC = () => {
                       </div>
 
                       <div>
-                        <h3 className="text-base sm:text-lg font-semibold">
+                        <h3 className="text-base sm:text-lg font-semibold line-clamp-1">
                           {featuredProduct.title}
                         </h3>
-                        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+                        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                           {featuredProduct.tagline || featuredProduct.description}
                         </p>
                       </div>
@@ -481,13 +481,13 @@ export const HomePage: React.FC = () => {
                           {featuredProduct.techStack.slice(0, 4).map((tech) => (
                             <span
                               key={tech}
-                              className="rounded border border-zinc-200 dark:border-white/[0.08] px-2 py-0.5 text-[10px] font-mono text-zinc-600 dark:text-zinc-400"
+                              className="rounded border border-zinc-200 dark:border-white/[0.08] px-2 py-0.5 text-xs font-mono text-zinc-600 dark:text-zinc-400"
                             >
                               {tech}
                             </span>
                           ))}
                         </div>
-                        <span className="text-xs font-medium text-amber-700 dark:text-[#D4AF37]">Xem chi tiết →</span>
+                        <span className="text-xs sm:text-sm font-medium text-amber-700 dark:text-[#D4AF37]">Xem chi tiết →</span>
                       </div>
                     </div>
                   </Link>
@@ -499,7 +499,7 @@ export const HomePage: React.FC = () => {
                   key={p.id}
                   to={`/store/${p.slug}`}
                   onMouseEnter={() => productService.prefetchBySlug(p.slug)}
-                  className="bento-card-hover p-4 flex items-center justify-between gap-4"
+                  className="bento-card-hover p-3.5 sm:p-4 flex items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     {p.thumbnailUrl ? (
@@ -510,7 +510,7 @@ export const HomePage: React.FC = () => {
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
                         }}
-                        className="h-12 w-16 rounded-lg object-cover border border-zinc-200 dark:border-white/[0.08] shrink-0"
+                        className="h-11 w-16 rounded-lg object-cover border border-zinc-200 dark:border-white/[0.08] shrink-0"
                       />
                     ) : (
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-amber-600/25 dark:border-[#D4AF37]/25 bg-amber-500/10 dark:bg-[#D4AF37]/10">
@@ -519,13 +519,13 @@ export const HomePage: React.FC = () => {
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono text-zinc-500">v{p.version}</span>
-                        <span className="text-[10px] text-zinc-500 truncate">
+                        <span className="text-[11px] font-mono text-zinc-500">v{p.version}</span>
+                        <span className="text-xs text-zinc-500 truncate">
                           {p.techStack.slice(0, 2).join(' • ')}
                         </span>
                       </div>
-                      <h3 className="font-semibold text-sm truncate mt-0.5">{p.title}</h3>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-1">
+                      <h3 className="font-semibold text-sm sm:text-base truncate mt-0.5">{p.title}</h3>
+                      <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-1">
                         {p.tagline || p.description}
                       </p>
                     </div>
@@ -533,7 +533,7 @@ export const HomePage: React.FC = () => {
 
                   <div className="text-right shrink-0 space-y-1">
                     <span
-                      className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-mono font-medium ${
+                      className={`inline-block rounded-md px-2.5 py-0.5 text-xs font-mono font-medium ${
                         p.price === 0
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-600/30 dark:border-emerald-500/30'
                           : 'bg-amber-500/15 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#D4AF37] border border-amber-600/30 dark:border-[#D4AF37]/30'
@@ -541,7 +541,7 @@ export const HomePage: React.FC = () => {
                     >
                       {formatVND(p.price)}
                     </span>
-                    <p className="text-[11px] text-zinc-500">Chi tiết →</p>
+                    <p className="text-xs text-zinc-500">Chi tiết →</p>
                   </div>
                 </Link>
               ))}
@@ -553,16 +553,16 @@ export const HomePage: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-700 dark:text-[#D4AF37]">
+              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-amber-700 dark:text-[#D4AF37]">
                 Game Studio
               </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold flex items-center gap-2">
+              <h2 className="font-serif text-2xl sm:text-[1.7rem] font-semibold flex items-center gap-2">
                 Game Store Nổi Bật
               </h2>
             </div>
             <Link
               to="/games"
-              className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37] inline-flex items-center gap-1 transition-colors"
+              className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37] inline-flex items-center gap-1 transition-colors"
             >
               Tất cả Game →
             </Link>
@@ -574,7 +574,7 @@ export const HomePage: React.FC = () => {
               <ProductCardSkeleton />
             </div>
           ) : games.length === 0 ? (
-            <div className="bento-card p-6 text-xs text-zinc-500">
+            <div className="bento-card p-6 text-sm text-zinc-500">
               Chưa có tựa game nào trong Game Store — thêm ngay tại Admin Game Store.
             </div>
           ) : (
@@ -586,7 +586,7 @@ export const HomePage: React.FC = () => {
                     onMouseEnter={() => productService.prefetchBySlug(featuredGame.slug)}
                     className="bento-card-hover block overflow-hidden group"
                   >
-                    <div className="relative aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-gradient-to-br from-indigo-950/70 via-zinc-900 to-zinc-950 flex items-center justify-center">
+                    <div className="relative h-44 sm:h-48 w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-gradient-to-br from-indigo-950/70 via-zinc-900 to-zinc-950 flex items-center justify-center">
                       {featuredGame.thumbnailUrl ? (
                         <img
                           src={featuredGame.thumbnailUrl}
@@ -598,11 +598,11 @@ export const HomePage: React.FC = () => {
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <Gamepad2 className="h-12 w-12 text-[#D4AF37]/45" />
+                        <Gamepad2 className="h-11 w-11 text-[#D4AF37]/45" />
                       )}
 
                       <div className="absolute top-3 left-3 flex items-center gap-2">
-                        <span className="rounded-md bg-black/70 backdrop-blur-md border border-white/15 px-2.5 py-0.5 text-[10px] font-mono text-zinc-200">
+                        <span className="rounded-md bg-black/70 backdrop-blur-md border border-white/15 px-2.5 py-0.5 text-[11px] font-mono text-zinc-200">
                           {featuredGame.techStack.slice(0, 2).join(' · ') || 'GAME'}
                         </span>
                       </div>
@@ -618,16 +618,16 @@ export const HomePage: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="p-5 flex items-center justify-between gap-4">
+                    <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
                       <div className="min-w-0">
                         <h3 className="text-base sm:text-lg font-semibold truncate">
                           {featuredGame.title}
                         </h3>
-                        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
+                        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
                           {featuredGame.tagline || featuredGame.description}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 shrink-0 rounded-xl border border-amber-600/35 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-3 py-2 text-xs font-medium text-amber-800 dark:text-[#D4AF37]">
+                      <span className="inline-flex items-center gap-1.5 shrink-0 rounded-xl border border-amber-600/35 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-amber-800 dark:text-[#D4AF37]">
                         <Play className="h-3.5 w-3.5" />
                         Chơi thử
                       </span>
@@ -644,7 +644,7 @@ export const HomePage: React.FC = () => {
                   className="bento-card-hover p-3.5 flex items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="h-12 w-20 rounded-lg overflow-hidden border border-zinc-200 dark:border-white/[0.08] bg-zinc-900 flex items-center justify-center shrink-0">
+                    <div className="h-11 w-16 rounded-lg overflow-hidden border border-zinc-200 dark:border-white/[0.08] bg-zinc-900 flex items-center justify-center shrink-0">
                       {game.thumbnailUrl ? (
                         <img
                           src={game.thumbnailUrl}
@@ -661,11 +661,11 @@ export const HomePage: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono text-zinc-500">
+                        <span className="text-[11px] font-mono text-zinc-500">
                           {game.techStack[0] || 'Indie'}
                         </span>
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-mono font-medium ${
+                          className={`rounded px-2 py-0.5 text-[11px] font-mono font-medium ${
                             game.price === 0
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
                               : 'bg-amber-500/15 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#D4AF37]'
@@ -674,12 +674,12 @@ export const HomePage: React.FC = () => {
                           {game.price === 0 ? '0đ' : formatVND(game.price)}
                         </span>
                       </div>
-                      <h3 className="font-semibold text-sm truncate mt-0.5">{game.title}</h3>
+                      <h3 className="font-semibold text-sm sm:text-base truncate mt-0.5">{game.title}</h3>
                     </div>
                   </div>
-                  <span className="text-xs text-emerald-700 dark:text-emerald-400 shrink-0 inline-flex items-center gap-1 font-medium">
+                  <span className="text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 shrink-0 inline-flex items-center gap-1 font-medium">
                     Chơi ngay
-                    <Play className="h-3 w-3" />
+                    <Play className="h-3.5 w-3.5" />
                   </span>
                 </Link>
               ))}
@@ -689,20 +689,20 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 4. EDITORIAL TECH BLOG SHOWCASE (5 POSTS: 1 LARGE + 2x2 GRID) */}
-      <section className="space-y-5">
+      <section className="space-y-4">
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-700 dark:text-[#D4AF37]">
+            <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-amber-700 dark:text-[#D4AF37]">
               Editorial Journal · Kiến thức thực chiến
             </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold flex items-center gap-2">
+            <h2 className="font-serif text-2xl sm:text-[1.7rem] font-semibold flex items-center gap-2">
               <Cpu className="h-5 w-5 text-amber-700 dark:text-[#D4AF37]" />
               Tech Blog Chuyên Sâu
             </h2>
           </div>
           <Link
             to="/blog"
-            className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37] transition-colors"
+            className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37] transition-colors"
           >
             Đọc tất cả bài viết →
           </Link>
@@ -717,7 +717,7 @@ export const HomePage: React.FC = () => {
             <PostCardSkeleton />
           </div>
         ) : posts.length === 0 ? (
-          <div className="bento-card p-8 text-center text-xs text-zinc-500">
+          <div className="bento-card p-8 text-center text-sm text-zinc-500">
             Chưa có bài viết nào được xuất bản.
           </div>
         ) : (
@@ -730,7 +730,7 @@ export const HomePage: React.FC = () => {
                 className="lg:col-span-5 bento-card-hover overflow-hidden flex flex-col justify-between group"
               >
                 <div>
-                  <div className="relative aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-gradient-to-br from-[#D4AF37]/15 via-zinc-900 to-zinc-950 flex items-center justify-center">
+                  <div className="relative h-44 sm:h-48 w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-gradient-to-br from-[#D4AF37]/15 via-zinc-900 to-zinc-950 flex items-center justify-center">
                     {featuredPost.coverImage ? (
                       <img
                         src={featuredPost.coverImage}
@@ -742,40 +742,40 @@ export const HomePage: React.FC = () => {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <Layers className="h-12 w-12 text-[#D4AF37]/40" />
+                      <Layers className="h-10 w-10 text-[#D4AF37]/40" />
                     )}
-                    <span className="absolute top-3 left-3 rounded-md bg-black/70 backdrop-blur-md border border-[#D4AF37]/35 px-2.5 py-0.5 text-[10px] font-mono uppercase text-[#F3E5AB]">
+                    <span className="absolute top-3 left-3 rounded-md bg-black/70 backdrop-blur-md border border-[#D4AF37]/35 px-2.5 py-0.5 text-[11px] font-mono uppercase text-[#F3E5AB]">
                       #01 • Tiêu điểm
                     </span>
                   </div>
 
-                  <div className="p-6 space-y-3">
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-500">
+                  <div className="p-5 space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
                       <span>{featuredPost.readingTime} phút đọc</span>
                       <span>•</span>
                       <span>{featuredPost.views} lượt xem</span>
                     </div>
-                    <h3 className="font-serif text-xl sm:text-2xl font-semibold leading-snug group-hover:text-amber-700 dark:group-hover:text-[#F3E5AB] transition-colors">
+                    <h3 className="font-serif text-xl sm:text-2xl font-semibold leading-snug line-clamp-2 group-hover:text-amber-700 dark:group-hover:text-[#F3E5AB] transition-colors">
                       {featuredPost.title}
                     </h3>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-3 leading-relaxed">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-400 line-clamp-3 leading-relaxed">
                       {featuredPost.excerpt}
                     </p>
                   </div>
                 </div>
 
-                <div className="px-6 pb-5 flex items-center justify-between gap-2">
+                <div className="px-5 pb-4 flex items-center justify-between gap-2">
                   <div className="flex flex-wrap gap-1.5">
                     {featuredPost.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="rounded border border-zinc-200 dark:border-white/[0.08] px-2 py-0.5 text-[10px] font-mono text-zinc-600 dark:text-zinc-400"
+                        className="rounded border border-zinc-200 dark:border-white/[0.08] px-2 py-0.5 text-xs font-mono text-zinc-600 dark:text-zinc-400"
                       >
                         #{tag}
                       </span>
                     ))}
                   </div>
-                  <span className="text-xs font-medium text-amber-700 dark:text-[#D4AF37] shrink-0">Đọc tiếp →</span>
+                  <span className="text-xs sm:text-sm font-medium text-amber-700 dark:text-[#D4AF37] shrink-0">Đọc tiếp →</span>
                 </div>
               </Link>
             )}
@@ -791,7 +791,7 @@ export const HomePage: React.FC = () => {
                 >
                   <div>
                     {post.coverImage && (
-                      <div className="aspect-[16/8] w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-zinc-900">
+                      <div className="h-28 sm:h-32 w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-zinc-900">
                         <img
                           src={post.coverImage}
                           alt={post.title}
@@ -803,27 +803,27 @@ export const HomePage: React.FC = () => {
                         />
                       </div>
                     )}
-                    <div className="p-5 pb-2 space-y-2">
-                      <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500">
+                    <div className="p-4 pb-2 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-mono text-zinc-500">
                         <span className="text-amber-700 dark:text-[#D4AF37] font-medium">
                           #{String(idx + 2).padStart(2, '0')} · {post.readingTime} phút đọc
                         </span>
                         <span>{post.views} lượt xem</span>
                       </div>
-                      <h3 className="font-semibold text-sm leading-snug line-clamp-2 group-hover:text-amber-700 dark:group-hover:text-[#F3E5AB] transition-colors">
+                      <h3 className="font-semibold text-base leading-snug line-clamp-2 group-hover:text-amber-700 dark:group-hover:text-[#F3E5AB] transition-colors">
                         {post.title}
                       </h3>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
+                      <p className="text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
                         {post.excerpt}
                       </p>
                     </div>
                   </div>
 
-                  <div className="px-5 pb-4 pt-2 flex flex-wrap gap-1.5">
+                  <div className="px-4 pb-4 pt-1.5 flex flex-wrap gap-1.5">
                     {post.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="rounded border border-zinc-200 dark:border-white/[0.08] px-1.5 py-0.5 text-[10px] font-mono text-zinc-600 dark:text-zinc-400"
+                        className="rounded border border-zinc-200 dark:border-white/[0.08] px-2 py-0.5 text-xs font-mono text-zinc-600 dark:text-zinc-400"
                       >
                         #{tag}
                       </span>
@@ -839,15 +839,15 @@ export const HomePage: React.FC = () => {
       {/* 5. BOTTOM SPLIT: 20 WEB TOOLS NHANH | HẠ TẦNG & ƯU ĐÃI */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Quick Web Tools */}
-        <div className="lg:col-span-5 bento-card p-6 space-y-4">
+        <div className="lg:col-span-5 bento-card p-5 sm:p-6 space-y-4">
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-400 font-medium">
+              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400 font-medium">
                 100% Client-Side · 0ms Delay
               </p>
               <h2 className="font-serif text-xl sm:text-2xl font-semibold">20 Web Tools Nhanh</h2>
             </div>
-            <Link to="/tools" className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37]">
+            <Link to="/tools" className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37]">
               Xem tất cả →
             </Link>
           </div>
@@ -863,8 +863,8 @@ export const HomePage: React.FC = () => {
                   {tool.icon}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold truncate">{tool.name}</p>
-                  <p className="text-[10px] text-zinc-600 dark:text-zinc-400 line-clamp-1">{tool.desc}</p>
+                  <p className="text-xs sm:text-sm font-semibold truncate">{tool.name}</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-1">{tool.desc}</p>
                 </div>
               </Link>
             ))}
@@ -875,7 +875,7 @@ export const HomePage: React.FC = () => {
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-amber-700 dark:text-[#D4AF37]">
+              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-amber-700 dark:text-[#D4AF37]">
                 Partner Deals
               </p>
               <h2 className="font-serif text-xl sm:text-2xl font-semibold flex items-center gap-2">
@@ -885,10 +885,10 @@ export const HomePage: React.FC = () => {
             </div>
             <Link
               to="/deals"
-              className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37] inline-flex items-center gap-1"
+              className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#D4AF37] inline-flex items-center gap-1"
             >
               Xem tất cả
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </div>
 

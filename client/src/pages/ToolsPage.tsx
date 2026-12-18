@@ -207,11 +207,11 @@ export const ToolsPage: React.FC = () => {
       />
 
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Wrench className="h-6 w-6 text-emerald-400" />
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold flex items-center gap-2.5">
+          <Wrench className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />
           Free Client-Side Web Tools ({TOOLS.length} công cụ)
         </h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+        <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-1">
           Xử lý 100% trên trình duyệt — dữ liệu của bạn không bao giờ rời khỏi máy.
         </p>
       </div>
@@ -223,9 +223,9 @@ export const ToolsPage: React.FC = () => {
             key={cat}
             type="button"
             onClick={() => setCategory(cat)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-lg border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
               category === cat
-                ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
+                ? 'border-amber-600/50 dark:border-[#D4AF37]/50 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB]'
                 : 'border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
             }`}
           >
@@ -245,15 +245,15 @@ export const ToolsPage: React.FC = () => {
               onClick={() => navigate(`/tools/${tool.slug}`)}
               className={`text-left rounded-xl border p-3.5 transition-all ${
                 isActive
-                  ? 'border-indigo-500 bg-indigo-500/5 dark:bg-indigo-500/10'
+                  ? 'border-amber-600/60 dark:border-[#D4AF37]/60 bg-amber-500/10 dark:bg-[#D4AF37]/10'
                   : 'border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/50 hover:border-zinc-300 dark:hover:border-zinc-700'
               }`}
             >
-              <div className="flex items-center gap-2 font-medium text-xs sm:text-sm">
+              <div className="flex items-center gap-2 font-semibold text-sm">
                 {tool.icon}
                 <span className="truncate">{tool.name}</span>
               </div>
-              <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1">
                 {tool.desc}
               </p>
             </button>

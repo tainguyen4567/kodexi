@@ -26,31 +26,31 @@ export const Footer: React.FC = () => {
         {/* Brand column */}
         <div className="lg:col-span-4 space-y-3">
           <Link to="/" className="inline-flex items-center gap-2.5 font-semibold">
-            <img src="/logo.png" alt="Kodexi logo" className="h-7 w-7 object-contain" />
+            <img src="/logo.png" alt="Kodexi logo" className="h-8 w-8 object-contain" />
             <div>
-              <span className="block text-sm font-semibold">Kodexi</span>
-              <span className="block text-[10px] font-mono text-amber-700 dark:text-[#D4AF37]">dev.platform</span>
+              <span className="block text-base font-semibold">Kodexi</span>
+              <span className="block text-[11px] font-mono text-amber-700 dark:text-[#D4AF37]">dev.platform</span>
             </div>
           </Link>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-sm">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-sm">
             Hệ sinh thái Source Code thực chiến, Game Studio, 20 Web Tools 100% Client-Side và Tech
             Blog chuyên sâu cho lập trình viên Việt Nam.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
-            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-600/25 dark:border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
-              <ShieldCheck className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-600/25 dark:border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              <ShieldCheck className="h-3.5 w-3.5" />
               100% Client-Side
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-medium text-amber-800 dark:text-[#D4AF37]">
-              <Zap className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-[#D4AF37]">
+              <Zap className="h-3.5 w-3.5" />
               VietQR Tự Động
             </span>
           </div>
         </div>
 
         {/* Navigation column 1 */}
-        <div className="lg:col-span-2 space-y-2.5 text-xs">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+        <div className="lg:col-span-2 space-y-3 text-sm">
+          <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
             Hệ sinh thái
           </p>
           <ul className="space-y-2 text-zinc-600 dark:text-zinc-400">
@@ -78,8 +78,8 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Navigation column 2 */}
-        <div className="lg:col-span-2 space-y-2.5 text-xs">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+        <div className="lg:col-span-2 space-y-3 text-sm">
+          <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
             Hỗ trợ & Pháp lý
           </p>
           <ul className="space-y-2 text-zinc-600 dark:text-zinc-400">
@@ -104,11 +104,11 @@ export const Footer: React.FC = () => {
         {/* Lead Magnet Newsletter */}
         <div className="lg:col-span-4">
           <div className="bento-card p-5 space-y-3 border-amber-600/25 dark:border-[#D4AF37]/25">
-            <span className="inline-block font-mono text-[10px] uppercase tracking-widest text-amber-700 dark:text-[#D4AF37]">
+            <span className="inline-block font-mono text-xs uppercase tracking-widest text-amber-700 dark:text-[#D4AF37]">
               Weekly Digest • 0đ
             </span>
-            <h4 className="text-sm font-semibold">Nhận Source Code & Tech Digest</h4>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <h4 className="text-base font-semibold">Nhận Source Code & Tech Digest</h4>
+            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
               Gửi tặng template mới & cập nhật game miễn phí hàng tuần. Không spam.
             </p>
             <form onSubmit={handleSubscribe} className="flex items-center gap-2 pt-1">

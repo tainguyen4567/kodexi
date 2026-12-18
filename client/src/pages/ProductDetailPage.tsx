@@ -55,8 +55,8 @@ export const ProductDetailPage: React.FC = () => {
         path={`/store/${product.slug}`}
         image={product.thumbnailUrl || undefined}
       />
-      <Link to="/store" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
-        <ArrowLeft className="h-3.5 w-3.5" />
+      <Link to="/store" className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+        <ArrowLeft className="h-4 w-4" />
         Quay lại Store
       </Link>
 
@@ -64,13 +64,13 @@ export const ProductDetailPage: React.FC = () => {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="text-xs font-mono text-zinc-500">Version {product.version}</span>
-            <h1 className="text-2xl md:text-3xl font-bold mt-1">{product.title}</h1>
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-1">{product.title}</h1>
             {product.tagline && (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-2">{product.tagline}</p>
+              <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-2">{product.tagline}</p>
             )}
           </div>
           <div className="text-right">
-            <div className="text-2xl font-bold text-indigo-400">{formatVND(product.price)}</div>
+            <div className="text-2xl font-bold text-amber-700 dark:text-[#F3E5AB]">{formatVND(product.price)}</div>
             {product.originalPrice && product.originalPrice > product.price && (
               <div className="text-xs text-zinc-500 line-through">
                 {formatVND(product.originalPrice)}
@@ -87,7 +87,7 @@ export const ProductDetailPage: React.FC = () => {
               onError={(e) => {
                 e.currentTarget.parentElement!.style.display = 'none';
               }}
-              className="w-full max-h-96 object-cover"
+              className="w-full max-h-72 sm:max-h-80 object-cover"
             />
           </div>
         )}
@@ -103,7 +103,7 @@ export const ProductDetailPage: React.FC = () => {
           ))}
         </div>
 
-        <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 whitespace-pre-line">
+        <p className="text-sm sm:text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-300 whitespace-pre-line">
           {product.description}
         </p>
 
@@ -112,7 +112,7 @@ export const ProductDetailPage: React.FC = () => {
             <h3 className="text-sm font-semibold">Tính năng nổi bật</h3>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {product.features.map((feat, idx) => (
-                <li key={idx} className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                <li key={idx} className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
                   <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
                   {feat}
                 </li>

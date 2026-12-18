@@ -202,7 +202,7 @@ export const GameDetailPage: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="relative aspect-video max-h-[420px] w-full overflow-hidden rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-gradient-to-br from-indigo-950/60 via-zinc-900 to-zinc-950 flex items-center justify-center">
+          <div className="relative aspect-video max-h-80 w-full overflow-hidden rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-gradient-to-br from-indigo-950/60 via-zinc-900 to-zinc-950 flex items-center justify-center">
             {game.thumbnailUrl ? (
               <img
                 src={game.thumbnailUrl}

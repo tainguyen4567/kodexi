@@ -28,11 +28,11 @@ export const StorePage: React.FC = () => {
         path="/store"
       />
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Package className="h-6 w-6 text-indigo-400" />
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold flex items-center gap-2.5">
+          <Package className="h-6 w-6 text-amber-700 dark:text-[#D4AF37]" />
           Digital Store
         </h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+        <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-1">
           Source Code thực chiến & Template miễn phí giúp bạn ra mắt sản phẩm nhanh hơn.
         </p>
       </div>
@@ -58,7 +58,7 @@ export const StorePage: React.FC = () => {
             >
               <div>
                 {p.thumbnailUrl && (
-                  <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
+                  <div className="h-36 sm:h-40 w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
                     <img
                       src={p.thumbnailUrl}
                       alt={p.title}
@@ -70,30 +70,30 @@ export const StorePage: React.FC = () => {
                     />
                   </div>
                 )}
-                <div className="p-5 pb-0">
+                <div className="p-4 pb-0">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono text-zinc-500">v{p.version}</span>
                     <span
-                      className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                      className={`rounded-md px-2.5 py-0.5 text-xs font-medium ${
                         p.price === 0
-                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                          : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                          : 'bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB] border border-amber-500/25 dark:border-[#D4AF37]/30'
                       }`}
                     >
                       {formatVND(p.price)}
                     </span>
                   </div>
-                  <h2 className="mt-3 font-semibold">{p.title}</h2>
-                  <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3">
+                  <h2 className="mt-2.5 text-base font-semibold leading-snug line-clamp-1">{p.title}</h2>
+                  <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                     {p.tagline || p.description}
                   </p>
                 </div>
               </div>
-              <div className="p-5 pt-4 flex flex-wrap gap-1.5">
+              <div className="p-4 pt-3 flex flex-wrap gap-1.5">
                 {p.techStack.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-500"
+                    className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-xs text-zinc-500"
                   >
                     {tech}
                   </span>

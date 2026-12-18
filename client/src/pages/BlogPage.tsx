@@ -29,11 +29,11 @@ export const BlogPage: React.FC = () => {
         path="/blog"
       />
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <FileText className="h-6 w-6 text-amber-400" />
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold flex items-center gap-2.5">
+          <FileText className="h-6 w-6 text-amber-700 dark:text-[#D4AF37]" />
           Tech Blog
         </h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+        <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-1">
           Hướng dẫn lập trình, sửa lỗi thực tế và chia sẻ kiến trúc hệ thống.
         </p>
       </div>
@@ -58,7 +58,7 @@ export const BlogPage: React.FC = () => {
               className="bento-card-hover overflow-hidden flex flex-col"
             >
               {post.coverImage && (
-                <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
+                <div className="h-36 sm:h-40 w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
                   <img
                     src={post.coverImage}
                     alt={post.title}
@@ -70,7 +70,7 @@ export const BlogPage: React.FC = () => {
                   />
                 </div>
               )}
-              <div className="p-5 flex-1">
+              <div className="p-4 flex-1">
                 <div className="flex items-center gap-2 text-xs text-zinc-500">
                   <span>{formatDate(post.publishedAt || post.createdAt)}</span>
                   <span>•</span>
@@ -78,15 +78,15 @@ export const BlogPage: React.FC = () => {
                   <span>•</span>
                   <span>{post.views} lượt xem</span>
                 </div>
-                <h2 className="mt-2 font-semibold text-base">{post.title}</h2>
-                <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                <h2 className="mt-2 font-semibold text-base leading-snug line-clamp-2">{post.title}</h2>
+                <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                   {post.excerpt}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {post.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-500"
+                      className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-xs text-zinc-500"
                     >
                       #{tag}
                     </span>

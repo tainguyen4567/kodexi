@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, Package, Plus, Trash2 } from 'lucide-react';
 import { productService } from '../../services/productService';
 import { Product } from '../../types';
 import { formatVND } from '../../utils/format';
 import { AdminRowSkeleton } from '../../components/common/Skeleton';
 import { ImageUploadField } from '../../components/admin/ImageUploadField';
 import { PackageUploadField } from '../../components/admin/PackageUploadField';
+import { AdminShell } from '../../components/admin/AdminShell';
 
 export const AdminProductsPage: React.FC = () => {
   const cached = productService.getCachedAdmin('SOURCE_CODE');
@@ -64,114 +65,167 @@ export const AdminProductsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <Link to="/admin" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Quay lại Dashboard
-      </Link>
+    <AdminShell
+      pathLabel="/admin/products"
+      title="Quản lý Source Code (Products)"
+      subtitle="Đăng tải Source Code chuẩn Production, gắn ảnh minh họa và file ZIP bảo mật."
+      icon={<Package className="h-6 w-6 text-amber-700 dark:text-[#D4AF37]" />}
+      actions={
+        <Link
+          to="/store"
+          target="_blank"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-amber-700 dark:text-[#D4AF37] hover:underline"
+        >
+          Xem trang Digital Store
+          <ExternalLink className="h-3.5 w-3.5" />
+        </Link>
+      }
+    >
+      <form onSubmit={handleCreate} className="bento-card p-5 sm:p-6 space-y-4">
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-[#F5F2EA]">
+          Thêm sản phẩm mới
+        </h2>
 
-      <h1 className="text-xl font-bold">Quản lý Source Code (Products)</h1>
-
-      <form onSubmit={handleCreate} className="bento-card p-5 space-y-4">
-        <h2 className="text-sm font-semibold">Thêm sản phẩm mới</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <input
+          <div>
+            <label className="admin-label">Tên sản phẩm</label>
+            <input
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Tên sản phẩm..."
+              className="admin-input"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Giá bán (VND, 0 = Miễn phí)</label>
+            <input
+              type="number"
+              min={0}
+              value={price}
+              onChange={(e) => setPrice(Number(e.target.value))}
+              placeholder="0"
+              className="admin-input font-mono"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <div>
+            <label className="admin-label">Tagline ngắn</label>
+            <input
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value)}
+              placeholder="Tagline ngắn..."
+              className="admin-input"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Ảnh minh họa Source Code</label>
+            <ImageUploadField
+              value={thumbnailUrl}
+              onChange={setThumbnailUrl}
+              folder="products"
+              placeholder="URL ảnh minh họa Source Code hoặc upload"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <div>
+            <label className="admin-label">Công nghệ (Tech Stack)</label>
+            <input
+              value={techStack}
+              onChange={(e) => setTechStack(e.target.value)}
+              placeholder="React, TypeScript, Node.js"
+              className="admin-input"
+            />
+          </div>
+          <div>
+            <PackageUploadField
+              value={packageRef}
+              onChange={setPackageRef}
+              folder="products"
+              visibility={Number(price) > 0 ? 'private' : 'public'}
+              label={
+                Number(price) > 0
+                  ? 'File Source Code .zip (Private Bucket)'
+                  : 'File Source Code 0đ .zip (Public Bucket)'
+              }
+              placeholder={
+                Number(price) > 0
+                  ? 'Upload file .zip lên kho Private...'
+                  : 'URL tải .zip hoặc bấm Upload APK/ZIP'
+              }
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="admin-label">Mô tả chi tiết sản phẩm</label>
+          <textarea
             required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Tên sản phẩm..."
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
-          <input
-            type="number"
-            min={0}
-            value={price}
-            onChange={(e) => setPrice(Number(e.target.value))}
-            placeholder="Giá (VND, 0 = miễn phí)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Mô tả chi tiết sản phẩm (tối thiểu 10 ký tự)..."
+            className="admin-input"
           />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-          <input
-            value={tagline}
-            onChange={(e) => setTagline(e.target.value)}
-            placeholder="Tagline ngắn..."
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
-          <ImageUploadField
-            value={thumbnailUrl}
-            onChange={setThumbnailUrl}
-            folder="products"
-            placeholder="URL ảnh minh họa Source Code hoặc upload"
-          />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-          <input
-            value={techStack}
-            onChange={(e) => setTechStack(e.target.value)}
-            placeholder="Tech stack (cách nhau dấu phẩy)"
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
-          <PackageUploadField
-            value={packageRef}
-            onChange={setPackageRef}
-            folder="products"
-            visibility={Number(price) > 0 ? 'private' : 'public'}
-            label={
-              Number(price) > 0
-                ? 'File Source Code .zip (lưu Private Bucket bảo mật)'
-                : 'File Source Code 0đ .zip (Public Bucket hoặc dán URL)'
-            }
-            placeholder={
-              Number(price) > 0
-                ? 'Upload file .zip lên kho Private...'
-                : 'URL tải .zip hoặc bấm Upload APK/ZIP'
-            }
-          />
-        </div>
-        <textarea
-          required
-          rows={3}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Mô tả chi tiết sản phẩm (tối thiểu 10 ký tự)..."
-          className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-        />
+
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-2 text-xs font-medium"
+          className="gold-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
           Tạo sản phẩm
         </button>
       </form>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {loading ? (
           <>
-            <AdminRowSkeleton />
-            <AdminRowSkeleton />
-            <AdminRowSkeleton />
+            <AdminRowSkeleton withThumb />
+            <AdminRowSkeleton withThumb />
+            <AdminRowSkeleton withThumb />
           </>
         ) : (
           products.map((p) => (
             <div key={p.id} className="bento-card p-4 flex items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <p className="font-medium text-sm">{p.title}</p>
-                  {p.storageKey && (
-                    <span className="rounded bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 text-[10px] text-amber-400">
-                      Private ZIP
-                    </span>
-                  )}
+              <div className="flex items-center gap-3.5 min-w-0">
+                {p.thumbnailUrl ? (
+                  <img
+                    src={p.thumbnailUrl}
+                    alt={p.title}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="h-12 w-16 rounded-lg object-cover border border-zinc-200 dark:border-white/[0.08] shrink-0"
+                  />
+                ) : (
+                  <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-zinc-200 dark:border-white/[0.08] bg-zinc-100 dark:bg-[#0B0B11]">
+                    <Package className="h-4 w-4 text-amber-700 dark:text-[#D4AF37]" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold text-sm truncate">{p.title}</p>
+                    {p.storageKey && (
+                      <span className="rounded bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                        Private ZIP
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs font-mono text-zinc-500 truncate mt-0.5">
+                    /{p.slug} · {formatVND(p.price)}
+                  </p>
                 </div>
-                <p className="text-xs text-zinc-500">
-                  /{p.slug} • {formatVND(p.price)}
-                </p>
               </div>
               <button
+                type="button"
                 onClick={() => handleDelete(p.id)}
-                className="rounded-lg border border-red-500/30 p-2 text-red-400 hover:bg-red-500/10"
+                title="Xóa sản phẩm"
+                className="rounded-lg border border-red-500/30 p-2 text-red-500 dark:text-red-400 hover:bg-red-500/10 shrink-0"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -179,6 +233,6 @@ export const AdminProductsPage: React.FC = () => {
           ))
         )}
       </div>
-    </div>
+    </AdminShell>
   );
 };

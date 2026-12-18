@@ -4,12 +4,12 @@ import { Shield } from 'lucide-react';
 export const PrivacyPage: React.FC = () => {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center gap-2">
-        <Shield className="h-6 w-6 text-indigo-400" />
-        <h1 className="text-2xl font-bold">Chính sách bảo mật (Privacy Policy)</h1>
+      <div className="flex items-center gap-2.5">
+        <Shield className="h-6 w-6 text-amber-700 dark:text-[#D4AF37]" />
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold">Chính sách bảo mật (Privacy Policy)</h1>
       </div>
 
-      <div className="bento-card p-6 md:p-8 space-y-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+      <div className="bento-card p-6 md:p-8 space-y-4 text-sm sm:text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-300">
         <p>
           <strong>Kodexi</strong> tôn trọng và cam kết bảo vệ quyền riêng tư của người dùng khi truy
           cập website và sử dụng các công cụ lập trình trên nền tảng.

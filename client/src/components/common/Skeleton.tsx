@@ -5,14 +5,14 @@ export const SkeletonBox: React.FC<{ className?: string }> = ({ className = '' }
 );
 
 export const ProductCardSkeleton: React.FC = () => (
-  <div className="bento-card p-5 flex flex-col justify-between space-y-4">
+  <div className="bento-card p-4 flex flex-col justify-between space-y-3">
     <div>
       <div className="flex items-center justify-between gap-2">
         <SkeletonBox className="h-3.5 w-12" />
         <SkeletonBox className="h-5 w-20 rounded-md" />
       </div>
-      <SkeletonBox className="h-4 w-3/4 mt-3.5" />
-      <SkeletonBox className="h-3 w-full mt-2.5" />
+      <SkeletonBox className="h-4 w-3/4 mt-3" />
+      <SkeletonBox className="h-3 w-full mt-2" />
       <SkeletonBox className="h-3 w-5/6 mt-1.5" />
     </div>
     <div className="flex gap-1.5 pt-1">
@@ -25,8 +25,8 @@ export const ProductCardSkeleton: React.FC = () => (
 
 export const PostCardSkeleton: React.FC<{ withCover?: boolean }> = ({ withCover = true }) => (
   <div className="bento-card overflow-hidden flex flex-col">
-    {withCover && <SkeletonBox className="aspect-video w-full rounded-none" />}
-    <div className="p-5 space-y-2.5">
+    {withCover && <SkeletonBox className="h-36 w-full rounded-none" />}
+    <div className="p-4 space-y-2">
       <div className="flex items-center gap-2">
         <SkeletonBox className="h-3 w-20" />
         <SkeletonBox className="h-3 w-16" />

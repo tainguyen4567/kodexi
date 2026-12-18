@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   Check,
   Coins,
   ExternalLink,
@@ -18,6 +17,7 @@ import { formatVND } from '../../utils/format';
 import { AdminRowSkeleton } from '../../components/common/Skeleton';
 import { ImageUploadField } from '../../components/admin/ImageUploadField';
 import { PackageUploadField } from '../../components/admin/PackageUploadField';
+import { AdminShell } from '../../components/admin/AdminShell';
 
 export const AdminGamesPage: React.FC = () => {
   const cached = productService.getCachedAdmin('GAME');
@@ -127,61 +127,70 @@ export const AdminGamesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <Link to="/admin" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Quay lại Dashboard
-      </Link>
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold flex items-center gap-2">
-          <Gamepad2 className="h-5 w-5 text-indigo-400" />
-          Quản lý Game Store (Chơi thử & Set bán)
-        </h1>
+    <AdminShell
+      pathLabel="/admin/games"
+      title="Quản lý Game Store (Chơi thử & Set bán)"
+      subtitle="Đăng tải game HTML5/WebGL chơi thử trực tiếp, upload APK/ZIP Demo và thiết lập giá bán."
+      icon={<Gamepad2 className="h-6 w-6 text-violet-600 dark:text-violet-400" />}
+      actions={
         <Link
           to="/games"
           target="_blank"
-          className="inline-flex items-center gap-1.5 text-xs text-indigo-400 hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-amber-700 dark:text-[#D4AF37] hover:underline"
         >
           Xem trang Game Store
           <ExternalLink className="h-3.5 w-3.5" />
         </Link>
-      </div>
-
+      }
+    >
       {/* Add Game Form */}
-      <form onSubmit={handleCreate} className="bento-card p-5 space-y-4">
-        <h2 className="text-sm font-semibold">Thêm tựa Game mới</h2>
+      <form onSubmit={handleCreate} className="bento-card p-5 sm:p-6 space-y-4">
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-[#F5F2EA]">
+          Thêm tựa Game mới
+        </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <input
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Tên game (vd: Neon Dungeon Survivor)..."
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
-          <input
-            value={tagline}
-            onChange={(e) => setTagline(e.target.value)}
-            placeholder="Mô tả ngắn (tagline)..."
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="admin-label">Tên game</label>
+            <input
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Tên game (vd: Neon Dungeon Survivor)..."
+              className="admin-input"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Mô tả ngắn (tagline)</label>
+            <input
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value)}
+              placeholder="Mô tả ngắn (tagline)..."
+              className="admin-input"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-          <ImageUploadField
-            value={thumbnailUrl}
-            onChange={setThumbnailUrl}
-            folder="games"
-            placeholder="URL ảnh bìa Game (https://...) hoặc upload"
-          />
-          <input
-            type="url"
-            value={previewUrl}
-            onChange={(e) => setPreviewUrl(e.target.value)}
-            placeholder="Link chơi thử Web / HTML5 / WebGL (https://...)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="admin-label">Ảnh bìa Game</label>
+            <ImageUploadField
+              value={thumbnailUrl}
+              onChange={setThumbnailUrl}
+              folder="games"
+              placeholder="URL ảnh bìa Game (https://...) hoặc upload"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Link chơi thử Web / HTML5 / WebGL</label>
+            <input
+              type="url"
+              value={previewUrl}
+              onChange={(e) => setPreviewUrl(e.target.value)}
+              placeholder="Link chơi thử Web / HTML5 / WebGL (https://...)"
+              className="admin-input"
+            />
+          </div>
           <PackageUploadField
             value={demoUrl}
             onChange={setDemoUrl}
@@ -197,7 +206,7 @@ export const AdminGamesPage: React.FC = () => {
             visibility={mode === 'paid' ? 'private' : 'public'}
             label={
               mode === 'paid'
-                ? 'Bản Full bán (lưu Private Bucket bảo mật)'
+                ? 'Bản Full bán (Private Bucket bảo mật)'
                 : 'Bản Full miễn phí 0đ (Public Bucket)'
             }
             placeholder={
@@ -208,22 +217,25 @@ export const AdminGamesPage: React.FC = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-          <input
-            value={techStack}
-            onChange={(e) => setTechStack(e.target.value)}
-            placeholder="Thể loại / Engine (cách nhau dấu phẩy)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div>
+            <label className="admin-label">Thể loại &amp; Nền tảng</label>
+            <input
+              value={techStack}
+              onChange={(e) => setTechStack(e.target.value)}
+              placeholder="Unity, WebGL, Android APK, Indie"
+              className="admin-input"
+            />
+          </div>
 
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setMode('free')}
-              className={`flex-1 rounded-lg border px-3 py-2 text-xs font-medium ${
+              className={`flex-1 rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-medium transition-colors ${
                 mode === 'free'
-                  ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
-                  : 'border-zinc-200 dark:border-zinc-800 text-zinc-500'
+                  ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : 'border-zinc-200 dark:border-white/[0.1] bg-zinc-50/70 dark:bg-[#0B0B11] text-zinc-500'
               }`}
             >
               Chơi thử / 0đ
@@ -231,10 +243,10 @@ export const AdminGamesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setMode('paid')}
-              className={`flex-1 rounded-lg border px-3 py-2 text-xs font-medium ${
+              className={`flex-1 rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-medium transition-colors ${
                 mode === 'paid'
-                  ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
-                  : 'border-zinc-200 dark:border-zinc-800 text-zinc-500'
+                  ? 'border-amber-600/60 dark:border-[#D4AF37]/60 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB]'
+                  : 'border-zinc-200 dark:border-white/[0.1] bg-zinc-50/70 dark:bg-[#0B0B11] text-zinc-500'
               }`}
             >
               Set bán ngay
@@ -250,7 +262,7 @@ export const AdminGamesPage: React.FC = () => {
                 value={price}
                 onChange={(e) => setPrice(Number(e.target.value))}
                 placeholder="Giá bán (VND)"
-                className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+                className="admin-input font-mono"
               />
               <input
                 type="number"
@@ -259,42 +271,48 @@ export const AdminGamesPage: React.FC = () => {
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
                 placeholder="Giá gốc (tuỳ chọn)"
-                className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+                className="admin-input font-mono"
               />
             </div>
           )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <textarea
-            required
-            rows={3}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Mô tả cốt truyện, gameplay, cấu hình (tối thiểu 10 ký tự)..."
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
-          <textarea
-            rows={3}
-            value={featuresText}
-            onChange={(e) => setFeaturesText(e.target.value)}
-            placeholder="Tính năng nổi bật (mỗi dòng 1 ý)..."
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="admin-label">Cốt truyện &amp; Cấu hình</label>
+            <textarea
+              required
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Mô tả cốt truyện, gameplay, cấu hình (tối thiểu 10 ký tự)..."
+              className="admin-input"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Tính năng nổi bật</label>
+            <textarea
+              rows={3}
+              value={featuresText}
+              onChange={(e) => setFeaturesText(e.target.value)}
+              placeholder="Tính năng nổi bật (mỗi dòng 1 ý)..."
+              className="admin-input"
+            />
+          </div>
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-2 text-xs font-medium disabled:opacity-50"
+          className="gold-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold disabled:opacity-50"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
           {submitting ? 'Đang lưu...' : 'Thêm Game vào Store'}
         </button>
       </form>
 
       {/* Games List with Quick Set-for-Sale / Free Toggle */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {loading ? (
           <>
             <AdminRowSkeleton withThumb />
@@ -310,41 +328,45 @@ export const AdminGamesPage: React.FC = () => {
               <div key={game.id} className="bento-card p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    {game.thumbnailUrl && (
+                    {game.thumbnailUrl ? (
                       <img
                         src={game.thumbnailUrl}
                         alt={game.title}
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
                         }}
-                        className="h-12 w-20 rounded-md object-cover border border-zinc-200 dark:border-zinc-800 shrink-0"
+                        className="h-12 w-20 rounded-lg object-cover border border-zinc-200 dark:border-white/[0.08] shrink-0"
                       />
+                    ) : (
+                      <div className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg border border-zinc-200 dark:border-white/[0.08] bg-zinc-100 dark:bg-[#0B0B11]">
+                        <Gamepad2 className="h-5 w-5 text-violet-500" />
+                      </div>
                     )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-medium text-sm truncate">{game.title}</p>
+                        <p className="font-semibold text-sm truncate">{game.title}</p>
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-medium border ${
+                          className={`rounded px-2 py-0.5 text-[11px] font-medium border ${
                             isFree
-                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                              : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400'
+                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                              : 'bg-amber-500/10 dark:bg-[#D4AF37]/15 border-amber-500/30 dark:border-[#D4AF37]/30 text-amber-800 dark:text-[#F3E5AB]'
                           }`}
                         >
                           {isFree ? 'Chơi thử 0đ' : formatVND(game.price)}
                         </span>
                         {game.storageKey && (
-                          <span className="rounded px-1.5 py-0.5 text-[10px] font-medium border bg-amber-500/10 border-amber-500/30 text-amber-400">
+                          <span className="rounded px-2 py-0.5 text-[11px] font-medium border bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400">
                             Private File
                           </span>
                         )}
                         {!game.isPublished && (
-                          <span className="rounded px-1.5 py-0.5 text-[10px] font-medium border bg-zinc-500/10 border-zinc-500/30 text-zinc-400">
+                          <span className="rounded px-2 py-0.5 text-[11px] font-medium border bg-zinc-500/10 border-zinc-500/30 text-zinc-500">
                             Đang ẩn
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-zinc-500 truncate mt-0.5">
-                        /games/{game.slug} • {game.downloadCount} lượt tải/chơi
+                      <p className="text-xs font-mono text-zinc-500 truncate mt-0.5">
+                        /games/{game.slug} · {game.downloadCount} lượt tải/chơi
                       </p>
                     </div>
                   </div>
@@ -354,7 +376,7 @@ export const AdminGamesPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => startSetPaid(game)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-xs font-medium text-indigo-400 hover:bg-indigo-500/20"
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-2.5 py-1.5 text-xs font-medium text-amber-800 dark:text-[#F3E5AB] hover:bg-amber-500/20"
                       >
                         <Coins className="h-3.5 w-3.5" />
                         Set bán
@@ -364,14 +386,14 @@ export const AdminGamesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => startSetPaid(game)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 px-2.5 py-1.5 text-xs text-indigo-400 hover:bg-indigo-500/10"
+                          className="inline-flex items-center gap-1 rounded-lg border border-amber-600/30 dark:border-[#D4AF37]/30 px-2.5 py-1.5 text-xs text-amber-800 dark:text-[#F3E5AB] hover:bg-amber-500/10"
                         >
                           Đổi giá
                         </button>
                         <button
                           type="button"
                           onClick={() => handleSetFree(game)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-400 hover:bg-emerald-500/20"
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20"
                         >
                           <Gift className="h-3.5 w-3.5" />
                           Cho chơi thử 0đ
@@ -383,7 +405,7 @@ export const AdminGamesPage: React.FC = () => {
                       type="button"
                       onClick={() => handleTogglePublish(game)}
                       title={game.isPublished ? 'Ẩn game' : 'Hiện game'}
-                      className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-2 text-zinc-400 hover:text-amber-400"
+                      className="rounded-lg border border-zinc-200 dark:border-white/[0.1] p-2 text-zinc-500 hover:text-amber-600 dark:hover:text-[#F3E5AB]"
                     >
                       {game.isPublished ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                     </button>
@@ -391,7 +413,7 @@ export const AdminGamesPage: React.FC = () => {
                     <Link
                       to={`/games/${game.slug}`}
                       target="_blank"
-                      className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-2 text-zinc-400 hover:text-indigo-400"
+                      className="rounded-lg border border-zinc-200 dark:border-white/[0.1] p-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
                       title="Xem trang Game"
                     >
                       <ExternalLink className="h-4 w-4" />
@@ -400,7 +422,7 @@ export const AdminGamesPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDelete(game.id)}
-                      className="rounded-lg border border-red-500/30 p-2 text-red-400 hover:bg-red-500/10"
+                      className="rounded-lg border border-red-500/30 p-2 text-red-500 dark:text-red-400 hover:bg-red-500/10"
                       title="Xóa game"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -409,7 +431,7 @@ export const AdminGamesPage: React.FC = () => {
                 </div>
 
                 {isEditingPrice && (
-                  <div className="pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80 flex flex-wrap items-center gap-2">
+                  <div className="pt-2.5 border-t border-zinc-200/80 dark:border-white/[0.08] flex flex-wrap items-center gap-2">
                     <input
                       type="number"
                       min={1000}
@@ -417,7 +439,7 @@ export const AdminGamesPage: React.FC = () => {
                       value={draftPrice}
                       onChange={(e) => setDraftPrice(Number(e.target.value))}
                       placeholder="Giá bán VND"
-                      className="w-36 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-2.5 py-1.5 text-xs"
+                      className="w-36 rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#0B0B11] px-2.5 py-1.5 text-xs font-mono"
                     />
                     <input
                       type="number"
@@ -426,12 +448,12 @@ export const AdminGamesPage: React.FC = () => {
                       value={draftOriginalPrice}
                       onChange={(e) => setDraftOriginalPrice(e.target.value)}
                       placeholder="Giá gốc (tuỳ chọn)"
-                      className="w-36 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-2.5 py-1.5 text-xs"
+                      className="w-36 rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#0B0B11] px-2.5 py-1.5 text-xs font-mono"
                     />
                     <button
                       type="button"
                       onClick={() => handleSavePaid(game.id)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 text-xs font-medium"
+                      className="gold-btn inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold"
                     >
                       <Check className="h-3.5 w-3.5" />
                       Lưu giá bán
@@ -439,7 +461,7 @@ export const AdminGamesPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setEditingPriceId(null)}
-                      className="rounded-lg border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 text-xs text-zinc-500"
+                      className="rounded-lg border border-zinc-200 dark:border-white/[0.1] px-3 py-1.5 text-xs text-zinc-500"
                     >
                       Hủy
                     </button>
@@ -450,6 +472,6 @@ export const AdminGamesPage: React.FC = () => {
           })
         )}
       </div>
-    </div>
+    </AdminShell>
   );
 };

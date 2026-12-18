@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   CheckCircle2,
   ExternalLink,
   EyeOff,
+  FileText,
   Loader2,
   Plus,
   Sparkles,
@@ -14,6 +14,7 @@ import { AiNewsTopic, AiSyncResponse, postService } from '../../services/postSer
 import { Post } from '../../types';
 import { AdminRowSkeleton } from '../../components/common/Skeleton';
 import { ImageUploadField } from '../../components/admin/ImageUploadField';
+import { AdminShell } from '../../components/admin/AdminShell';
 
 export const AdminPostsPage: React.FC = () => {
   const cached = postService.getCachedAdmin();
@@ -95,49 +96,55 @@ export const AdminPostsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <Link to="/admin" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Quay lại Dashboard
-      </Link>
-
-      <h1 className="text-xl font-bold">Quản lý Bài viết (Tech Blog)</h1>
-
+    <AdminShell
+      pathLabel="/admin/blog"
+      title="Quản lý Bài viết (Tech Blog)"
+      subtitle="Đồng bộ tin tức tự động với Gemini AI hoặc biên tập bài kỹ thuật chuyên sâu."
+      icon={<FileText className="h-6 w-6 text-sky-600 dark:text-sky-400" />}
+      actions={
+        <Link
+          to="/blog"
+          target="_blank"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-amber-700 dark:text-[#D4AF37] hover:underline"
+        >
+          Xem trang Tech Blog
+          <ExternalLink className="h-3.5 w-3.5" />
+        </Link>
+      }
+    >
       {/* Gemini AI Auto-Blog Panel */}
-      <div className="bento-card p-5 space-y-4 border-indigo-500/30">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-semibold flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-amber-400" />
-              AI Lấy tin tức mới tự động (Gemini)
-            </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Quét tin mới từ Dev.to, Hacker News, RSS và biên tập tiếng Việt chuẩn SEO (chống trùng lặp tự động).
-            </p>
-          </div>
+      <div className="bento-card p-5 sm:p-6 space-y-4 border-indigo-500/30">
+        <div>
+          <h2 className="text-base font-semibold flex items-center gap-2 text-zinc-900 dark:text-[#F5F2EA]">
+            <Sparkles className="h-4 w-4 text-amber-500 dark:text-[#D4AF37]" />
+            AI Lấy tin tức mới tự động (Gemini)
+          </h2>
+          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+            Quét tin mới từ Dev.to, Hacker News, RSS và biên tập tiếng Việt chuẩn SEO (chống trùng lặp tự động).
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">
           <div>
-            <label className="block text-[11px] text-zinc-500 mb-1">Chủ đề tin tức</label>
+            <label className="admin-label">Chủ đề tin tức</label>
             <select
               value={aiTopic}
               onChange={(e) => setAiTopic(e.target.value as AiNewsTopic)}
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs"
+              className="admin-input"
             >
               <option value="all">Tất cả (Web + AI + Game)</option>
-              <option value="webdev">Web & Fullstack (TS/React/Node)</option>
-              <option value="ai">AI & Dev Tools</option>
+              <option value="webdev">Web &amp; Fullstack (TS/React/Node)</option>
+              <option value="ai">AI &amp; Dev Tools</option>
               <option value="gamedev">Game Dev (Godot/Indie/WebGL)</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-[11px] text-zinc-500 mb-1">Số bài tối đa mỗi lần</label>
+            <label className="admin-label">Số bài tối đa mỗi lần</label>
             <select
               value={aiLimit}
               onChange={(e) => setAiLimit(Number(e.target.value))}
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs"
+              className="admin-input"
             >
               <option value={1}>1 bài</option>
               <option value={2}>2 bài (Khuyên dùng)</option>
@@ -146,21 +153,21 @@ export const AdminPostsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex items-end">
+          <div>
             <button
               type="button"
               onClick={handleAiSync}
               disabled={aiSyncing}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 text-xs font-medium disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-sm transition-colors disabled:opacity-50"
             >
               {aiSyncing ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Đang quét & viết bài...
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Đang quét &amp; viết bài...
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Sparkles className="h-4 w-4" />
                   AI Quét tin mới ngay
                 </>
               )}
@@ -168,30 +175,30 @@ export const AdminPostsPage: React.FC = () => {
           </div>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs text-zinc-500 cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={aiAutoPublish}
             onChange={(e) => setAiAutoPublish(e.target.checked)}
-            className="rounded border-zinc-300 dark:border-zinc-700"
+            className="h-4 w-4 rounded border-zinc-300 dark:border-zinc-700 accent-indigo-500"
           />
           Tự động xuất bản lên Blog ngay (bỏ chọn = lưu nháp DRAFT để bạn duyệt trước)
         </label>
 
         {aiError && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-500 dark:text-red-400">
             {aiError}
           </div>
         )}
 
         {aiResult && (
-          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-400 space-y-1">
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 space-y-1">
             <p className="font-medium">
-              Đã quét {aiResult.scannedCount} tin mới • Tạo thành công {aiResult.createdCount} bài (
+              Đã quét {aiResult.scannedCount} tin mới · Tạo thành công {aiResult.createdCount} bài (
               {aiResult.statusUsed})
             </p>
             {aiResult.createdCount === 0 && (
-              <p className="text-zinc-400">
+              <p className="text-zinc-500 dark:text-zinc-400 text-xs">
                 Không có tin phù hợp hoặc toàn bộ tin mới đã được lưu trước đó.
               </p>
             )}
@@ -200,54 +207,74 @@ export const AdminPostsPage: React.FC = () => {
       </div>
 
       {/* Manual Create Form */}
-      <form onSubmit={handleCreate} className="bento-card p-5 space-y-4">
-        <h2 className="text-sm font-semibold">Viết bài mới</h2>
-        <input
-          required
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Tiêu đề bài viết..."
-          className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+      <form onSubmit={handleCreate} className="bento-card p-5 sm:p-6 space-y-4">
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-[#F5F2EA]">Viết bài mới</h2>
+
+        <div>
+          <label className="admin-label">Tiêu đề bài viết</label>
           <input
-            value={excerpt}
-            onChange={(e) => setExcerpt(e.target.value)}
-            placeholder="Tóm tắt ngắn..."
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-          />
-          <ImageUploadField
-            value={coverImage}
-            onChange={setCoverImage}
-            folder="posts"
-            placeholder="URL ảnh bìa bài viết (https://...) hoặc upload"
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Tiêu đề bài viết..."
+            className="admin-input"
           />
         </div>
-        <input
-          value={tags}
-          onChange={(e) => setTags(e.target.value)}
-          placeholder="Tags (cách nhau dấu phẩy)"
-          className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-        />
-        <textarea
-          required
-          rows={5}
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Nội dung bài viết (Markdown)..."
-          className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm font-mono"
-        />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <div>
+            <label className="admin-label">Tóm tắt ngắn</label>
+            <input
+              value={excerpt}
+              onChange={(e) => setExcerpt(e.target.value)}
+              placeholder="Tóm tắt ngắn..."
+              className="admin-input"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Ảnh bìa bài viết</label>
+            <ImageUploadField
+              value={coverImage}
+              onChange={setCoverImage}
+              folder="posts"
+              placeholder="URL ảnh bìa bài viết (https://...) hoặc upload"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="admin-label">Tags (cách nhau dấu phẩy)</label>
+          <input
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+            placeholder="TypeScript, Node.js"
+            className="admin-input"
+          />
+        </div>
+
+        <div>
+          <label className="admin-label">Nội dung bài viết (Markdown)</label>
+          <textarea
+            required
+            rows={5}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Nội dung bài viết (Markdown)..."
+            className="admin-input font-mono"
+          />
+        </div>
+
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-2 text-xs font-medium"
+          className="gold-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
           Xuất bản bài viết
         </button>
       </form>
 
       {/* Posts List */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {loading ? (
           <>
             <AdminRowSkeleton withThumb />
@@ -256,85 +283,89 @@ export const AdminPostsPage: React.FC = () => {
           </>
         ) : (
           posts.map((post) => (
-            <div key={post.id} className="bento-card p-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              {post.coverImage && (
-                <img
-                  src={post.coverImage}
-                  alt={post.title}
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                  className="h-12 w-20 rounded-md object-cover border border-zinc-200 dark:border-zinc-800 shrink-0"
-                />
-              )}
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-medium text-sm truncate">{post.title}</p>
-                  {post.isAiGenerated && (
-                    <span className="rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 text-[10px] font-medium text-indigo-400">
-                      AI
+            <div key={post.id} className="bento-card p-4 flex flex-wrap items-center justify-between gap-3.5">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                {post.coverImage ? (
+                  <img
+                    src={post.coverImage}
+                    alt={post.title}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="h-12 w-20 rounded-lg object-cover border border-zinc-200 dark:border-white/[0.08] shrink-0"
+                  />
+                ) : (
+                  <div className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg border border-zinc-200 dark:border-white/[0.08] bg-zinc-100 dark:bg-[#0B0B11]">
+                    <FileText className="h-5 w-5 text-sky-500" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="font-semibold text-sm truncate max-w-full">{post.title}</p>
+                    {post.isAiGenerated && (
+                      <span className="rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
+                        AI
+                      </span>
+                    )}
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[11px] font-medium border ${
+                        post.status === 'PUBLISHED'
+                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                          : 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400'
+                      }`}
+                    >
+                      {post.status}
                     </span>
-                  )}
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-medium border ${
-                      post.status === 'PUBLISHED'
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                        : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-                    }`}
-                  >
-                    {post.status}
-                  </span>
+                  </div>
+                  <p className="text-xs font-mono text-zinc-500 truncate mt-0.5">
+                    /{post.slug} · {post.views} views
+                  </p>
                 </div>
-                <p className="text-xs text-zinc-500 truncate mt-0.5">
-                  /{post.slug} • {post.views} views
-                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleToggleStatus(post)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 dark:border-white/[0.1] px-2.5 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
+                >
+                  {post.status === 'PUBLISHED' ? (
+                    <>
+                      <EyeOff className="h-3.5 w-3.5 text-amber-500" />
+                      Chuyển nháp
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                      Duyệt &amp; Xuất bản
+                    </>
+                  )}
+                </button>
+
+                {post.status === 'PUBLISHED' && (
+                  <Link
+                    to={`/blog/${post.slug}`}
+                    target="_blank"
+                    className="rounded-lg border border-zinc-200 dark:border-white/[0.1] p-2 text-zinc-500 hover:text-amber-600 dark:hover:text-[#F3E5AB]"
+                    title="Xem bài viết"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                  </Link>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleDelete(post.id)}
+                  className="rounded-lg border border-red-500/30 p-2 text-red-500 dark:text-red-400 hover:bg-red-500/10"
+                  title="Xóa bài viết"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
             </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleToggleStatus(post)}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 px-2.5 py-1.5 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
-              >
-                {post.status === 'PUBLISHED' ? (
-                  <>
-                    <EyeOff className="h-3.5 w-3.5 text-amber-400" />
-                    Chuyển nháp
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                    Duyệt & Xuất bản
-                  </>
-                )}
-              </button>
-
-              {post.status === 'PUBLISHED' && (
-                <Link
-                  to={`/blog/${post.slug}`}
-                  target="_blank"
-                  className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-2 text-zinc-400 hover:text-indigo-400"
-                  title="Xem bài viết"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                </Link>
-              )}
-
-              <button
-                type="button"
-                onClick={() => handleDelete(post.id)}
-                className="rounded-lg border border-red-500/30 p-2 text-red-400 hover:bg-red-500/10"
-                title="Xóa bài viết"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
           ))
         )}
       </div>
-    </div>
+    </AdminShell>
   );
 };

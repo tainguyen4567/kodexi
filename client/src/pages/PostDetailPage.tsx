@@ -41,25 +41,25 @@ export const PostDetailPage: React.FC = () => {
         type="article"
         image={post.coverImage || undefined}
       />
-      <Link to="/blog" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
-        <ArrowLeft className="h-3.5 w-3.5" />
+      <Link to="/blog" className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+        <ArrowLeft className="h-4 w-4" />
         Quay lại Blog
       </Link>
 
       <div className="space-y-3">
-        <div className="flex items-center gap-2 text-xs text-zinc-500">
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-zinc-500">
           <span>{formatDate(post.publishedAt || post.createdAt)}</span>
           <span>•</span>
           <span>{post.readingTime} phút đọc</span>
           <span>•</span>
           <span>{post.views} lượt xem</span>
         </div>
-        <h1 className="text-2xl md:text-3xl font-bold leading-snug">{post.title}</h1>
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold leading-snug">{post.title}</h1>
         <div className="flex flex-wrap gap-1.5">
           {post.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-xs text-zinc-500"
+              className="rounded border border-zinc-200 dark:border-zinc-800 px-2.5 py-0.5 text-xs text-zinc-500"
             >
               #{tag}
             </span>
@@ -75,12 +75,12 @@ export const PostDetailPage: React.FC = () => {
             onError={(e) => {
               e.currentTarget.parentElement!.style.display = 'none';
             }}
-            className="w-full max-h-96 object-cover"
+            className="w-full max-h-72 sm:max-h-80 object-cover"
           />
         </div>
       )}
 
-      <div className="bento-card p-6 md:p-8 whitespace-pre-wrap text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <div className="bento-card p-6 md:p-8 whitespace-pre-wrap text-sm sm:text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
         {post.content}
       </div>
 

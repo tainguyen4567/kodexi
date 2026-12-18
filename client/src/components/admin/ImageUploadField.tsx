@@ -78,14 +78,14 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 pr-8 text-sm"
+            className="admin-input pr-8"
           />
           {value && (
             <button
               type="button"
               onClick={() => onChange('')}
               title="Xóa ảnh"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-red-400"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-red-400"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -97,7 +97,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
             value={selectedProvider}
             onChange={(e) => setSelectedProvider(e.target.value as StorageProviderId)}
             aria-label="Chọn kho lưu ảnh"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 py-2 text-xs"
+            className="rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#0B0B11] px-3 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-amber-600 dark:focus:border-[#D4AF37]"
           >
             {imageProviders.map((p) => (
               <option key={p.id} value={p.id}>
