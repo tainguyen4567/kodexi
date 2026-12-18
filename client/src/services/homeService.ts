@@ -4,6 +4,7 @@ import { fetchWithCache, getCachedData } from '../utils/clientCache';
 
 export interface HomeData {
   products: Product[];
+  games: Product[];
   posts: Post[];
   affiliates: AffiliateLink[];
 }

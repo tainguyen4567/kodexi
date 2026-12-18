@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Link2, LogOut, Package } from 'lucide-react';
+import { FileText, Gamepad2, Link2, LogOut, Package } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { productService } from '../../services/productService';
 import { postService } from '../../services/postService';
@@ -9,13 +9,16 @@ import { AdminKpiSkeleton } from '../../components/common/Skeleton';
 
 export const AdminDashboardPage: React.FC = () => {
   const { user, logout } = useAuth();
-  const cachedProds = productService.getCachedAdmin();
+  const cachedProds = productService.getCachedAdmin('SOURCE_CODE');
+  const cachedGames = productService.getCachedAdmin('GAME');
   const cachedPosts = postService.getCachedAdmin();
   const cachedAffs = affiliateService.getCachedAdmin();
-  const hasAllCached = Boolean(cachedProds && cachedPosts && cachedAffs);
+  const hasAllCached = Boolean(cachedProds && cachedGames && cachedPosts && cachedAffs);
 
   const [counts, setCounts] = useState(() => ({
     products: cachedProds?.length ?? 0,
+    games: cachedGames?.length ?? 0,
+    paidGames: cachedGames ? cachedGames.filter((g) => g.price > 0).length : 0,
     posts: cachedPosts?.length ?? 0,
     affiliates: cachedAffs?.length ?? 0,
     clicks: cachedAffs ? cachedAffs.reduce((sum, a) => sum + a.clicks, 0) : 0,
@@ -24,8 +27,18 @@ export const AdminDashboardPage: React.FC = () => {
 
   useEffect(() => {
     Promise.all([
-      productService.listAdmin((prods) =>
-        setCounts((prev) => ({ ...prev, products: prods.length }))
+      productService.listAdmin(
+        (prods) => setCounts((prev) => ({ ...prev, products: prods.length })),
+        'SOURCE_CODE'
+      ),
+      productService.listAdmin(
+        (games) =>
+          setCounts((prev) => ({
+            ...prev,
+            games: games.length,
+            paidGames: games.filter((g) => g.price > 0).length,
+          })),
+        'GAME'
       ),
       postService.listAdmin((posts) =>
         setCounts((prev) => ({ ...prev, posts: posts.length }))
@@ -38,10 +51,12 @@ export const AdminDashboardPage: React.FC = () => {
         }))
       ),
     ])
-      .then(([prods, posts, affs]) => {
+      .then(([prods, games, posts, affs]) => {
         const clicks = affs.reduce((sum, a) => sum + a.clicks, 0);
         setCounts({
           products: prods.length,
+          games: games.length,
+          paidGames: games.filter((g) => g.price > 0).length,
           posts: posts.length,
           affiliates: affs.length,
           clicks,
@@ -68,16 +83,17 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <AdminKpiSkeleton />
           <AdminKpiSkeleton />
           <AdminKpiSkeleton />
           <AdminKpiSkeleton />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Link
             to="/admin/products"
-            onMouseEnter={() => productService.prefetchAdmin()}
+            onMouseEnter={() => productService.prefetchAdmin('SOURCE_CODE')}
             className="bento-card-hover p-5"
           >
             <div className="flex items-center justify-between">
@@ -86,6 +102,21 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
             <div className="text-2xl font-bold mt-2">{counts.products}</div>
             <p className="text-xs text-indigo-400 mt-2">Quản lý Source Code →</p>
+          </Link>
+
+          <Link
+            to="/admin/games"
+            onMouseEnter={() => productService.prefetchAdmin('GAME')}
+            className="bento-card-hover p-5"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-zinc-500">
+                Game Store ({counts.paidGames} đang bán)
+              </span>
+              <Gamepad2 className="h-4 w-4 text-violet-400" />
+            </div>
+            <div className="text-2xl font-bold mt-2">{counts.games}</div>
+            <p className="text-xs text-violet-400 mt-2">Quản lý & Set giá Game →</p>
           </Link>
 
           <Link

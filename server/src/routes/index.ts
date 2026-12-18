@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { PostStatus } from '@prisma/client';
+import { PostStatus, ProductCategory } from '@prisma/client';
 import authRoutes from './authRoutes';
 import productRoutes from './productRoutes';
 import postRoutes from './postRoutes';
@@ -23,13 +23,15 @@ router.get(
   '/home',
   asyncHandler(async (_req, res) => {
     const data = await cacheGetOrSet(CACHE_KEYS.PUBLIC_HOME, 45, async () => {
-      const [products, posts, affiliates] = await Promise.all([
-        productService.listProducts(false),
+      const [products, games, posts, affiliates] = await Promise.all([
+        productService.listProducts(false, ProductCategory.SOURCE_CODE),
+        productService.listProducts(false, ProductCategory.GAME),
         postService.listPosts(false),
         affiliateService.listAffiliateLinks(true),
       ]);
       return {
         products: products.slice(0, 5),
+        games: games.slice(0, 5),
         posts: posts.slice(0, 5),
         affiliates: affiliates.slice(0, 3),
       };
@@ -39,20 +41,25 @@ router.get(
   })
 );
 
-// Dynamic Sitemap XML for Products & Blog Posts
+// Dynamic Sitemap XML for Products, Games & Blog Posts
 router.get(
   '/sitemap.xml',
   asyncHandler(async (_req, res) => {
     const siteUrl = 'https://kodexi-vn.vercel.app';
     const [products, posts] = await Promise.all([
-      prisma.product.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
+      prisma.product.findMany({
+        where: { isPublished: true },
+        select: { slug: true, category: true, updatedAt: true },
+      }),
       prisma.post.findMany({ where: { status: PostStatus.PUBLISHED }, select: { slug: true, updatedAt: true } }),
     ]);
 
     const urls = [
-      ...products.map(
-        (p) => `<url><loc>${siteUrl}/store/${p.slug}</loc><lastmod>${p.updatedAt.toISOString()}</lastmod><priority>0.8</priority></url>`
-      ),
+      `<url><loc>${siteUrl}/games</loc><priority>0.9</priority></url>`,
+      ...products.map((p) => {
+        const prefix = p.category === ProductCategory.GAME ? 'games' : 'store';
+        return `<url><loc>${siteUrl}/${prefix}/${p.slug}</loc><lastmod>${p.updatedAt.toISOString()}</lastmod><priority>0.8</priority></url>`;
+      }),
       ...posts.map(
         (p) => `<url><loc>${siteUrl}/blog/${p.slug}</loc><lastmod>${p.updatedAt.toISOString()}</lastmod><priority>0.8</priority></url>`
       ),

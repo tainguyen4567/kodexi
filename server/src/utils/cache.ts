@@ -90,6 +90,8 @@ export async function cacheDelete(keys: string[]): Promise<void> {
 export const CACHE_KEYS = {
   PUBLIC_HOME: 'kodexi:public:home',
   PUBLIC_PRODUCTS: 'kodexi:public:products',
+  PUBLIC_SOURCE_CODES: 'kodexi:public:source_codes',
+  PUBLIC_GAMES: 'kodexi:public:games',
   PUBLIC_POSTS: 'kodexi:public:posts',
   PUBLIC_AFFILIATES: 'kodexi:public:affiliates',
   productBySlug: (slug: string) => `kodexi:public:product:${slug}`,

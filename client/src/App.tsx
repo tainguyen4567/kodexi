@@ -13,6 +13,10 @@ const StorePage = lazy(() => import('./pages/StorePage').then((m) => ({ default:
 const ProductDetailPage = lazy(() =>
   import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
 );
+const GamesPage = lazy(() => import('./pages/GamesPage').then((m) => ({ default: m.GamesPage })));
+const GameDetailPage = lazy(() =>
+  import('./pages/GameDetailPage').then((m) => ({ default: m.GameDetailPage }))
+);
 const ToolsPage = lazy(() => import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
 const BlogPage = lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })));
 const PostDetailPage = lazy(() =>
@@ -29,6 +33,9 @@ const AdminDashboardPage = lazy(() =>
 );
 const AdminProductsPage = lazy(() =>
   import('./pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage }))
+);
+const AdminGamesPage = lazy(() =>
+  import('./pages/admin/AdminGamesPage').then((m) => ({ default: m.AdminGamesPage }))
 );
 const AdminPostsPage = lazy(() =>
   import('./pages/admin/AdminPostsPage').then((m) => ({ default: m.AdminPostsPage }))
@@ -52,6 +59,8 @@ export function App() {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/store" element={<StorePage />} />
                     <Route path="/store/:slug" element={<ProductDetailPage />} />
+                    <Route path="/games" element={<GamesPage />} />
+                    <Route path="/games/:slug" element={<GameDetailPage />} />
                     <Route path="/tools" element={<ToolsPage />} />
                     <Route path="/tools/:slug" element={<ToolsPage />} />
                     <Route path="/blog" element={<BlogPage />} />
@@ -75,6 +84,14 @@ export function App() {
                       element={
                         <ProtectedRoute>
                           <AdminProductsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/games"
+                      element={
+                        <ProtectedRoute>
+                          <AdminGamesPage />
                         </ProtectedRoute>
                       }
                     />

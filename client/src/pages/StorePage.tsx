@@ -8,13 +8,13 @@ import { SeoHead } from '../components/common/SeoHead';
 import { ProductCardSkeleton } from '../components/common/Skeleton';
 
 export const StorePage: React.FC = () => {
-  const cached = productService.getCachedPublic();
+  const cached = productService.getCachedPublic('SOURCE_CODE');
   const [products, setProducts] = useState<Product[]>(cached ?? []);
   const [loading, setLoading] = useState(!cached);
 
   useEffect(() => {
     productService
-      .listPublic(setProducts)
+      .listPublic(setProducts, 'SOURCE_CODE')
       .then(setProducts)
       .catch(() => {})
       .finally(() => setLoading(false));
