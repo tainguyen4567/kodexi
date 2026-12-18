@@ -12,19 +12,19 @@ export const MainLayout: React.FC = () => {
   return (
     <div className="relative min-h-screen flex flex-col dark:obsidian-grid-bg overflow-x-clip">
       <SideRaysBackground
-        rayColor1={theme === 'dark' ? '#FFC46B' : '#9A6B12'}
-        rayColor2={theme === 'dark' ? '#96c8ff' : '#3B5BDB'}
+        rayColor1={theme === 'dark' ? '#FFC46B' : '#f59e0b'}
+        rayColor2={theme === 'dark' ? '#96c8ff' : '#60a5fa'}
         blend={0.6}
         origin="top-right"
         speed={2.5}
-        intensity={theme === 'dark' ? 2 : 0.75}
+        intensity={2}
         spread={2}
         density={5}
-        sharpness={theme === 'dark' ? 0.5 : 0.65}
-        dust={theme === 'dark' ? 0.2 : 0}
+        sharpness={0.5}
+        dust={theme === 'dark' ? 0.2 : 0.15}
         followMouse={true}
         lightMode={theme === 'light'}
-        opacity={theme === 'dark' ? 0.92 : 0.22}
+        opacity={1}
       />
 
       <div className="relative z-10 flex min-h-screen flex-col">
