@@ -8,6 +8,24 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   res.json({ success: true, data: result });
 });
 
+export const register = asyncHandler(async (req: Request, res: Response) => {
+  const { name, email, password } = req.body;
+  const result = await authService.register(name, email, password);
+  res.status(201).json({ success: true, data: result });
+});
+
+export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
+  const { email } = req.body;
+  const result = await authService.forgotPassword(email);
+  res.json({ success: true, data: result });
+});
+
+export const resetPassword = asyncHandler(async (req: Request, res: Response) => {
+  const { token, email, code, password } = req.body;
+  const result = await authService.resetPassword({ token, email, code, password });
+  res.json({ success: true, data: result });
+});
+
 export const googleLogin = asyncHandler(async (req: Request, res: Response) => {
   const { credential } = req.body;
   const result = await authService.loginWithGoogle(credential);

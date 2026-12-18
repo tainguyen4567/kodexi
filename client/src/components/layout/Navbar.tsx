@@ -231,13 +231,21 @@ export const Navbar: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <Link
-                to="/login"
-                className="gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                Đăng nhập
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/register"
+                  className="hidden sm:inline-flex items-center rounded-full border border-zinc-200 dark:border-white/[0.12] px-3.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 transition-colors"
+                >
+                  Đăng ký
+                </Link>
+                <Link
+                  to="/login"
+                  className="gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  Đăng nhập
+                </Link>
+              </div>
             )}
           </div>
         </div>
