@@ -20,26 +20,29 @@ export const AffiliateBanner: React.FC<AffiliateBannerProps> = ({
       href={affiliateService.getTrackingUrl(code)}
       target="_blank"
       rel="noreferrer"
-      className="bento-card-hover block p-4 group"
+      className="bento-card-hover block p-5 group"
     >
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-400">
+            <span className="inline-flex items-center gap-1 rounded-md border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[#D4AF37]">
               <Sparkles className="h-3 w-3" />
-              {category || 'Đề xuất'}
+              {category || 'Partner Deal'}
             </span>
           </div>
-          <h4 className="mt-2 font-medium text-sm group-hover:text-indigo-400 transition-colors">
+          <h4 className="mt-2.5 font-semibold text-sm group-hover:text-[#F3E5AB] transition-colors">
             {name}
           </h4>
           {description && (
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+            <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
               {description}
             </p>
           )}
+          <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-[#D4AF37] group-hover:underline">
+            Nhận ưu đãi →
+          </span>
         </div>
-        <ExternalLink className="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-indigo-400 transition-colors" />
+        <ExternalLink className="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-[#D4AF37] transition-colors" />
       </div>
     </a>
   );
