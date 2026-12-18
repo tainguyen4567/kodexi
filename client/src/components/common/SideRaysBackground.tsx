@@ -68,35 +68,43 @@ const FRAGMENT_SHADER = `
     origin.x *= aspect;
 
     // Subtle pointer lean
-    vec2 mouseOffset = (uMouse - 0.5) * 0.16;
-    vec2 delta = uv - (origin + mouseOffset);
+    vec2 mouseOffset = (uMouse - 0.5) * 0.14;
+    vec2 delta = uv - origin;
     float dist = length(delta);
 
-    vec2 dir = normalize(vec2(0.5 * aspect, 0.5) - origin);
+    vec2 targetCenter = vec2(0.5 * aspect, 0.5) + mouseOffset;
+    vec2 dir = normalize(targetCenter - origin);
     float baseAngle = atan(dir.y, dir.x);
     float angle = atan(delta.y, delta.x) - baseAngle;
-    // Wrap angle to [-PI, PI]
     angle = mod(angle + 3.14159265, 6.28318530) - 3.14159265;
 
-    float spreadMask = exp(-pow(angle / max(0.25, uSpread * 0.55), 2.0));
+    float spreadHalf = max(0.18, uSpread * 0.36);
+    float narrowBeam = exp(-pow(angle / (spreadHalf * 0.55), 2.0));
+    float wideBloom = exp(-pow(angle / (spreadHalf * 1.45), 2.0));
 
-    float t = uTime * uSpeed * 0.35;
-    float rayCoord = angle * uDensity * 2.4;
+    float t = uTime * uSpeed * 0.25;
+    float rayCoord = angle * uDensity * 3.1;
 
-    float wave1 = sin(rayCoord + t + noise(rayCoord * 0.6 + t * 0.4) * 1.4);
-    float wave2 = sin(rayCoord * 1.7 - t * 0.8 + 1.3);
-    float combined = (wave1 * 0.65 + wave2 * 0.35) * 0.5 + 0.5;
+    float wave1 = sin(rayCoord + t * 0.9 + noise(rayCoord * 0.5 + t * 0.35) * 1.6);
+    float wave2 = sin(rayCoord * 1.9 - t * 0.7 + 1.7);
+    float wave3 = sin(rayCoord * 0.65 + t * 0.45 - 0.8);
+    float combined = (wave1 * 0.5 + wave2 * 0.3 + wave3 * 0.2) * 0.5 + 0.5;
 
-    float crispPower = mix(1.1, 4.2, clamp(uSharpness, 0.0, 1.0));
+    float crispPower = mix(1.15, 3.8, clamp(uSharpness, 0.0, 1.0));
     float rays = pow(clamp(combined, 0.0, 1.0), crispPower);
 
-    float radialFade = exp(-dist * 0.85) * (0.35 + 0.65 * smoothstep(0.0, 0.28, dist));
-    float glow = (rays * 0.78 + 0.22) * spreadMask * radialFade * uIntensity * 0.34;
+    float radialFade = exp(-dist * 1.15);
+    float coreHotspot = exp(-dist * 2.2) * 0.45;
 
-    float colorMix = clamp(smoothstep(-0.8, 0.8, angle) * (1.0 - uBlend) + 0.5 * uBlend, 0.0, 1.0);
-    vec3 col = mix(uColor1, uColor2, colorMix);
+    float layer1Intensity = wideBloom * (0.38 + 0.62 * rays) * radialFade;
+    float layer2Intensity = (narrowBeam * (0.32 + 0.68 * rays) * radialFade + coreHotspot * narrowBeam);
 
-    gl_FragColor = vec4(col * glow, clamp(glow, 0.0, 0.85));
+    float angleBias = smoothstep(-spreadHalf, spreadHalf, angle);
+    vec3 rayMix = mix(uColor1 * layer1Intensity, uColor2 * layer2Intensity, clamp(angleBias * (1.0 - uBlend * 0.45) + uBlend * 0.35, 0.0, 1.0));
+    vec3 finalCol = rayMix * uIntensity * 0.34;
+    float alpha = clamp((layer1Intensity * 0.55 + layer2Intensity * 0.65) * uIntensity * 0.26, 0.0, 0.82);
+
+    gl_FragColor = vec4(finalCol, alpha);
   }
 `;
 
