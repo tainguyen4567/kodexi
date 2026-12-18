@@ -23,17 +23,17 @@ export const authService = {
     });
     return data.data;
   },
-  async requestRegisterOtp(name: string, email: string, password: string) {
+  async requestRegisterOtp(name: string, email: string, password?: string) {
     const { data } = await api.post<ApiResponse<OtpRequestResponse>>(
       '/auth/register/request-otp',
-      { name, email, password }
+      { name, email, ...(password ? { password } : {}) }
     );
     return data.data;
   },
-  async verifyRegisterOtp(email: string, code: string) {
+  async verifyRegisterOtp(email: string, code: string, password: string, name?: string) {
     const { data } = await api.post<ApiResponse<AuthPayload>>(
       '/auth/register/verify-otp',
-      { email, code }
+      { email, code, password, ...(name ? { name } : {}) }
     );
     return data.data;
   },

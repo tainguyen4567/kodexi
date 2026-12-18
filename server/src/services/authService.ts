@@ -69,7 +69,7 @@ export const login = async (email: string, password: string) => {
   return formatAuthResponse(user);
 };
 
-export const requestRegisterOtp = async (name: string, email: string, password: string) => {
+export const requestRegisterOtp = async (name: string, email: string, password?: string) => {
   const normalizedEmail = normalizeEmail(email);
   const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
@@ -88,7 +88,7 @@ export const requestRegisterOtp = async (name: string, email: string, password: 
   }
 
   const cleanName = name.trim();
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = password ? await bcrypt.hash(password, 10) : null;
   const code = String(crypto.randomInt(100000, 1000000));
   const otpHash = sha256(`${normalizedEmail}:${code}`);
   const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
@@ -97,7 +97,7 @@ export const requestRegisterOtp = async (name: string, email: string, password: 
     where: { email: normalizedEmail },
     update: {
       name: cleanName,
-      passwordHash,
+      ...(passwordHash ? { passwordHash } : {}),
       otpHash,
       expiresAt,
       attempts: 0,
@@ -105,7 +105,7 @@ export const requestRegisterOtp = async (name: string, email: string, password: 
     create: {
       email: normalizedEmail,
       name: cleanName,
-      passwordHash,
+      passwordHash: passwordHash || '',
       otpHash,
       expiresAt,
       attempts: 0,
@@ -139,7 +139,12 @@ export const requestRegisterOtp = async (name: string, email: string, password: 
   };
 };
 
-export const verifyRegisterOtp = async (email: string, code: string) => {
+export const verifyRegisterOtp = async (
+  email: string,
+  code: string,
+  password?: string,
+  name?: string
+) => {
   const normalizedEmail = normalizeEmail(email);
   const pending = await prisma.pendingRegistration.findUnique({
     where: { email: normalizedEmail },
@@ -181,6 +186,14 @@ export const verifyRegisterOtp = async (email: string, code: string) => {
     );
   }
 
+  const finalPasswordHash = password
+    ? await bcrypt.hash(password, 10)
+    : pending.passwordHash;
+  if (!finalPasswordHash) {
+    throw new AppError('Vui lòng nhập mật khẩu (tối thiểu 6 ký tự) để tạo tài khoản', 400);
+  }
+  const finalName = name?.trim() || pending.name;
+
   const user = await prisma.$transaction(async (tx) => {
     const alreadyCreated = await tx.user.findUnique({ where: { email: normalizedEmail } });
     if (alreadyCreated) {
@@ -191,8 +204,8 @@ export const verifyRegisterOtp = async (email: string, code: string) => {
     const created = await tx.user.create({
       data: {
         email: normalizedEmail,
-        name: pending.name,
-        passwordHash: pending.passwordHash,
+        name: finalName,
+        passwordHash: finalPasswordHash,
         role: Role.CUSTOMER,
       },
     });

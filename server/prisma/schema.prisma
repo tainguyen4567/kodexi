@@ -59,7 +59,7 @@ model PendingRegistration {
   id           String   @id @default(uuid())
   email        String   @unique
   name         String
-  passwordHash String   @map("password_hash")
+  passwordHash String?  @map("password_hash")
   otpHash      String   @map("otp_hash")
   expiresAt    DateTime @map("expires_at")
   attempts     Int      @default(0)

@@ -15,8 +15,8 @@ export const requestRegisterOtp = asyncHandler(async (req: Request, res: Respons
 });
 
 export const verifyRegisterOtp = asyncHandler(async (req: Request, res: Response) => {
-  const { email, code } = req.body;
-  const result = await authService.verifyRegisterOtp(email, code);
+  const { email, code, password, name } = req.body;
+  const result = await authService.verifyRegisterOtp(email, code, password, name);
   res.status(201).json({ success: true, data: result });
 });
 
