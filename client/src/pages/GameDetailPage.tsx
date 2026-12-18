@@ -104,14 +104,14 @@ export const GameDetailPage: React.FC = () => {
     setTimeout(() => setCopied(false), 1500);
   };
 
-  if (loading) return <DetailPageSkeleton maxWidthClass="max-w-5xl" />;
+  if (loading) return <DetailPageSkeleton maxWidthClass="w-full" />;
   if (!game) return <div className="text-sm text-red-400">Không tìm thấy tựa game này.</div>;
 
   const isFree = game.price === 0;
   const directFreeDownloadUrl = game.downloadUrl || game.demoUrl;
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 w-full">
       <SeoHead
         title={game.title}
         description={game.tagline || game.description.slice(0, 155)}

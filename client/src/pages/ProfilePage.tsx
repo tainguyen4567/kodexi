@@ -24,6 +24,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  User as UserIcon,
   Wrench,
   X,
 } from 'lucide-react';
@@ -41,7 +42,7 @@ import { SeoHead } from '../components/common/SeoHead';
 import { AdminDashboardSkeleton } from '../components/common/Skeleton';
 import { ImageCropModal } from '../components/common/ImageCropModal';
 
-type ProfileTab = 'library' | 'orders' | 'tools' | 'settings';
+type ProfileTab = 'about' | 'library' | 'orders' | 'tools' | 'settings';
 
 const QUICK_SAVED_TOOLS = [
   { name: 'QR gắn Logo', desc: 'Tạo QR độ phân giải cao', to: '/tools/tao-ma-qr-gan-logo' },
@@ -54,7 +55,7 @@ export const ProfilePage: React.FC = () => {
   const { user, loading: authLoading, updateUserLocal, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [tab, setTab] = useState<ProfileTab>('library');
+  const [tab, setTab] = useState<ProfileTab>('about');
   const [visitorPreview, setVisitorPreview] = useState(false);
   const [library, setLibrary] = useState<UserLibrary>({ orders: [], freeProducts: [] });
   const [libLoading, setLibLoading] = useState(true);
@@ -161,6 +162,16 @@ export const ProfilePage: React.FC = () => {
     }
     return Array.from(map.values());
   }, [paidOrders, library.freeProducts]);
+
+  const allSkills = useMemo(() => {
+    const set = new Set<string>();
+    for (const entry of [...ownedCodes, ...ownedGames]) {
+      for (const t of entry.item.techStack) set.add(t);
+    }
+    return set.size > 0
+      ? Array.from(set).slice(0, 8)
+      : ['React', 'TypeScript', 'Node.js', 'PostgreSQL'];
+  }, [ownedCodes, ownedGames]);
 
   if (authLoading) {
     return <AdminDashboardSkeleton />;
@@ -324,16 +335,16 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
-  const tabButton = (id: ProfileTab, icon: React.ReactNode, label: string) => {
+  const underlineTab = (id: ProfileTab, icon: React.ReactNode, label: string) => {
     const active = tab === id;
     return (
       <button
         type="button"
         onClick={() => setTab(id)}
-        className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${
+        className={`inline-flex items-center gap-1.5 border-b-2 px-1 pb-3 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
           active
-            ? 'gold-btn font-semibold'
-            : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white'
+            ? 'border-amber-600 dark:border-[#D4AF37] text-zinc-900 dark:text-[#F5F2EA] font-semibold'
+            : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
         }`}
       >
         {icon}
@@ -342,10 +353,9 @@ export const ProfilePage: React.FC = () => {
     );
   };
 
-  // Preview mode when owner clicks "Xem như người lạ" and profile is locked
   if (visitorPreview && user.isProfileLocked) {
     return (
-      <div className="max-w-5xl mx-auto space-y-6 py-4">
+      <div className="w-full space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-4 py-3 text-xs sm:text-sm">
           <span className="inline-flex items-center gap-2 font-medium text-amber-800 dark:text-[#F3E5AB]">
             <Eye className="h-4 w-4" />
@@ -360,17 +370,13 @@ export const ProfilePage: React.FC = () => {
           </button>
         </div>
 
-        <LockedProfileCard
-          name={displayName}
-          handle={displayHandle}
-          joinedLabel={joinedLabel}
-        />
+        <LockedProfileCard name={displayName} handle={displayHandle} joinedLabel={joinedLabel} />
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <SeoHead
         title={`${displayName} — Hồ sơ Kodexi`}
         description="Quản lý hồ sơ thành viên Kodexi, kho Source Code, Game Store đã sở hữu và lịch sử thanh toán VietQR."
@@ -409,16 +415,16 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      {/* 1. LUXURY PROFILE HERO CARD (Balanced 16:5 Banner + Click-to-Zoom + Privacy Controls) */}
+      {/* 1. FULL-WIDTH PROFILE CARD (Clean Reference Layout: Tall Banner -> Avatar + Stats/Actions -> Name/Bio -> Underline Tabs) */}
       <section className="bento-card border-amber-600/20 dark:border-[#D4AF37]/20">
-        {/* Cover Banner: matched 16:5 ratio with crop modal */}
+        {/* Generous Full-Width Cover Banner */}
         <div
           onClick={() => {
             if (user.coverUrl && !coverFailed) {
               setLightbox({ url: user.coverUrl, title: `Ảnh bìa — ${displayName}` });
             }
           }}
-          className={`relative aspect-[16/5] min-h-[170px] max-h-[340px] w-full overflow-hidden rounded-t-2xl border-b border-zinc-200/80 dark:border-white/[0.08] bg-[#0e0f17] group ${
+          className={`relative h-52 sm:h-64 lg:h-72 w-full overflow-hidden rounded-t-2xl border-b border-zinc-200/80 dark:border-white/[0.08] bg-[#0e0f17] group ${
             user.coverUrl && !coverFailed ? 'cursor-zoom-in' : ''
           }`}
         >
@@ -439,10 +445,10 @@ export const ProfilePage: React.FC = () => {
               }}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/25 pointer-events-none" />
 
           {/* Top Bar on Banner */}
-          <div className="absolute top-3.5 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2">
+          <div className="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               {!visitorPreview && (
                 <button
@@ -451,7 +457,6 @@ export const ProfilePage: React.FC = () => {
                     e.stopPropagation();
                     setVisitorPreview(true);
                   }}
-                  title="Xem trước cách người lạ thấy hồ sơ của bạn"
                   className="inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 px-3 py-1 text-xs font-medium text-zinc-100 transition-colors"
                 >
                   <Eye className="h-3.5 w-3.5 text-[#F3E5AB]" />
@@ -489,11 +494,10 @@ export const ProfilePage: React.FC = () => {
                       e.stopPropagation();
                       setLightbox({ url: user.coverUrl!, title: `Ảnh bìa — ${displayName}` });
                     }}
-                    title="Phóng to ảnh bìa"
-                    className="inline-flex items-center gap-1 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/20 px-2.5 py-1 text-xs font-medium text-zinc-100 transition-colors"
+                    className="inline-flex items-center gap-1 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/20 px-3 py-1 text-xs font-medium text-zinc-100 transition-colors"
                   >
                     <Maximize2 className="h-3.5 w-3.5 text-[#F3E5AB]" />
-                    Xem ảnh
+                    Xem ảnh bìa
                   </button>
                 )}
                 <button
@@ -513,11 +517,11 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Profile Identity Row */}
-        <div className="px-5 sm:px-7 pb-6 pt-0 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 min-w-0">
-            {/* Avatar sits cleanly across bottom edge of cover; clickable to view full size */}
-            <div className="relative z-20 -mt-12 sm:-mt-14 h-24 w-24 sm:h-28 sm:w-28 shrink-0">
+        {/* Row 1 under Banner: Overlapping Avatar (Left) + Stats & Action Pills (Right) */}
+        <div className="px-5 sm:px-8 pt-0 pb-6 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            {/* Avatar cleanly overlaps bottom-left edge of banner */}
+            <div className="relative z-20 -mt-14 sm:-mt-16 h-28 w-28 sm:h-32 sm:w-32 shrink-0">
               <div
                 onClick={() => {
                   if (user.avatarUrl && !avatarFailed) {
@@ -528,7 +532,7 @@ export const ProfilePage: React.FC = () => {
                     });
                   }
                 }}
-                className={`h-full w-full rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center ${
+                className={`h-full w-full rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-2xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center ${
                   user.avatarUrl && !avatarFailed ? 'cursor-zoom-in' : ''
                 }`}
               >
@@ -540,7 +544,7 @@ export const ProfilePage: React.FC = () => {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <span className="font-serif text-2xl sm:text-3xl font-bold text-[#09090D]">
+                  <span className="font-serif text-3xl sm:text-4xl font-bold text-[#09090D]">
                     {initials}
                   </span>
                 )}
@@ -555,121 +559,132 @@ export const ProfilePage: React.FC = () => {
                     avatarInputRef.current?.click();
                   }}
                   title="Chọn & cắt ảnh đại diện"
-                  className="absolute bottom-0.5 right-0.5 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 text-[#F3E5AB] border-2 border-white dark:border-[#111118] shadow-md hover:scale-105 transition-transform disabled:opacity-50"
+                  className="absolute bottom-1 right-1 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 text-[#F3E5AB] border-2 border-white dark:border-[#111118] shadow-md hover:scale-105 transition-transform disabled:opacity-50"
                 >
                   <Camera className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="min-w-0 space-y-1.5 pt-1 sm:pt-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-[#F5F2EA]">
-                  {displayName}
-                </h1>
-                <span className="rounded-full border border-amber-600/35 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/15 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:text-[#F3E5AB]">
-                  {user.role === 'ADMIN' ? 'Admin Atelier' : 'Thành viên Atelier'}
-                </span>
-                {user.hasGoogle && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 dark:border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Google OAuth
-                  </span>
-                )}
+            {/* Right Stats + Action Buttons aligned cleanly under banner */}
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 md:pt-3">
+              <div className="flex items-center gap-5 sm:gap-7">
+                <div>
+                  <p className="font-mono text-lg sm:text-xl font-bold text-zinc-900 dark:text-[#F5F2EA]">
+                    {ownedCodes.length + ownedGames.length}
+                  </p>
+                  <p className="text-xs text-zinc-500">Sản phẩm</p>
+                </div>
+                <div>
+                  <p className="font-mono text-lg sm:text-xl font-bold text-zinc-900 dark:text-[#F5F2EA]">
+                    {paidOrders.length}
+                  </p>
+                  <p className="text-xs text-zinc-500">Đơn VietQR</p>
+                </div>
+                <div>
+                  <p className="font-mono text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400">
+                    20+
+                  </p>
+                  <p className="text-xs text-zinc-500">Tools 0đ</p>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-zinc-500 dark:text-zinc-400">
-                <span className="text-amber-700 dark:text-[#D4AF37] font-medium">
-                  {displayHandle}
-                </span>
-                <span>·</span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 shrink-0" />
-                  {user.location || 'Việt Nam'}
-                </span>
-                <span>·</span>
-                <span>Tham gia {joinedLabel}</span>
-              </div>
+              {!visitorPreview && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={togglingLock}
+                    onClick={handleToggleLock}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors disabled:opacity-50 ${
+                      user.isProfileLocked
+                        ? 'border-amber-600/45 dark:border-[#D4AF37]/45 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB]'
+                        : 'border-zinc-200 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-200 hover:border-amber-600/40 dark:hover:border-[#D4AF37]/40'
+                    }`}
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                    {user.isProfileLocked ? 'Mở khóa hồ sơ' : 'Khóa với người lạ'}
+                  </button>
 
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
-                {user.bio ||
-                  'Thành viên hệ sinh thái Kodexi — khám phá Source Code chuẩn production, Game Studio và 20 công cụ Client-Side.'}
-              </p>
+                  <button
+                    type="button"
+                    onClick={() => setTab('settings')}
+                    className="gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                    Chỉnh sửa
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      navigate('/');
+                    }}
+                    title="Đăng xuất"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-white/[0.12] px-3.5 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Đăng xuất
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Right Quick Stats + Actions */}
-          <div className="flex flex-col sm:items-end gap-3.5 shrink-0 lg:pt-4">
-            <div className="grid grid-cols-3 gap-4 sm:gap-6">
-              <div>
-                <p className="font-mono text-xl sm:text-2xl font-bold text-amber-700 dark:text-[#F3E5AB]">
-                  {ownedCodes.length + ownedGames.length}
-                </p>
-                <p className="text-xs text-zinc-500">Sản phẩm có sẵn</p>
-              </div>
-              <div>
-                <p className="font-mono text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                  {paidOrders.length}
-                </p>
-                <p className="text-xs text-zinc-500">Đơn đã thanh toán</p>
-              </div>
-              <div>
-                <p className="font-mono text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-                  20+
-                </p>
-                <p className="text-xs text-zinc-500">Web Tools 0đ</p>
-              </div>
+          {/* Row 2: Full-width Name, Badge, Bio, Handle (never squished next to Avatar) */}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-[#F5F2EA]">
+                {displayName}
+              </h1>
+              <span className="rounded-full border border-zinc-200 dark:border-white/[0.12] bg-zinc-100/80 dark:bg-white/[0.05] px-3 py-0.5 text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                {user.role === 'ADMIN' ? 'Admin Atelier' : 'Thành viên Atelier'}
+              </span>
+              {user.hasGoogle && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 dark:border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Google OAuth
+                </span>
+              )}
             </div>
 
-            {!visitorPreview && (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={togglingLock}
-                  onClick={handleToggleLock}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors disabled:opacity-50 ${
-                    user.isProfileLocked
-                      ? 'border-amber-600/45 dark:border-[#D4AF37]/45 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB]'
-                      : 'border-zinc-200 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-200 hover:border-amber-600/40 dark:hover:border-[#D4AF37]/40'
-                  }`}
-                >
-                  {user.isProfileLocked ? (
-                    <>
-                      <Lock className="h-3.5 w-3.5" />
-                      Mở khóa hồ sơ
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="h-3.5 w-3.5" />
-                      Khóa với người lạ
-                    </>
-                  )}
-                </button>
+            <p className="text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+              {user.bio ||
+                'Thành viên hệ sinh thái Kodexi — khám phá Source Code chuẩn production, Game Studio và 20 công cụ Client-Side.'}
+            </p>
 
-                <button
-                  type="button"
-                  onClick={() => setTab('settings')}
-                  className="gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
-                >
-                  <Edit3 className="h-3.5 w-3.5" />
-                  Chỉnh sửa
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    logout();
-                    navigate('/');
-                  }}
-                  title="Đăng xuất"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-white/[0.12] px-3.5 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Đăng xuất
-                </button>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-zinc-500 dark:text-zinc-400 pt-0.5">
+              <span className="text-amber-700 dark:text-[#D4AF37] font-medium">
+                {displayHandle}
+              </span>
+              <span>·</span>
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                {user.location || 'Việt Nam'}
+              </span>
+              <span>·</span>
+              <span>Tham gia {joinedLabel}</span>
+            </div>
           </div>
+
+          {/* Row 3: Clean Underline Navigation Tabs */}
+          {!visitorPreview && (
+            <div className="border-t border-zinc-200/80 dark:border-white/[0.08] pt-3 flex items-center gap-6 overflow-x-auto">
+              {underlineTab('about', <UserIcon className="h-4 w-4" />, 'Hồ sơ')}
+              {underlineTab(
+                'library',
+                <Package className="h-4 w-4" />,
+                `Kho tài nguyên (${ownedCodes.length + ownedGames.length})`
+              )}
+              {underlineTab(
+                'orders',
+                <QrCode className="h-4 w-4" />,
+                `Lịch sử VietQR (${library.orders.length})`
+              )}
+              {underlineTab('tools', <Bookmark className="h-4 w-4" />, 'Web Tools')}
+              {underlineTab('settings', <Settings className="h-4 w-4" />, 'Cài đặt tài khoản')}
+            </div>
+          )}
         </div>
       </section>
 
@@ -685,25 +700,81 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      {/* 2. PROFILE TABS */}
-      {!visitorPreview && (
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-zinc-200 dark:border-white/[0.1] bg-white/85 dark:bg-[#111118]/85 p-1 backdrop-blur-md">
-          {tabButton(
-            'library',
-            <Package className="h-3.5 w-3.5" />,
-            `Kho tài nguyên (${ownedCodes.length + ownedGames.length})`
-          )}
-          {tabButton(
-            'orders',
-            <QrCode className="h-3.5 w-3.5" />,
-            `Lịch sử VietQR (${library.orders.length})`
-          )}
-          {tabButton('tools', <Bookmark className="h-3.5 w-3.5" />, 'Web Tools & Khám phá')}
-          {tabButton('settings', <Settings className="h-3.5 w-3.5" />, 'Cài đặt tài khoản')}
+      {/* 2. TAB: ABOUT / OVERVIEW (Structured clean blocks like reference) */}
+      {(visitorPreview || tab === 'about') && (
+        <div className="space-y-5">
+          <div className="bento-card p-5 sm:p-6 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-[#F5F2EA]">Giới thiệu</h2>
+            <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+              {user.bio ||
+                'Thành viên hệ sinh thái Kodexi — khám phá Source Code chuẩn production, Game Studio và 20 công cụ Client-Side bảo mật tuyệt đối trên trình duyệt.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="bento-card p-5 sm:p-6 space-y-2">
+              <h3 className="text-sm font-semibold text-zinc-900 dark:text-[#F5F2EA]">Địa điểm</h3>
+              <p className="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+                <MapPin className="h-4 w-4 text-amber-700 dark:text-[#D4AF37]" />
+                {user.location || 'Việt Nam'}
+              </p>
+            </div>
+
+            <div className="bento-card p-5 sm:p-6 space-y-2">
+              <h3 className="text-sm font-semibold text-zinc-900 dark:text-[#F5F2EA]">
+                Liên kết &amp; Bảo mật
+              </h3>
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopyValue('about-link', `${window.location.origin}${publicProfilePath}`)
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-white/[0.1] px-3 py-1.5 font-mono text-zinc-700 dark:text-zinc-300 hover:border-amber-600/45 dark:hover:border-[#D4AF37]/45"
+                >
+                  {copiedId === 'about-link' ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {copiedId === 'about-link' ? 'Đã sao chép URL' : publicProfilePath}
+                </button>
+                <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 dark:border-white/[0.1] px-3 py-1.5 text-zinc-600 dark:text-zinc-300">
+                  {user.isProfileLocked ? (
+                    <>
+                      <Lock className="h-3.5 w-3.5 text-amber-600 dark:text-[#D4AF37]" />
+                      Riêng tư (Đã khóa)
+                    </>
+                  ) : (
+                    <>
+                      <Globe className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      Công khai
+                    </>
+                  )}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bento-card p-5 sm:p-6 space-y-3">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-[#F5F2EA]">
+              Công nghệ &amp; Kỹ năng quan tâm
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {allSkills.map((skill) => (
+                <span
+                  key={skill}
+                  className="rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-[#0B0B11] px-3.5 py-1 text-xs font-mono text-zinc-700 dark:text-zinc-300"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
-      {/* 3. TAB CONTENTS */}
+      {/* 3. TAB: LIBRARY */}
       {(visitorPreview || tab === 'library') && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Source Code & SaaS Kits */}
@@ -864,6 +935,7 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
+      {/* 4. TAB: ORDERS */}
       {!visitorPreview && tab === 'orders' && (
         <div className="bento-card p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
@@ -922,6 +994,7 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
+      {/* 5. TAB: TOOLS */}
       {!visitorPreview && tab === 'tools' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {QUICK_SAVED_TOOLS.map((tool) => (
@@ -939,6 +1012,7 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
+      {/* 6. TAB: SETTINGS */}
       {!visitorPreview && tab === 'settings' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Edit Profile Form */}
@@ -952,7 +1026,9 @@ export const ProfilePage: React.FC = () => {
               </h2>
               <button
                 type="button"
-                onClick={() => handleCopyValue('public-link', `${window.location.origin}${publicProfilePath}`)}
+                onClick={() =>
+                  handleCopyValue('public-link', `${window.location.origin}${publicProfilePath}`)
+                }
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-700 dark:text-[#D4AF37] hover:underline"
               >
                 {copiedId === 'public-link' ? (
@@ -1193,7 +1269,7 @@ export const ProfilePage: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full flex flex-col items-center space-y-3"
+            className="relative max-w-5xl w-full flex flex-col items-center space-y-3"
           >
             <div className="w-full flex items-center justify-between text-zinc-200 px-1">
               <p className="text-sm font-medium">{lightbox.title}</p>
@@ -1209,8 +1285,8 @@ export const ProfilePage: React.FC = () => {
             <img
               src={lightbox.url}
               alt={lightbox.title}
-              className={`max-h-[78vh] w-auto object-contain shadow-2xl border border-white/15 ${
-                lightbox.isAvatar ? 'rounded-2xl' : 'rounded-2xl w-full'
+              className={`max-h-[78vh] w-auto object-contain shadow-2xl border border-white/15 rounded-2xl ${
+                lightbox.isAvatar ? '' : 'w-full'
               }`}
             />
           </div>
@@ -1225,7 +1301,7 @@ const LockedProfileCard: React.FC<{
   handle: string;
   joinedLabel: string;
 }> = ({ name, handle, joinedLabel }) => (
-  <div className="bento-card p-8 sm:p-12 text-center space-y-4 border-amber-600/25 dark:border-[#D4AF37]/25">
+  <div className="bento-card p-8 sm:p-14 text-center space-y-4 border-amber-600/25 dark:border-[#D4AF37]/25">
     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-amber-600/35 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-700 dark:text-[#F3E5AB]">
       <Lock className="h-7 w-7" />
     </div>
@@ -1262,7 +1338,7 @@ export const PublicProfilePage: React.FC = () => {
 
   if (error || !profile) {
     return (
-      <div className="max-w-xl mx-auto bento-card p-8 text-center space-y-3 mt-10">
+      <div className="w-full bento-card p-8 text-center space-y-3 mt-6">
         <ShieldAlert className="h-10 w-10 text-red-400 mx-auto" />
         <p className="text-sm font-medium">{error || 'Không tìm thấy hồ sơ'}</p>
         <Link to="/" className="gold-btn inline-flex rounded-full px-4 py-2 text-xs font-semibold">
@@ -1285,8 +1361,12 @@ export const PublicProfilePage: React.FC = () => {
 
   if (profile.locked) {
     return (
-      <div className="max-w-4xl mx-auto py-6">
-        <SeoHead title={`${displayName} — Hồ sơ riêng tư`} description="Hồ sơ đang được khóa riêng tư." path={`/u/${identifier}`} />
+      <div className="w-full py-2">
+        <SeoHead
+          title={`${displayName} — Hồ sơ riêng tư`}
+          description="Hồ sơ đang được khóa riêng tư."
+          path={`/u/${identifier}`}
+        />
         <LockedProfileCard name={displayName} handle={displayHandle} joinedLabel={joinedLabel} />
       </div>
     );
@@ -1301,7 +1381,7 @@ export const PublicProfilePage: React.FC = () => {
       .join('') || 'KX';
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <SeoHead
         title={`${displayName} (${displayHandle}) — Kodexi`}
         description={profile.bio || `Hồ sơ thành viên ${displayName} tại Kodexi`}
@@ -1310,9 +1390,11 @@ export const PublicProfilePage: React.FC = () => {
       <section className="bento-card border-amber-600/20 dark:border-[#D4AF37]/20">
         <div
           onClick={() => {
-            if (profile.coverUrl) setLightbox({ url: profile.coverUrl, title: `Ảnh bìa — ${displayName}` });
+            if (profile.coverUrl) {
+              setLightbox({ url: profile.coverUrl, title: `Ảnh bìa — ${displayName}` });
+            }
           }}
-          className={`relative aspect-[16/5] min-h-[170px] max-h-[340px] w-full overflow-hidden rounded-t-2xl border-b border-zinc-200/80 dark:border-white/[0.08] bg-[#0e0f17] ${
+          className={`relative h-52 sm:h-64 lg:h-72 w-full overflow-hidden rounded-t-2xl border-b border-zinc-200/80 dark:border-white/[0.08] bg-[#0e0f17] ${
             profile.coverUrl ? 'cursor-zoom-in' : ''
           }`}
         >
@@ -1329,26 +1411,33 @@ export const PublicProfilePage: React.FC = () => {
           )}
         </div>
 
-        <div className="px-5 sm:px-7 pb-6 pt-0 flex flex-col sm:flex-row items-start gap-5">
+        <div className="px-5 sm:px-8 pb-6 pt-0 space-y-4">
           <div
             onClick={() => {
-              if (profile.avatarUrl) setLightbox({ url: profile.avatarUrl, title: `Ảnh đại diện — ${displayName}` });
+              if (profile.avatarUrl) {
+                setLightbox({ url: profile.avatarUrl, title: `Ảnh đại diện — ${displayName}` });
+              }
             }}
-            className={`relative z-20 -mt-12 sm:-mt-14 h-24 w-24 sm:h-28 sm:w-28 shrink-0 rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center ${
+            className={`relative z-20 -mt-14 sm:-mt-16 h-28 w-28 sm:h-32 sm:w-32 shrink-0 rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-2xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center ${
               profile.avatarUrl ? 'cursor-zoom-in' : ''
             }`}
           >
             {profile.avatarUrl ? (
               <img src={profile.avatarUrl} alt={displayName} className="h-full w-full object-cover" />
             ) : (
-              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#09090D]">
+              <span className="font-serif text-3xl sm:text-4xl font-bold text-[#09090D]">
                 {initials}
               </span>
             )}
           </div>
 
-          <div className="space-y-1.5 pt-1 sm:pt-4">
+          <div className="space-y-2">
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold">{displayName}</h1>
+            {profile.bio && (
+              <p className="text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                {profile.bio}
+              </p>
+            )}
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-500">
               <span className="text-amber-700 dark:text-[#D4AF37] font-medium">{displayHandle}</span>
               <span>·</span>
@@ -1359,11 +1448,6 @@ export const PublicProfilePage: React.FC = () => {
               <span>·</span>
               <span>Tham gia {joinedLabel}</span>
             </div>
-            {profile.bio && (
-              <p className="text-sm text-zinc-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
-                {profile.bio}
-              </p>
-            )}
           </div>
         </div>
       </section>
@@ -1373,7 +1457,10 @@ export const PublicProfilePage: React.FC = () => {
           onClick={() => setLightbox(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-8"
         >
-          <div onClick={(e) => e.stopPropagation()} className="relative max-w-4xl w-full flex flex-col items-center space-y-3">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-5xl w-full flex flex-col items-center space-y-3"
+          >
             <div className="w-full flex items-center justify-between text-zinc-200">
               <p className="text-sm font-medium">{lightbox.title}</p>
               <button

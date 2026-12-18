@@ -29,11 +29,11 @@ export const PostDetailPage: React.FC = () => {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <DetailPageSkeleton maxWidthClass="max-w-3xl" />;
+  if (loading) return <DetailPageSkeleton maxWidthClass="w-full" />;
   if (!post) return <div className="text-sm text-red-400">Không tìm thấy bài viết.</div>;
 
   return (
-    <article className="max-w-3xl mx-auto space-y-6">
+    <article className="w-full space-y-6">
       <SeoHead
         title={post.title}
         description={post.excerpt || post.content.slice(0, 155)}

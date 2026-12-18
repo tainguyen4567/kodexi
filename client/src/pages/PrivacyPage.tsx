@@ -3,7 +3,7 @@ import { Shield } from 'lucide-react';
 
 export const PrivacyPage: React.FC = () => {
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex items-center gap-2.5">
         <Shield className="h-6 w-6 text-amber-700 dark:text-[#D4AF37]" />
         <h1 className="font-serif text-2xl sm:text-3xl font-semibold">Chính sách bảo mật (Privacy Policy)</h1>

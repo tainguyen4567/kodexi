@@ -44,11 +44,11 @@ export const ProductDetailPage: React.FC = () => {
     setLeadSent(true);
   };
 
-  if (loading) return <DetailPageSkeleton maxWidthClass="max-w-4xl" />;
+  if (loading) return <DetailPageSkeleton maxWidthClass="w-full" />;
   if (!product) return <div className="text-sm text-red-400">Không tìm thấy sản phẩm.</div>;
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <SeoHead
         title={product.title}
         description={product.tagline || product.description.slice(0, 155)}
