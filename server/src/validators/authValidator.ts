@@ -7,7 +7,7 @@ export const loginSchema = z.object({
   }),
 });
 
-export const registerSchema = z.object({
+export const registerOtpRequestSchema = z.object({
   body: z.object({
     name: z
       .string()
@@ -19,6 +19,13 @@ export const registerSchema = z.object({
       .string()
       .min(6, 'Mật khẩu tối thiểu 6 ký tự')
       .max(100, 'Mật khẩu tối đa 100 ký tự'),
+  }),
+});
+
+export const registerOtpVerifySchema = z.object({
+  body: z.object({
+    email: z.string().trim().email('Email không hợp lệ'),
+    code: z.string().trim().regex(/^\d{6}$/, 'Mã OTP phải gồm đúng 6 chữ số'),
   }),
 });
 
@@ -35,22 +42,12 @@ export const forgotPasswordSchema = z.object({
 });
 
 export const resetPasswordSchema = z.object({
-  body: z
-    .object({
-      token: z.string().trim().min(16).optional(),
-      email: z.string().trim().email('Email không hợp lệ').optional(),
-      code: z
-        .string()
-        .trim()
-        .regex(/^\d{6}$/, 'Mã xác nhận phải gồm đúng 6 chữ số')
-        .optional(),
-      password: z
-        .string()
-        .min(6, 'Mật khẩu mới tối thiểu 6 ký tự')
-        .max(100, 'Mật khẩu mới tối đa 100 ký tự'),
-    })
-    .refine(
-      (data) => Boolean(data.token) || Boolean(data.email && data.code),
-      'Cần cung cấp token khôi phục hoặc email kèm mã xác nhận 6 số'
-    ),
+  body: z.object({
+    email: z.string().trim().email('Email không hợp lệ'),
+    code: z.string().trim().regex(/^\d{6}$/, 'Mã OTP phải gồm đúng 6 chữ số'),
+    password: z
+      .string()
+      .min(6, 'Mật khẩu mới tối thiểu 6 ký tự')
+      .max(100, 'Mật khẩu mới tối đa 100 ký tự'),
+  }),
 });

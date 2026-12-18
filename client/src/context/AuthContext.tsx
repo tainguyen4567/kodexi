@@ -32,7 +32,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (name: string, email: string, password: string) => Promise<User>;
+  verifyRegisterOtp: (email: string, code: string) => Promise<User>;
   loginWithGoogle: (credential: string) => Promise<User>;
   applyAuthSession: (token: string, nextUser: User) => void;
   logout: () => void;
@@ -79,8 +79,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res.user;
   };
 
-  const register = async (name: string, email: string, password: string) => {
-    const res = await authService.register(name, email, password);
+  const verifyRegisterOtp = async (email: string, code: string) => {
+    const res = await authService.verifyRegisterOtp(email, code);
     applyAuthSession(res.token, res.user);
     return res.user;
   };
@@ -100,7 +100,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, loginWithGoogle, applyAuthSession, logout }}
+      value={{
+        user,
+        loading,
+        login,
+        verifyRegisterOtp,
+        loginWithGoogle,
+        applyAuthSession,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
-import { authService, ForgotPasswordResponse } from '../services/authService';
+import { authService, OtpRequestResponse } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
 import { SeoHead } from '../components/common/SeoHead';
 
@@ -17,12 +17,18 @@ export const ForgotPasswordPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const [infoMessage, setInfoMessage] = useState('');
-  const [devPreview, setDevPreview] = useState<ForgotPasswordResponse['devPreview']>();
+  const [devPreview, setDevPreview] = useState<OtpRequestResponse['devPreview']>();
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleRequestCode = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const sendRecoveryOtp = async () => {
     setError('');
     setLoading(true);
     try {
@@ -30,6 +36,7 @@ export const ForgotPasswordPage: React.FC = () => {
       setInfoMessage(res.message);
       setDevPreview(res.devPreview);
       setStep('verify');
+      setResendCooldown(60);
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -40,12 +47,17 @@ export const ForgotPasswordPage: React.FC = () => {
     }
   };
 
+  const handleRequestCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await sendRecoveryOtp();
+  };
+
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     if (!/^\d{6}$/.test(code.trim())) {
-      setError('Mã xác nhận phải gồm đúng 6 chữ số');
+      setError('Mã OTP phải gồm đúng 6 chữ số');
       return;
     }
     if (password.length < 6) {
@@ -69,7 +81,7 @@ export const ForgotPasswordPage: React.FC = () => {
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Không thể đặt lại mật khẩu, vui lòng kiểm tra mã xác nhận';
+        'Không thể đặt lại mật khẩu, vui lòng kiểm tra mã OTP';
       setError(msg);
     } finally {
       setLoading(false);
@@ -80,7 +92,7 @@ export const ForgotPasswordPage: React.FC = () => {
     <div className="max-w-md mx-auto mt-10">
       <SeoHead
         title="Quên tài khoản & Khôi phục mật khẩu — Kodexi"
-        description="Khôi phục tài khoản Kodexi hoặc đặt lại mật khẩu mới qua mã xác nhận email."
+        description="Nhận mã OTP qua email để khôi phục tài khoản Kodexi và đặt lại mật khẩu mới."
         path="/forgot-password"
       />
       <div className="bento-card p-6 space-y-5">
@@ -90,7 +102,7 @@ export const ForgotPasswordPage: React.FC = () => {
             <h1 className="text-lg font-semibold">Khôi phục tài khoản &amp; Mật khẩu</h1>
           </div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Nhập email của bạn để nhận mã xác nhận 6 số và liên kết đặt lại mật khẩu.
+            Nhập email tài khoản để nhận mã OTP 6 chữ số qua email.
           </p>
         </div>
 
@@ -108,7 +120,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <Link to="/login" className="underline font-medium">
                 Tiếp tục với Google
               </Link>{' '}
-              hoặc nhập địa chỉ email bên dưới để kiểm tra và đặt lại mật khẩu mới.
+              hoặc nhập địa chỉ email bên dưới để nhận OTP đặt lại mật khẩu mới.
             </div>
 
             <form onSubmit={handleRequestCode} className="space-y-4">
@@ -132,7 +144,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 disabled={loading}
                 className="gold-btn w-full rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50"
               >
-                {loading ? 'Đang gửi yêu cầu...' : 'Gửi mã xác nhận'}
+                {loading ? 'Đang gửi mã OTP...' : 'Gửi mã OTP qua Email'}
               </button>
             </form>
           </>
@@ -152,7 +164,10 @@ export const ForgotPasswordPage: React.FC = () => {
                 <p className="text-zinc-600 dark:text-zinc-300">{devPreview.note}</p>
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-black/20 px-3 py-2 font-mono">
                   <span>
-                    Mã OTP: <strong className="text-amber-700 dark:text-[#F3E5AB]">{devPreview.code}</strong>
+                    Mã OTP:{' '}
+                    <strong className="text-amber-700 dark:text-[#F3E5AB]">
+                      {devPreview.code}
+                    </strong>
                   </span>
                   <button
                     type="button"
@@ -167,7 +182,7 @@ export const ForgotPasswordPage: React.FC = () => {
 
             <form onSubmit={handleReset} className="space-y-3.5">
               <div>
-                <label className="block text-xs text-zinc-500 mb-1">Mã xác nhận 6 số</label>
+                <label className="block text-xs text-zinc-500 mb-1">Mã OTP 6 chữ số</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -176,7 +191,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="123456"
-                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm font-mono tracking-[0.25em] focus:outline-none focus:border-amber-600 dark:focus:border-[#D4AF37]"
+                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-center text-base font-mono tracking-[0.35em] focus:outline-none focus:border-amber-600 dark:focus:border-[#D4AF37]"
                 />
               </div>
 
@@ -221,7 +236,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 disabled={loading}
                 className="gold-btn w-full rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50"
               >
-                {loading ? 'Đang cập nhật...' : 'Đặt lại mật khẩu'}
+                {loading ? 'Đang cập nhật...' : 'Xác nhận OTP & Đặt lại mật khẩu'}
               </button>
 
               <div className="flex items-center justify-between text-xs pt-1">
@@ -229,6 +244,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setStep('request');
+                    setCode('');
                     setError('');
                   }}
                   className="text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
@@ -237,11 +253,11 @@ export const ForgotPasswordPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  disabled={loading}
-                  onClick={handleRequestCode}
+                  disabled={loading || resendCooldown > 0}
+                  onClick={sendRecoveryOtp}
                   className="text-amber-700 dark:text-[#D4AF37] hover:underline disabled:opacity-50"
                 >
-                  Gửi lại mã
+                  {resendCooldown > 0 ? `Gửi lại (${resendCooldown}s)` : 'Gửi lại mã OTP'}
                 </button>
               </div>
             </form>

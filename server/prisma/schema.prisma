@@ -43,7 +43,6 @@ model User {
   googleId       String?   @unique @map("google_id")
   role           Role      @default(CUSTOMER)
   avatarUrl      String?   @map("avatar_url")
-  resetTokenHash String?   @map("reset_token_hash")
   resetCodeHash  String?   @map("reset_code_hash")
   resetExpiresAt DateTime? @map("reset_expires_at")
   resetAttempts  Int       @default(0) @map("reset_attempts")
@@ -53,8 +52,21 @@ model User {
   orders Order[]
   posts  Post[]
 
-  @@index([resetTokenHash])
   @@map("users")
+}
+
+model PendingRegistration {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  otpHash      String   @map("otp_hash")
+  expiresAt    DateTime @map("expires_at")
+  attempts     Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("pending_registrations")
 }
 
 model Product {

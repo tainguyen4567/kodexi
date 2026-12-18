@@ -6,12 +6,11 @@ export interface AuthPayload {
   user: User;
 }
 
-export interface ForgotPasswordResponse {
+export interface OtpRequestResponse {
   message: string;
   mailConfigured: boolean;
   devPreview?: {
     code: string;
-    resetUrl: string;
     note: string;
   };
 }
@@ -24,26 +23,27 @@ export const authService = {
     });
     return data.data;
   },
-  async register(name: string, email: string, password: string) {
-    const { data } = await api.post<ApiResponse<AuthPayload>>('/auth/register', {
-      name,
-      email,
-      password,
-    });
+  async requestRegisterOtp(name: string, email: string, password: string) {
+    const { data } = await api.post<ApiResponse<OtpRequestResponse>>(
+      '/auth/register/request-otp',
+      { name, email, password }
+    );
+    return data.data;
+  },
+  async verifyRegisterOtp(email: string, code: string) {
+    const { data } = await api.post<ApiResponse<AuthPayload>>(
+      '/auth/register/verify-otp',
+      { email, code }
+    );
     return data.data;
   },
   async forgotPassword(email: string) {
-    const { data } = await api.post<ApiResponse<ForgotPasswordResponse>>('/auth/forgot-password', {
+    const { data } = await api.post<ApiResponse<OtpRequestResponse>>('/auth/forgot-password', {
       email,
     });
     return data.data;
   },
-  async resetPassword(payload: {
-    token?: string;
-    email?: string;
-    code?: string;
-    password: string;
-  }) {
+  async resetPassword(payload: { email: string; code: string; password: string }) {
     const { data } = await api.post<ApiResponse<AuthPayload>>('/auth/reset-password', payload);
     return data.data;
   },

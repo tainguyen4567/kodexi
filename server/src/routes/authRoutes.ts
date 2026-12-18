@@ -7,7 +7,8 @@ import {
   forgotPasswordSchema,
   googleLoginSchema,
   loginSchema,
-  registerSchema,
+  registerOtpRequestSchema,
+  registerOtpVerifySchema,
   resetPasswordSchema,
 } from '../validators/authValidator';
 
@@ -25,36 +26,42 @@ const authSensitiveLimiter = createRateLimiter({
  *   post:
  *     summary: Đăng nhập Admin / User nhận JWT
  *     tags: [Auth]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [email, password]
- *             properties:
- *               email: { type: string, example: "admin@kodexi.dev" }
- *               password: { type: string, example: "Admin@123456" }
- *     responses:
- *       200:
- *         description: Đăng nhập thành công
  */
 router.post('/login', validate(loginSchema), authController.login);
 
 /**
  * @swagger
- * /auth/register:
+ * /auth/register/request-otp:
  *   post:
- *     summary: Đăng ký tài khoản mới (CUSTOMER)
+ *     summary: Gửi mã OTP 6 số qua email để xác nhận đăng ký tài khoản
  *     tags: [Auth]
  */
-router.post('/register', authSensitiveLimiter, validate(registerSchema), authController.register);
+router.post(
+  '/register/request-otp',
+  authSensitiveLimiter,
+  validate(registerOtpRequestSchema),
+  authController.requestRegisterOtp
+);
+
+/**
+ * @swagger
+ * /auth/register/verify-otp:
+ *   post:
+ *     summary: Xác nhận mã OTP 6 số và tạo tài khoản mới
+ *     tags: [Auth]
+ */
+router.post(
+  '/register/verify-otp',
+  authSensitiveLimiter,
+  validate(registerOtpVerifySchema),
+  authController.verifyRegisterOtp
+);
 
 /**
  * @swagger
  * /auth/forgot-password:
  *   post:
- *     summary: Yêu cầu gửi mã 6 số & link khôi phục tài khoản/mật khẩu
+ *     summary: Gửi mã OTP 6 số qua email để khôi phục tài khoản / mật khẩu
  *     tags: [Auth]
  */
 router.post(
@@ -68,7 +75,7 @@ router.post(
  * @swagger
  * /auth/reset-password:
  *   post:
- *     summary: Đặt lại mật khẩu bằng mã 6 số hoặc token từ email
+ *     summary: Xác nhận OTP 6 số qua email và đặt lại mật khẩu mới
  *     tags: [Auth]
  */
 router.post(

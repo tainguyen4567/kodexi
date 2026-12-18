@@ -6,11 +6,15 @@ import { prisma } from '../config/db';
 import { env } from '../config/env';
 import { AppError } from '../utils/AppError';
 import { signToken } from '../utils/jwt';
-import { isMailConfigured, sendPasswordResetEmail } from './mailService';
+import {
+  isMailConfigured,
+  sendPasswordResetEmail,
+  sendRegistrationOtpEmail,
+} from './mailService';
 
 const googleClient = new OAuth2Client(env.googleClientId);
-const RESET_EXPIRY_MINUTES = 15;
-const MAX_RESET_ATTEMPTS = 5;
+const OTP_EXPIRY_MINUTES = 15;
+const MAX_OTP_ATTEMPTS = 5;
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
@@ -50,7 +54,7 @@ export const login = async (email: string, password: string) => {
   if (!user.passwordHash) {
     if (user.googleId) {
       throw new AppError(
-        'Tài khoản này đăng ký bằng Google. Vui lòng đăng nhập bằng Google hoặc chọn Quên mật khẩu để tạo mật khẩu.',
+        'Tài khoản này đăng ký bằng Google. Vui lòng đăng nhập bằng Google hoặc chọn Quên mật khẩu để nhận OTP tạo mật khẩu.',
         401
       );
     }
@@ -65,28 +69,136 @@ export const login = async (email: string, password: string) => {
   return formatAuthResponse(user);
 };
 
-export const register = async (name: string, email: string, password: string) => {
+export const requestRegisterOtp = async (name: string, email: string, password: string) => {
   const normalizedEmail = normalizeEmail(email);
   const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
   if (existing) {
     if (existing.googleId && !existing.passwordHash) {
       throw new AppError(
-        'Email này đã liên kết với Google. Vui lòng đăng nhập Google hoặc dùng Quên mật khẩu để đặt mật khẩu.',
+        'Email này đã liên kết với Google. Vui lòng đăng nhập Google hoặc dùng Quên mật khẩu để nhận OTP đặt mật khẩu.',
         409
       );
     }
     throw new AppError('Email này đã được sử dụng. Vui lòng đăng nhập hoặc khôi phục mật khẩu.', 409);
   }
 
+  if (!isMailConfigured() && env.nodeEnv === 'production') {
+    throw new AppError('Hệ thống chưa cấu hình dịch vụ gửi email OTP', 500);
+  }
+
+  const cleanName = name.trim();
   const passwordHash = await bcrypt.hash(password, 10);
-  const user = await prisma.user.create({
-    data: {
-      email: normalizedEmail,
-      name: name.trim(),
+  const code = String(crypto.randomInt(100000, 1000000));
+  const otpHash = sha256(`${normalizedEmail}:${code}`);
+  const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
+
+  await prisma.pendingRegistration.upsert({
+    where: { email: normalizedEmail },
+    update: {
+      name: cleanName,
       passwordHash,
-      role: Role.CUSTOMER,
+      otpHash,
+      expiresAt,
+      attempts: 0,
     },
+    create: {
+      email: normalizedEmail,
+      name: cleanName,
+      passwordHash,
+      otpHash,
+      expiresAt,
+      attempts: 0,
+    },
+  });
+
+  let mailResult;
+  try {
+    mailResult = await sendRegistrationOtpEmail({
+      to: normalizedEmail,
+      name: cleanName,
+      code,
+    });
+  } catch (err) {
+    console.error('[Mail Error] Registration OTP failed:', err);
+    throw new AppError('Không thể gửi mã OTP tới email lúc này. Vui lòng kiểm tra cấu hình SMTP.', 502);
+  }
+
+  const devPreview =
+    !mailResult.sent && env.nodeEnv !== 'production'
+      ? {
+          code,
+          note: 'Server chưa cấu hình SMTP/Resend trong server/.env nên hiển thị mã OTP để test ở môi trường dev.',
+        }
+      : undefined;
+
+  return {
+    message: `Mã OTP xác nhận (6 chữ số) đã được gửi tới ${normalizedEmail}.`,
+    mailConfigured: mailResult.sent,
+    ...(devPreview ? { devPreview } : {}),
+  };
+};
+
+export const verifyRegisterOtp = async (email: string, code: string) => {
+  const normalizedEmail = normalizeEmail(email);
+  const pending = await prisma.pendingRegistration.findUnique({
+    where: { email: normalizedEmail },
+  });
+
+  const now = new Date();
+  if (!pending || pending.expiresAt <= now) {
+    if (pending) {
+      await prisma.pendingRegistration.delete({ where: { id: pending.id } }).catch(() => {});
+    }
+    throw new AppError('Mã OTP không tồn tại hoặc đã hết hạn. Vui lòng gửi lại mã mới.', 400);
+  }
+
+  if (pending.attempts >= MAX_OTP_ATTEMPTS) {
+    await prisma.pendingRegistration.delete({ where: { id: pending.id } }).catch(() => {});
+    throw new AppError('Bạn đã nhập sai OTP quá nhiều lần. Vui lòng đăng ký lại để nhận mã mới.', 400);
+  }
+
+  const expectedHash = sha256(`${normalizedEmail}:${code.trim()}`);
+  const match = crypto.timingSafeEqual(
+    Buffer.from(pending.otpHash, 'hex'),
+    Buffer.from(expectedHash, 'hex')
+  );
+
+  if (!match) {
+    const nextAttempts = pending.attempts + 1;
+    if (nextAttempts >= MAX_OTP_ATTEMPTS) {
+      await prisma.pendingRegistration.delete({ where: { id: pending.id } }).catch(() => {});
+      throw new AppError('Bạn đã nhập sai OTP quá nhiều lần. Vui lòng yêu cầu gửi lại mã mới.', 400);
+    }
+
+    await prisma.pendingRegistration.update({
+      where: { id: pending.id },
+      data: { attempts: nextAttempts },
+    });
+    throw new AppError(
+      `Mã OTP chưa chính xác (còn ${MAX_OTP_ATTEMPTS - nextAttempts} lần thử).`,
+      400
+    );
+  }
+
+  const user = await prisma.$transaction(async (tx) => {
+    const alreadyCreated = await tx.user.findUnique({ where: { email: normalizedEmail } });
+    if (alreadyCreated) {
+      await tx.pendingRegistration.delete({ where: { id: pending.id } }).catch(() => {});
+      throw new AppError('Email này đã được đăng ký trước đó. Vui lòng đăng nhập.', 409);
+    }
+
+    const created = await tx.user.create({
+      data: {
+        email: normalizedEmail,
+        name: pending.name,
+        passwordHash: pending.passwordHash,
+        role: Role.CUSTOMER,
+      },
+    });
+
+    await tx.pendingRegistration.delete({ where: { id: pending.id } });
+    return created;
   });
 
   return formatAuthResponse(user);
@@ -96,8 +208,12 @@ export const forgotPassword = async (email: string) => {
   const normalizedEmail = normalizeEmail(email);
   const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
+  if (!isMailConfigured() && env.nodeEnv === 'production') {
+    throw new AppError('Hệ thống chưa cấu hình dịch vụ gửi email OTP', 500);
+  }
+
   const genericMessage =
-    'Nếu email tồn tại trong hệ thống, mã xác nhận 6 số và liên kết đặt lại mật khẩu đã được gửi.';
+    'Nếu email tồn tại trong hệ thống, mã OTP 6 chữ số khôi phục tài khoản đã được gửi tới hộp thư của bạn.';
 
   if (!user) {
     return {
@@ -107,42 +223,36 @@ export const forgotPassword = async (email: string) => {
   }
 
   const code = String(crypto.randomInt(100000, 1000000));
-  const rawToken = crypto.randomBytes(32).toString('hex');
   const resetCodeHash = sha256(`${normalizedEmail}:${code}`);
-  const resetTokenHash = sha256(rawToken);
-  const resetExpiresAt = new Date(Date.now() + RESET_EXPIRY_MINUTES * 60 * 1000);
+  const resetExpiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
 
   await prisma.user.update({
     where: { id: user.id },
     data: {
       resetCodeHash,
-      resetTokenHash,
       resetExpiresAt,
       resetAttempts: 0,
     },
   });
 
-  const baseClientUrl =
-    env.clientUrl
-      .split(',')
-      .map((origin) => origin.trim())
-      .filter(Boolean)[0] || 'http://localhost:5173';
-  const resetUrl = `${baseClientUrl.replace(/\/+$/, '')}/reset-password?token=${rawToken}`;
-
-  const mailResult = await sendPasswordResetEmail({
-    to: user.email,
-    name: user.name,
-    code,
-    resetUrl,
-    hasGoogle: Boolean(user.googleId),
-  });
+  let mailResult;
+  try {
+    mailResult = await sendPasswordResetEmail({
+      to: user.email,
+      name: user.name,
+      code,
+      hasGoogle: Boolean(user.googleId),
+    });
+  } catch (err) {
+    console.error('[Mail Error] Forgot password OTP failed:', err);
+    throw new AppError('Không thể gửi mã OTP tới email lúc này. Vui lòng kiểm tra cấu hình SMTP.', 502);
+  }
 
   const devPreview =
     !mailResult.sent && env.nodeEnv !== 'production'
       ? {
           code,
-          resetUrl,
-          note: 'Server chưa cấu hình SMTP/Resend nên hiển thị mã test ở môi trường dev.',
+          note: 'Server chưa cấu hình SMTP/Resend trong server/.env nên hiển thị mã OTP để test ở môi trường dev.',
         }
       : undefined;
 
@@ -153,87 +263,60 @@ export const forgotPassword = async (email: string) => {
   };
 };
 
-export const resetPassword = async (params: {
-  token?: string;
-  email?: string;
-  code?: string;
-  password: string;
-}) => {
+export const resetPassword = async (email: string, code: string, password: string) => {
+  const normalizedEmail = normalizeEmail(email);
+  const candidate = await prisma.user.findUnique({ where: { email: normalizedEmail } });
   const now = new Date();
-  let user = null;
 
-  if (params.token) {
-    const tokenHash = sha256(params.token.trim());
-    user = await prisma.user.findFirst({
-      where: {
-        resetTokenHash: tokenHash,
-        resetExpiresAt: { gt: now },
-      },
-    });
-    if (!user) {
-      throw new AppError('Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn', 400);
-    }
-  } else if (params.email && params.code) {
-    const normalizedEmail = normalizeEmail(params.email);
-    const candidate = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-
-    if (!candidate || !candidate.resetCodeHash || !candidate.resetExpiresAt || candidate.resetExpiresAt <= now) {
-      throw new AppError('Mã xác nhận không hợp lệ hoặc đã hết hạn', 400);
-    }
-
-    if (candidate.resetAttempts >= MAX_RESET_ATTEMPTS) {
-      await prisma.user.update({
-        where: { id: candidate.id },
-        data: {
-          resetCodeHash: null,
-          resetTokenHash: null,
-          resetExpiresAt: null,
-          resetAttempts: 0,
-        },
-      });
-      throw new AppError('Bạn đã nhập sai mã quá nhiều lần. Vui lòng yêu cầu gửi lại mã mới.', 400);
-    }
-
-    const expectedHash = sha256(`${normalizedEmail}:${params.code.trim()}`);
-    const match = crypto.timingSafeEqual(
-      Buffer.from(candidate.resetCodeHash, 'hex'),
-      Buffer.from(expectedHash, 'hex')
-    );
-
-    if (!match) {
-      const nextAttempts = candidate.resetAttempts + 1;
-      await prisma.user.update({
-        where: { id: candidate.id },
-        data:
-          nextAttempts >= MAX_RESET_ATTEMPTS
-            ? {
-                resetCodeHash: null,
-                resetTokenHash: null,
-                resetExpiresAt: null,
-                resetAttempts: 0,
-              }
-            : { resetAttempts: nextAttempts },
-      });
-      throw new AppError(
-        nextAttempts >= MAX_RESET_ATTEMPTS
-          ? 'Bạn đã nhập sai mã quá nhiều lần. Vui lòng yêu cầu gửi lại mã mới.'
-          : `Mã xác nhận chưa đúng (còn ${MAX_RESET_ATTEMPTS - nextAttempts} lần thử).`,
-        400
-      );
-    }
-
-    user = candidate;
-  } else {
-    throw new AppError('Thiếu thông tin xác thực để đặt lại mật khẩu', 400);
+  if (!candidate || !candidate.resetCodeHash || !candidate.resetExpiresAt || candidate.resetExpiresAt <= now) {
+    throw new AppError('Mã OTP không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu mã mới.', 400);
   }
 
-  const passwordHash = await bcrypt.hash(params.password, 10);
+  if (candidate.resetAttempts >= MAX_OTP_ATTEMPTS) {
+    await prisma.user.update({
+      where: { id: candidate.id },
+      data: {
+        resetCodeHash: null,
+        resetExpiresAt: null,
+        resetAttempts: 0,
+      },
+    });
+    throw new AppError('Bạn đã nhập sai OTP quá nhiều lần. Vui lòng yêu cầu gửi lại mã mới.', 400);
+  }
+
+  const expectedHash = sha256(`${normalizedEmail}:${code.trim()}`);
+  const match = crypto.timingSafeEqual(
+    Buffer.from(candidate.resetCodeHash, 'hex'),
+    Buffer.from(expectedHash, 'hex')
+  );
+
+  if (!match) {
+    const nextAttempts = candidate.resetAttempts + 1;
+    await prisma.user.update({
+      where: { id: candidate.id },
+      data:
+        nextAttempts >= MAX_OTP_ATTEMPTS
+          ? {
+              resetCodeHash: null,
+              resetExpiresAt: null,
+              resetAttempts: 0,
+            }
+          : { resetAttempts: nextAttempts },
+    });
+    throw new AppError(
+      nextAttempts >= MAX_OTP_ATTEMPTS
+        ? 'Bạn đã nhập sai OTP quá nhiều lần. Vui lòng yêu cầu gửi lại mã mới.'
+        : `Mã OTP chưa đúng (còn ${MAX_OTP_ATTEMPTS - nextAttempts} lần thử).`,
+      400
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
   const updated = await prisma.user.update({
-    where: { id: user.id },
+    where: { id: candidate.id },
     data: {
       passwordHash,
       resetCodeHash: null,
-      resetTokenHash: null,
       resetExpiresAt: null,
       resetAttempts: 0,
     },
