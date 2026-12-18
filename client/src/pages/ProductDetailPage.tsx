@@ -87,7 +87,7 @@ export const ProductDetailPage: React.FC = () => {
               onError={(e) => {
                 e.currentTarget.parentElement!.style.display = 'none';
               }}
-              className="w-full max-h-96 object-cover"
+              className="w-full max-h-72 sm:max-h-80 object-cover"
             />
           </div>
         )}

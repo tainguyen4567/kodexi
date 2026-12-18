@@ -58,7 +58,7 @@ export const StorePage: React.FC = () => {
             >
               <div>
                 {p.thumbnailUrl && (
-                  <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
+                  <div className="h-36 sm:h-40 w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
                     <img
                       src={p.thumbnailUrl}
                       alt={p.title}
@@ -70,11 +70,11 @@ export const StorePage: React.FC = () => {
                     />
                   </div>
                 )}
-                <div className="p-5 pb-0">
+                <div className="p-4 pb-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono text-zinc-500">v{p.version}</span>
+                    <span className="text-[11px] font-mono text-zinc-500">v{p.version}</span>
                     <span
-                      className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
                         p.price === 0
                           ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                           : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
@@ -83,17 +83,17 @@ export const StorePage: React.FC = () => {
                       {formatVND(p.price)}
                     </span>
                   </div>
-                  <h2 className="mt-3 font-semibold">{p.title}</h2>
-                  <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3">
+                  <h2 className="mt-2 text-sm font-semibold leading-snug line-clamp-1">{p.title}</h2>
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
                     {p.tagline || p.description}
                   </p>
                 </div>
               </div>
-              <div className="p-5 pt-4 flex flex-wrap gap-1.5">
+              <div className="p-4 pt-3 flex flex-wrap gap-1.5">
                 {p.techStack.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-500"
+                    className="rounded border border-zinc-200 dark:border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-500"
                   >
                     {tech}
                   </span>

@@ -58,7 +58,7 @@ export const BlogPage: React.FC = () => {
               className="bento-card-hover overflow-hidden flex flex-col"
             >
               {post.coverImage && (
-                <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
+                <div className="h-36 sm:h-40 w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
                   <img
                     src={post.coverImage}
                     alt={post.title}
@@ -70,23 +70,23 @@ export const BlogPage: React.FC = () => {
                   />
                 </div>
               )}
-              <div className="p-5 flex-1">
-                <div className="flex items-center gap-2 text-xs text-zinc-500">
+              <div className="p-4 flex-1">
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
                   <span>{formatDate(post.publishedAt || post.createdAt)}</span>
                   <span>•</span>
                   <span>{post.readingTime} phút đọc</span>
                   <span>•</span>
                   <span>{post.views} lượt xem</span>
                 </div>
-                <h2 className="mt-2 font-semibold text-base">{post.title}</h2>
+                <h2 className="mt-1.5 font-semibold text-sm leading-snug line-clamp-2">{post.title}</h2>
                 <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
                   {post.excerpt}
                 </p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {post.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-500"
+                      className="rounded border border-zinc-200 dark:border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-500"
                     >
                       #{tag}
                     </span>

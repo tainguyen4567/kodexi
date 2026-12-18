@@ -94,7 +94,7 @@ export const GamesPage: React.FC = () => {
                 className="bento-card-hover overflow-hidden flex flex-col justify-between group"
               >
                 <div>
-                  <div className="relative aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-gradient-to-br from-indigo-950/60 via-zinc-900 to-zinc-950 flex items-center justify-center">
+                  <div className="relative h-36 sm:h-40 w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-gradient-to-br from-indigo-950/60 via-zinc-900 to-zinc-950 flex items-center justify-center">
                     {game.thumbnailUrl ? (
                       <img
                         src={game.thumbnailUrl}
@@ -106,7 +106,7 @@ export const GamesPage: React.FC = () => {
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <Gamepad2 className="h-10 w-10 text-indigo-400/50" />
+                      <Gamepad2 className="h-9 w-9 text-indigo-400/50" />
                     )}
 
                     <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
@@ -129,7 +129,7 @@ export const GamesPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="p-4">
+                  <div className="p-3.5">
                     <div className="flex items-center justify-between text-[11px] text-zinc-500">
                       <span className="font-mono">v{game.version}</span>
                       <span className="inline-flex items-center gap-1">
@@ -137,7 +137,7 @@ export const GamesPage: React.FC = () => {
                         {game.downloadCount} lượt tải/chơi
                       </span>
                     </div>
-                    <h2 className="mt-2 font-semibold text-base line-clamp-1 group-hover:text-indigo-400 transition-colors">
+                    <h2 className="mt-1.5 font-semibold text-sm line-clamp-1 group-hover:text-indigo-400 transition-colors">
                       {game.title}
                     </h2>
                     <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
@@ -146,11 +146,11 @@ export const GamesPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="px-4 pb-4 flex flex-wrap gap-1.5">
+                <div className="px-3.5 pb-3.5 flex flex-wrap gap-1.5">
                   {game.techStack.slice(0, 4).map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 rounded border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 text-[10px] text-zinc-500"
+                      className="inline-flex items-center gap-1 rounded border border-zinc-200 dark:border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-500"
                     >
                       <Tag className="h-2.5 w-2.5" />
                       {tag}
