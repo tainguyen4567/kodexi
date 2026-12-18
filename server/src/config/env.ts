@@ -18,4 +18,8 @@ export const env = {
   cronSecret: process.env.CRON_SECRET || '',
   upstashRedisRestUrl: process.env.UPSTASH_REDIS_REST_URL || '',
   upstashRedisRestToken: process.env.UPSTASH_REDIS_REST_TOKEN || '',
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
+  cloudinaryFolder: process.env.CLOUDINARY_FOLDER || 'kodexi',
 };
