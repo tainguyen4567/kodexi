@@ -7,6 +7,7 @@ import affiliateRoutes from './affiliateRoutes';
 import subscriberRoutes from './subscriberRoutes';
 import uploadRoutes from './uploadRoutes';
 import feedbackRoutes from './feedbackRoutes';
+import supportRoutes from './supportRoutes';
 import { redirectGo } from '../controllers/affiliateController';
 import { prisma } from '../config/db';
 import { asyncHandler } from '../utils/asyncHandler';
@@ -25,17 +26,41 @@ router.get(
   '/home',
   asyncHandler(async (_req, res) => {
     const data = await cacheGetOrSet(CACHE_KEYS.PUBLIC_HOME, 45, async () => {
-      const [products, games, posts, affiliates] = await Promise.all([
+      const [products, games, posts, affiliates, recentFeedbacks] = await Promise.all([
         productService.listProducts(false, ProductCategory.SOURCE_CODE),
         productService.listProducts(false, ProductCategory.GAME),
         postService.listPosts(false),
         affiliateService.listAffiliateLinks(true),
+        prisma.feedback.findMany({
+          where: { parentId: null },
+          orderBy: [{ rating: 'desc' }, { createdAt: 'desc' }],
+          take: 3,
+          select: {
+            id: true,
+            targetType: true,
+            rating: true,
+            comment: true,
+            isVerifiedBuyer: true,
+            createdAt: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+                handle: true,
+                avatarUrl: true,
+              },
+            },
+            product: { select: { title: true, slug: true, category: true } },
+            post: { select: { title: true, slug: true } },
+          },
+        }),
       ]);
       return {
         products: products.slice(0, 5),
         games: games.slice(0, 5),
         posts: posts.slice(0, 5),
         affiliates: affiliates.slice(0, 3),
+        recentFeedbacks,
       };
     });
     res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
@@ -83,5 +108,6 @@ router.use('/affiliates', affiliateRoutes);
 router.use('/subscribers', subscriberRoutes);
 router.use('/uploads', uploadRoutes);
 router.use('/feedback', feedbackRoutes);
+router.use('/support', supportRoutes);
 
 export default router;

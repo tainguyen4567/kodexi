@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   CornerDownRight,
   Loader2,
   LogIn,
@@ -39,6 +41,45 @@ const RATING_LABELS: Record<number, string> = {
   3: 'Bình thường',
   4: 'Rất tốt',
   5: 'Xuất sắc',
+};
+
+const ExpandableText: React.FC<{
+  text: string;
+  className?: string;
+}> = ({ text, className = '' }) => {
+  const [expanded, setExpanded] = useState(false);
+  const isLong = text.length > 165 || text.split('\n').length > 3;
+
+  return (
+    <div className={className}>
+      <p
+        className={`leading-relaxed whitespace-pre-line break-words ${
+          !expanded && isLong ? 'line-clamp-3' : ''
+        }`}
+      >
+        {text}
+      </p>
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-[#F3E5AB] hover:underline"
+        >
+          {expanded ? (
+            <>
+              <span>Thu gọn</span>
+              <ChevronUp className="h-3.5 w-3.5" />
+            </>
+          ) : (
+            <>
+              <span>Đọc thêm</span>
+              <ChevronDown className="h-3.5 w-3.5" />
+            </>
+          )}
+        </button>
+      )}
+    </div>
+  );
 };
 
 export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
@@ -80,7 +121,7 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
   const [submittingReply, setSubmittingReply] = useState(false);
   const [replyError, setReplyError] = useState('');
 
-  // Edit states
+  // Edit & Expand states
   const [editingEntry, setEditingEntry] = useState<{
     id: string;
     isReply: boolean;
@@ -89,6 +130,11 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
   } | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState('');
+  const [expandedThreads, setExpandedThreads] = useState<Record<string, boolean>>({});
+
+  const toggleThreadReplies = (parentId: string) => {
+    setExpandedThreads((prev) => ({ ...prev, [parentId]: !prev[parentId] }));
+  };
 
   const syncSummary = (data: FeedbackSummary) => {
     setSummary(data);
@@ -581,9 +627,10 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
                     </div>
                   </form>
                 ) : (
-                  <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line pl-12">
-                    {item.comment}
-                  </p>
+                  <ExpandableText
+                    text={item.comment}
+                    className="pl-12 text-sm text-zinc-700 dark:text-zinc-300"
+                  />
                 )}
 
                 {/* Action row under comment */}
@@ -608,84 +655,117 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
                   )}
 
                   {item.replies.length > 0 && (
-                    <span className="text-[11px] font-mono text-zinc-400">
-                      {item.replies.length} phản hồi
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleThreadReplies(item.id)}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-500 hover:text-amber-700 dark:hover:text-[#F3E5AB]"
+                    >
+                      <span>{item.replies.length} phản hồi</span>
+                      {item.replies.length > 2 &&
+                        (expandedThreads[item.id] ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        ))}
+                    </button>
                   )}
                 </div>
 
-                {/* Nested Replies */}
+                {/* Nested Replies (compact when > 2 replies) */}
                 {item.replies.length > 0 && (
                   <div className="ml-8 sm:ml-12 mt-2 space-y-2.5 border-l-2 border-zinc-200/80 dark:border-white/[0.08] pl-4">
-                    {item.replies.map((reply) => {
-                      const replyAuthorName = reply.user.name || 'Thành viên Kodexi';
-                      const isEditingReply = editingEntry?.id === reply.id;
+                    {(expandedThreads[item.id] ? item.replies : item.replies.slice(0, 2)).map(
+                      (reply) => {
+                        const replyAuthorName = reply.user.name || 'Thành viên Kodexi';
+                        const isEditingReply = editingEntry?.id === reply.id;
 
-                      return (
-                        <div
-                          key={reply.id}
-                          className="rounded-xl border border-zinc-200/70 dark:border-white/[0.06] bg-zinc-50/70 dark:bg-[#111118]/80 p-3.5 space-y-2"
-                        >
-                          {renderEntryHeader(reply, true)}
+                        return (
+                          <div
+                            key={reply.id}
+                            className="rounded-xl border border-zinc-200/70 dark:border-white/[0.06] bg-zinc-50/70 dark:bg-[#111118]/80 p-3.5 space-y-2"
+                          >
+                            {renderEntryHeader(reply, true)}
 
-                          {isEditingReply && editingEntry ? (
-                            <form onSubmit={handleSaveEdit} className="pl-11 space-y-2">
-                              <input
-                                type="text"
-                                value={editingEntry.comment}
-                                onChange={(e) =>
-                                  setEditingEntry((prev) =>
-                                    prev ? { ...prev, comment: e.target.value } : prev
-                                  )
-                                }
-                                maxLength={1500}
-                                className="admin-input text-xs sm:text-sm"
+                            {isEditingReply && editingEntry ? (
+                              <form onSubmit={handleSaveEdit} className="pl-11 space-y-2">
+                                <input
+                                  type="text"
+                                  value={editingEntry.comment}
+                                  onChange={(e) =>
+                                    setEditingEntry((prev) =>
+                                      prev ? { ...prev, comment: e.target.value } : prev
+                                    )
+                                  }
+                                  maxLength={1500}
+                                  className="admin-input text-xs sm:text-sm"
+                                />
+                                {editError && <p className="text-xs text-red-500">{editError}</p>}
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="submit"
+                                    disabled={savingEdit}
+                                    className="gold-btn rounded-lg px-3 py-1 text-xs font-semibold disabled:opacity-60"
+                                  >
+                                    {savingEdit ? 'Đang lưu...' : 'Lưu'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingEntry(null)}
+                                    className="rounded-lg border border-zinc-200 dark:border-white/[0.1] px-2.5 py-1 text-xs text-zinc-500"
+                                  >
+                                    Hủy
+                                  </button>
+                                </div>
+                              </form>
+                            ) : (
+                              <ExpandableText
+                                text={reply.comment}
+                                className="pl-11 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300"
                               />
-                              {editError && <p className="text-xs text-red-500">{editError}</p>}
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="submit"
-                                  disabled={savingEdit}
-                                  className="gold-btn rounded-lg px-3 py-1 text-xs font-semibold disabled:opacity-60"
-                                >
-                                  {savingEdit ? 'Đang lưu...' : 'Lưu'}
-                                </button>
+                            )}
+
+                            {user && (
+                              <div className="pl-11">
                                 <button
                                   type="button"
-                                  onClick={() => setEditingEntry(null)}
-                                  className="rounded-lg border border-zinc-200 dark:border-white/[0.1] px-2.5 py-1 text-xs text-zinc-500"
+                                  onClick={() =>
+                                    startReply(
+                                      item.id,
+                                      authorDisplayName,
+                                      reply.user.handle || replyAuthorName
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-amber-700 dark:hover:text-[#F3E5AB]"
                                 >
-                                  Hủy
+                                  <CornerDownRight className="h-3 w-3" />
+                                  Trả lời {replyAuthorName}
                                 </button>
                               </div>
-                            </form>
-                          ) : (
-                            <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line pl-11">
-                              {reply.comment}
-                            </p>
-                          )}
+                            )}
+                          </div>
+                        );
+                      }
+                    )}
 
-                          {user && (
-                            <div className="pl-11">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  startReply(
-                                    item.id,
-                                    authorDisplayName,
-                                    reply.user.handle || replyAuthorName
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-amber-700 dark:hover:text-[#F3E5AB]"
-                              >
-                                <CornerDownRight className="h-3 w-3" />
-                                Trả lời {replyAuthorName}
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                    {item.replies.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => toggleThreadReplies(item.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/80 dark:border-white/[0.1] bg-zinc-50/70 dark:bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-[#F3E5AB] hover:border-amber-600/40 dark:hover:border-[#D4AF37]/40 transition-colors"
+                      >
+                        {expandedThreads[item.id] ? (
+                          <>
+                            <ChevronUp className="h-3.5 w-3.5" />
+                            <span>Thu gọn phản hồi</span>
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown className="h-3.5 w-3.5" />
+                            <span>Xem thêm {item.replies.length - 2} phản hồi</span>
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
                 )}
 

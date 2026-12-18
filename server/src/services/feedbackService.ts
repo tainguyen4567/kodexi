@@ -2,7 +2,26 @@ import { FeedbackTargetType, OrderStatus } from '@prisma/client';
 import { prisma } from '../config/db';
 import { AppError } from '../utils/AppError';
 import { CACHE_KEYS, cacheDelete, cacheGetOrSet } from '../utils/cache';
-import { moderateComment } from './aiModerationService';
+import { moderateComment, precheckCommentFast } from './aiModerationService';
+
+function queueBackgroundAiAudit(
+  feedbackId: string,
+  comment: string,
+  targetType: FeedbackTargetType,
+  targetId: string
+): void {
+  void (async () => {
+    try {
+      const verdict = await moderateComment(comment);
+      if (!verdict.allowed) {
+        await prisma.feedback.delete({ where: { id: feedbackId } }).catch(() => {});
+        await cacheDelete([CACHE_KEYS.feedbackByTarget(targetType, targetId), CACHE_KEYS.PUBLIC_HOME]);
+      }
+    } catch {
+      // Ignore background audit network failures
+    }
+  })();
+}
 
 const feedbackUserSelect = {
   id: true,
@@ -153,11 +172,12 @@ export const createFeedback = async (
   const { targetType, targetId, parentId, comment } = payload;
   const rating = payload.rating ?? 5;
 
-  const moderation = await moderateComment(comment);
-  if (!moderation.allowed) {
+  // Instant <1ms rule & cache gate so submitting replies feels instantaneous
+  const fastCheck = precheckCommentFast(comment);
+  if (!fastCheck.allowed) {
     throw new AppError(
       `Bình luận chưa phù hợp với tiêu chuẩn cộng đồng: ${
-        moderation.reason || 'Vui lòng sử dụng ngôn từ lịch sự, tôn trọng.'
+        fastCheck.reason || 'Vui lòng sử dụng ngôn từ lịch sự, tôn trọng.'
       }`,
       400
     );
@@ -236,7 +256,15 @@ export const createFeedback = async (
     include: { user: { select: feedbackUserSelect } },
   });
 
-  await cacheDelete([CACHE_KEYS.feedbackByTarget(targetType, targetId)]);
+  await cacheDelete([
+    CACHE_KEYS.feedbackByTarget(targetType, targetId),
+    ...(resolvedParentId ? [] : [CACHE_KEYS.PUBLIC_HOME]),
+  ]);
+
+  if (fastCheck.source !== 'cache') {
+    queueBackgroundAiAudit(created.id, created.comment, targetType, targetId);
+  }
+
   return formatEntry(created);
 };
 
@@ -265,11 +293,11 @@ export const updateFeedback = async (
     throw new AppError('Bạn chỉ có thể chỉnh sửa bình luận của chính mình', 403);
   }
 
-  const moderation = await moderateComment(payload.comment);
-  if (!moderation.allowed) {
+  const fastCheck = precheckCommentFast(payload.comment);
+  if (!fastCheck.allowed) {
     throw new AppError(
       `Nội dung chỉnh sửa chưa phù hợp với tiêu chuẩn cộng đồng: ${
-        moderation.reason || 'Vui lòng sử dụng ngôn từ lịch sự, tôn trọng.'
+        fastCheck.reason || 'Vui lòng sử dụng ngôn từ lịch sự, tôn trọng.'
       }`,
       400
     );
@@ -290,7 +318,10 @@ export const updateFeedback = async (
   const targetId =
     existing.targetType === FeedbackTargetType.PRODUCT ? existing.productId : existing.postId;
   if (targetId) {
-    await cacheDelete([CACHE_KEYS.feedbackByTarget(existing.targetType, targetId)]);
+    await cacheDelete([CACHE_KEYS.feedbackByTarget(existing.targetType, targetId), CACHE_KEYS.PUBLIC_HOME]);
+    if (fastCheck.source !== 'cache') {
+      queueBackgroundAiAudit(updated.id, updated.comment, existing.targetType, targetId);
+    }
   }
 
   return formatEntry(updated);
@@ -313,6 +344,6 @@ export const deleteFeedback = async (feedbackId: string, userId: string, role: s
   const targetId =
     existing.targetType === FeedbackTargetType.PRODUCT ? existing.productId : existing.postId;
   if (targetId) {
-    await cacheDelete([CACHE_KEYS.feedbackByTarget(existing.targetType, targetId)]);
+    await cacheDelete([CACHE_KEYS.feedbackByTarget(existing.targetType, targetId), CACHE_KEYS.PUBLIC_HOME]);
   }
 };

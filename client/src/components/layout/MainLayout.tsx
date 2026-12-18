@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { SideRaysBackground } from '../common/SideRaysBackground';
+import { CustomerSupportWidget } from '../common/CustomerSupportWidget';
 import { useTheme } from '../../context/ThemeContext';
 
 export const MainLayout: React.FC = () => {
@@ -36,6 +37,8 @@ export const MainLayout: React.FC = () => {
         </main>
         <Footer />
       </div>
+
+      <CustomerSupportWidget />
     </div>
   );
 };
