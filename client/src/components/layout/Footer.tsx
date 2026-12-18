@@ -21,7 +21,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="border-t border-zinc-200/80 dark:border-[#D4AF37]/15 bg-white/60 dark:bg-[#08080D]/90 mt-20">
+    <footer className="border-t border-zinc-200/90 dark:border-[#D4AF37]/15 bg-white/85 dark:bg-[#08080D]/90 mt-20">
       <div className="w-full px-4 sm:px-8 lg:px-12 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
         {/* Brand column */}
         <div className="lg:col-span-4 space-y-3">
@@ -29,19 +29,19 @@ export const Footer: React.FC = () => {
             <img src="/logo.png" alt="Kodexi logo" className="h-7 w-7 object-contain" />
             <div>
               <span className="block text-sm font-semibold">Kodexi</span>
-              <span className="block text-[10px] font-mono text-[#D4AF37]">dev.platform</span>
+              <span className="block text-[10px] font-mono text-amber-700 dark:text-[#D4AF37]">dev.platform</span>
             </div>
           </Link>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-sm">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-sm">
             Hệ sinh thái Source Code thực chiến, Game Studio, 20 Web Tools 100% Client-Side và Tech
             Blog chuyên sâu cho lập trình viên Việt Nam.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
-            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-600/25 dark:border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
               <ShieldCheck className="h-3 w-3" />
               100% Client-Side
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-medium text-[#D4AF37]">
+            <span className="inline-flex items-center gap-1 rounded-md border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-medium text-amber-800 dark:text-[#D4AF37]">
               <Zap className="h-3 w-3" />
               VietQR Tự Động
             </span>
@@ -103,8 +103,8 @@ export const Footer: React.FC = () => {
 
         {/* Lead Magnet Newsletter */}
         <div className="lg:col-span-4">
-          <div className="bento-card p-5 space-y-3 border-[#D4AF37]/25">
-            <span className="inline-block font-mono text-[10px] uppercase tracking-widest text-[#D4AF37]">
+          <div className="bento-card p-5 space-y-3 border-amber-600/25 dark:border-[#D4AF37]/25">
+            <span className="inline-block font-mono text-[10px] uppercase tracking-widest text-amber-700 dark:text-[#D4AF37]">
               Weekly Digest • 0đ
             </span>
             <h4 className="text-sm font-semibold">Nhận Source Code & Tech Digest</h4>

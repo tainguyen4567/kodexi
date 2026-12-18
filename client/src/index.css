@@ -4,12 +4,18 @@
 
 @layer utilities {
   .bento-card {
-    @apply rounded-2xl border border-zinc-200/80 dark:border-[#D4AF37]/15 bg-white/85 dark:bg-[#111118]/75 backdrop-blur-xl transition-all duration-300;
+    @apply rounded-2xl border border-zinc-200/90 dark:border-[#D4AF37]/15 bg-white/95 dark:bg-[#111118]/75 shadow-[0_6px_24px_-8px_rgba(24,24,27,0.08)] dark:shadow-none backdrop-blur-md dark:backdrop-blur-xl transition-all duration-300;
   }
   .bento-card-hover {
-    @apply bento-card hover:border-amber-500/40 dark:hover:border-[#D4AF37]/40 hover:shadow-[0_14px_40px_-16px_rgba(212,175,55,0.22)];
+    @apply bento-card hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 hover:shadow-[0_14px_34px_-12px_rgba(180,130,20,0.2)] dark:hover:shadow-[0_14px_40px_-16px_rgba(212,175,55,0.22)];
   }
   .gold-gradient-text {
+    background: linear-gradient(125deg, #7a5207 0%, #b47d14 45%, #8a5a08 80%, #c48d1f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .gold-gradient-text {
     background: linear-gradient(125deg, #b88b1e 0%, #f3e5ab 45%, #d4af37 75%, #fff2c6 100%);
     -webkit-background-clip: text;
     background-clip: text;

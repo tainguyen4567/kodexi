@@ -103,17 +103,17 @@ export const Navbar: React.FC = () => {
   const mobileNavClass = ({ isActive }: { isActive: boolean }) =>
     `text-xs whitespace-nowrap rounded-full px-3 py-1 transition-colors inline-flex items-center gap-1 ${
       isActive
-        ? 'bg-[#D4AF37]/15 text-[#D4AF37] dark:text-[#F3E5AB] font-medium border border-[#D4AF37]/35'
-        : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+        ? 'bg-amber-500/15 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB] font-medium border border-amber-600/35 dark:border-[#D4AF37]/35'
+        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
     }`;
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-zinc-200/80 dark:border-[#D4AF37]/15 bg-white/80 dark:bg-[#07070B]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-zinc-200/90 dark:border-[#D4AF37]/15 bg-white/90 dark:bg-[#07070B]/80 backdrop-blur-xl">
         {/* Top subtle luxury announcement strip */}
-        <div className="hidden lg:flex items-center justify-between px-4 sm:px-8 lg:px-12 py-1.5 border-b border-zinc-200/60 dark:border-white/[0.05] text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+        <div className="hidden lg:flex items-center justify-between px-4 sm:px-8 lg:px-12 py-1.5 border-b border-zinc-200/70 dark:border-white/[0.05] text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-600 dark:text-zinc-400">
           <span className="inline-flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Hệ sinh thái mã nguồn · 20 Web Tools 100% Client-Side
           </span>
           <span>VietQR Tự Động · Source Code · Game Store · Tech Blog</span>
@@ -128,13 +128,13 @@ export const Navbar: React.FC = () => {
             />
             <div className="leading-tight">
               <span className="block font-semibold tracking-tight text-base">Kodexi</span>
-              <span className="block text-[10px] font-mono text-zinc-500 dark:text-[#D4AF37]/75 tracking-wider">
+              <span className="block text-[10px] font-mono text-amber-700 dark:text-[#D4AF37]/80 tracking-wider">
                 dev.platform
               </span>
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1 rounded-full border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-100/70 dark:bg-[#111118]/80 p-1 backdrop-blur-md">
+          <nav className="hidden md:flex items-center gap-1 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-zinc-100/90 dark:bg-[#111118]/80 p-1 backdrop-blur-md">
             <NavLink
               to="/store"
               onMouseEnter={() => productService.prefetchPublic('SOURCE_CODE')}
@@ -147,7 +147,7 @@ export const Navbar: React.FC = () => {
               onMouseEnter={() => productService.prefetchPublic('GAME')}
               className={navPillClass}
             >
-              <Gamepad2 className="h-3.5 w-3.5 text-[#D4AF37]" />
+              <Gamepad2 className="h-3.5 w-3.5 text-amber-700 dark:text-[#D4AF37]" />
               Game Store
             </NavLink>
             <NavLink to="/tools" className={navPillClass}>
