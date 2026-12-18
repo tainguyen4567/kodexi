@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ExternalLink, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Download, ExternalLink, Lock, Mail } from 'lucide-react';
 import { productService } from '../services/productService';
 import { subscriberService } from '../services/subscriberService';
 import { affiliateService } from '../services/affiliateService';
@@ -124,9 +124,26 @@ export const ProductDetailPage: React.FC = () => {
         <div className="border-t border-zinc-200 dark:border-zinc-800 pt-6 flex flex-wrap items-center justify-between gap-4">
           {product.price === 0 ? (
             leadSent ? (
-              <div className="flex items-center gap-2 text-sm text-emerald-400">
-                <CheckCircle2 className="h-4 w-4" />
-                Đã ghi nhận email! Hệ thống sẽ gửi link tải về hộp thư của bạn.
+              <div className="flex flex-wrap items-center gap-3 text-sm text-emerald-400">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Đã ghi nhận email!
+                </span>
+                {product.downloadUrl ? (
+                  <a
+                    href={product.downloadUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 text-xs font-medium"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Tải Source Code ngay (.zip)
+                  </a>
+                ) : (
+                  <span className="text-xs text-zinc-400">
+                    Hệ thống sẽ gửi link tải về hộp thư của bạn.
+                  </span>
+                )}
               </div>
             ) : (
               <form onSubmit={handleLeadMagnet} className="flex flex-wrap items-center gap-2 w-full sm:w-auto">

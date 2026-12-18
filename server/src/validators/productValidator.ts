@@ -14,6 +14,7 @@ export const productSchema = z.object({
     previewUrl: z.string().url().optional().or(z.literal('')).nullable(),
     demoUrl: z.string().url().optional().or(z.literal('')).nullable(),
     downloadUrl: z.string().url().optional().or(z.literal('')).nullable(),
+    storageKey: z.string().max(400).optional().or(z.literal('')).nullable(),
     techStack: z.array(z.string()).default([]),
     features: z.array(z.string()).default([]),
     version: z.string().default('1.0.0'),

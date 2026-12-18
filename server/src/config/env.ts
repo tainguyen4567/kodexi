@@ -22,4 +22,8 @@ export const env = {
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
   cloudinaryFolder: process.env.CLOUDINARY_FOLDER || 'kodexi',
+  supabaseUrl: (process.env.SUPABASE_URL || '').replace(/\/+$/, ''),
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  supabasePublicBucket: process.env.SUPABASE_PUBLIC_BUCKET || 'kodexi-media',
+  supabasePrivateBucket: process.env.SUPABASE_PRIVATE_BUCKET || 'kodexi-private',
 };

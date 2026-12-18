@@ -73,7 +73,12 @@ export const getProductBySlug = async (slug: string) => {
 };
 
 export const createProduct = async (
-  data: Prisma.ProductCreateInput & { slug?: string; demoUrl?: string | null; downloadUrl?: string | null }
+  data: Prisma.ProductCreateInput & {
+    slug?: string;
+    demoUrl?: string | null;
+    downloadUrl?: string | null;
+    storageKey?: string | null;
+  }
 ) => {
   const slug = data.slug ? toSlug(data.slug) : toSlug(data.title);
   const existing = await prisma.product.findUnique({ where: { slug } });
@@ -88,6 +93,7 @@ export const createProduct = async (
       previewUrl: data.previewUrl || null,
       demoUrl: data.demoUrl || null,
       downloadUrl: data.downloadUrl || null,
+      storageKey: data.storageKey || null,
     },
   });
   await cacheDelete(productCacheKeys());
@@ -96,7 +102,12 @@ export const createProduct = async (
 
 export const updateProduct = async (
   id: string,
-  data: Partial<Prisma.ProductUpdateInput> & { price?: number; demoUrl?: string | null; downloadUrl?: string | null }
+  data: Partial<Prisma.ProductUpdateInput> & {
+    price?: number;
+    demoUrl?: string | null;
+    downloadUrl?: string | null;
+    storageKey?: string | null;
+  }
 ) => {
   const existing = await prisma.product.findUnique({ where: { id } });
   if (!existing) throw new AppError('Không tìm thấy sản phẩm', 404);
@@ -110,6 +121,7 @@ export const updateProduct = async (
       previewUrl: data.previewUrl === '' ? null : data.previewUrl,
       demoUrl: data.demoUrl === '' ? null : data.demoUrl,
       downloadUrl: data.downloadUrl === '' ? null : data.downloadUrl,
+      storageKey: data.storageKey === '' ? null : data.storageKey,
     },
   });
   await cacheDelete(productCacheKeys(existing.slug));
