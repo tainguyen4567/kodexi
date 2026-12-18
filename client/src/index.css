@@ -15,6 +15,12 @@
   .admin-input {
     @apply w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/70 dark:bg-[#0B0B11] px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-amber-600 dark:focus:border-[#D4AF37] transition-colors;
   }
+  .admin-input-icon-left {
+    @apply pl-10;
+  }
+  .admin-input-icon-both {
+    @apply pl-10 pr-10;
+  }
   .gold-gradient-text {
     background: linear-gradient(125deg, #7a5207 0%, #b47d14 45%, #8a5a08 80%, #c48d1f 100%);
     -webkit-background-clip: text;

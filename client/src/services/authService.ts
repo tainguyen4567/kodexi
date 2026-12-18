@@ -1,5 +1,5 @@
 import { api } from './api';
-import { ApiResponse, User, UserLibrary } from '../types';
+import { ApiResponse, PublicProfileData, User, UserLibrary } from '../types';
 
 export interface AuthPayload {
   token: string;
@@ -64,8 +64,15 @@ export const authService = {
     location?: string;
     avatarUrl?: string;
     coverUrl?: string;
+    isProfileLocked?: boolean;
   }) {
     const { data } = await api.patch<ApiResponse<User>>('/auth/profile', payload);
+    return data.data;
+  },
+  async getPublicProfile(identifier: string) {
+    const { data } = await api.get<ApiResponse<PublicProfileData>>(
+      `/auth/users/${encodeURIComponent(identifier)}`
+    );
     return data.data;
   },
   async changePassword(payload: { currentPassword?: string; newPassword: string }) {

@@ -77,6 +77,7 @@ export const updateProfileSchema = z.object({
     location: z.string().trim().max(80, 'Địa điểm tối đa 80 ký tự').optional(),
     avatarUrl: z.string().trim().url('Avatar URL không hợp lệ').or(z.literal('')).optional(),
     coverUrl: z.string().trim().url('Ảnh bìa URL không hợp lệ').or(z.literal('')).optional(),
+    isProfileLocked: z.boolean().optional(),
   }),
 });
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   Bookmark,
   Camera,
@@ -11,25 +11,35 @@ import {
   Eye,
   EyeOff,
   Gamepad2,
+  Globe,
   KeyRound,
   Lock,
   LogOut,
   MapPin,
+  Maximize2,
   Package,
   Play,
   QrCode,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Wrench,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/authService';
 import { uploadService } from '../services/uploadService';
-import { ProfileOrderItem, ProfileProductItem, UserLibrary } from '../types';
+import {
+  ProfileOrderItem,
+  ProfileProductItem,
+  PublicProfileData,
+  UserLibrary,
+} from '../types';
 import { formatDate, formatVND } from '../utils/format';
 import { SeoHead } from '../components/common/SeoHead';
 import { AdminDashboardSkeleton } from '../components/common/Skeleton';
+import { ImageCropModal } from '../components/common/ImageCropModal';
 
 type ProfileTab = 'library' | 'orders' | 'tools' | 'settings';
 
@@ -45,6 +55,7 @@ export const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
 
   const [tab, setTab] = useState<ProfileTab>('library');
+  const [visitorPreview, setVisitorPreview] = useState(false);
   const [library, setLibrary] = useState<UserLibrary>({ orders: [], freeProducts: [] });
   const [libLoading, setLibLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -56,16 +67,24 @@ export const ProfilePage: React.FC = () => {
   const [bio, setBio] = useState(user?.bio || '');
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
   const [coverUrl, setCoverUrl] = useState(user?.coverUrl || '');
+  const [isProfileLocked, setIsProfileLocked] = useState(Boolean(user?.isProfileLocked));
   const [savingProfile, setSavingProfile] = useState(false);
+  const [togglingLock, setTogglingLock] = useState(false);
   const [profileNotice, setProfileNotice] = useState('');
   const [profileError, setProfileError] = useState('');
 
-  // Image upload & fallback states
+  // Image crop, upload & lightbox states
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const coverInputRef = useRef<HTMLInputElement | null>(null);
+  const [cropPending, setCropPending] = useState<{ file: File; mode: 'avatar' | 'cover' } | null>(
+    null
+  );
   const [uploadingTarget, setUploadingTarget] = useState<'avatar' | 'cover' | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [coverFailed, setCoverFailed] = useState(false);
+  const [lightbox, setLightbox] = useState<{ url: string; title: string; isAvatar?: boolean } | null>(
+    null
+  );
 
   // Password states
   const [currentPassword, setCurrentPassword] = useState('');
@@ -84,6 +103,7 @@ export const ProfilePage: React.FC = () => {
     setBio(user.bio || '');
     setAvatarUrl(user.avatarUrl || '');
     setCoverUrl(user.coverUrl || '');
+    setIsProfileLocked(Boolean(user.isProfileLocked));
     setAvatarFailed(false);
     setCoverFailed(false);
   }, [user]);
@@ -97,6 +117,15 @@ export const ProfilePage: React.FC = () => {
       .catch(() => {})
       .finally(() => setLibLoading(false));
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightbox(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox]);
 
   const paidOrders = useMemo(
     () => library.orders.filter((o) => o.status === 'PAID'),
@@ -143,37 +172,51 @@ export const ProfilePage: React.FC = () => {
 
   const displayName = user.name || user.email.split('@')[0];
   const displayHandle = user.handle ? `@${user.handle}` : `@${user.email.split('@')[0]}`;
-  const initials = displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'KX';
+  const publicProfilePath = user.handle ? `/u/${user.handle}` : `/u/${user.id}`;
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join('') || 'KX';
   const joinedLabel = user.createdAt
     ? new Intl.DateTimeFormat('vi-VN', { month: '2-digit', year: 'numeric' }).format(
         new Date(user.createdAt)
       )
     : '2026';
 
-  const handleCopyKey = async (id: string, value: string) => {
+  const handleCopyValue = async (id: string, value: string) => {
     await navigator.clipboard.writeText(value);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 1500);
   };
 
-  const handleImagePick = async (
-    target: 'avatar' | 'cover',
+  const handleSelectRawImage = (
+    mode: 'avatar' | 'cover',
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
+    if (!file.type.startsWith('image/')) {
+      setProfileError('Vui lòng chọn tệp hình ảnh (JPG, PNG, WebP hoặc AVIF).');
+      return;
+    }
     setProfileError('');
     setProfileNotice('');
+    setCropPending({ file, mode });
+  };
+
+  const handleConfirmCropUpload = async (croppedFile: File) => {
+    if (!cropPending) return;
+    const target = cropPending.mode;
+    setCropPending(null);
+
     setUploadingTarget(target);
     try {
-      const uploadedUrl = await uploadService.uploadProfileImage(file);
+      const uploadedUrl = await uploadService.uploadProfileImage(croppedFile);
       const updated = await authService.updateProfile(
         target === 'avatar' ? { avatarUrl: uploadedUrl } : { coverUrl: uploadedUrl }
       );
@@ -181,7 +224,9 @@ export const ProfilePage: React.FC = () => {
       else setCoverFailed(false);
       updateUserLocal(updated);
       setProfileNotice(
-        target === 'avatar' ? 'Đã cập nhật ảnh đại diện!' : 'Đã cập nhật ảnh bìa hồ sơ!'
+        target === 'avatar'
+          ? 'Đã cắt & cập nhật ảnh đại diện thành công!'
+          : 'Đã cắt & cập nhật ảnh bìa thành công!'
       );
     } catch (err: unknown) {
       const msg =
@@ -190,6 +235,30 @@ export const ProfilePage: React.FC = () => {
       setProfileError(msg);
     } finally {
       setUploadingTarget(null);
+    }
+  };
+
+  const handleToggleLock = async () => {
+    const nextLocked = !Boolean(user.isProfileLocked);
+    setProfileError('');
+    setProfileNotice('');
+    setTogglingLock(true);
+    try {
+      const updated = await authService.updateProfile({ isProfileLocked: nextLocked });
+      updateUserLocal(updated);
+      setIsProfileLocked(Boolean(updated.isProfileLocked));
+      setProfileNotice(
+        nextLocked
+          ? 'Đã bật khóa hồ sơ: người lạ sẽ không thể xem thông tin và ảnh của bạn.'
+          : 'Đã mở khóa hồ sơ: mọi người có thể xem trang cá nhân của bạn.'
+      );
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Không thể cập nhật quyền riêng tư';
+      setProfileError(msg);
+    } finally {
+      setTogglingLock(false);
     }
   };
 
@@ -206,6 +275,7 @@ export const ProfilePage: React.FC = () => {
         bio: bio.trim(),
         avatarUrl: avatarUrl.trim(),
         coverUrl: coverUrl.trim(),
+        isProfileLocked,
       });
       updateUserLocal(updated);
       setProfileNotice('Đã lưu thông tin hồ sơ thành công!');
@@ -272,8 +342,35 @@ export const ProfilePage: React.FC = () => {
     );
   };
 
+  // Preview mode when owner clicks "Xem như người lạ" and profile is locked
+  if (visitorPreview && user.isProfileLocked) {
+    return (
+      <div className="max-w-5xl mx-auto space-y-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-4 py-3 text-xs sm:text-sm">
+          <span className="inline-flex items-center gap-2 font-medium text-amber-800 dark:text-[#F3E5AB]">
+            <Eye className="h-4 w-4" />
+            Bạn đang xem trước giao diện khi người lạ truy cập {publicProfilePath}
+          </span>
+          <button
+            type="button"
+            onClick={() => setVisitorPreview(false)}
+            className="gold-btn rounded-full px-4 py-1.5 text-xs font-semibold"
+          >
+            Quay lại chế độ Chủ tài khoản
+          </button>
+        </div>
+
+        <LockedProfileCard
+          name={displayName}
+          handle={displayHandle}
+          joinedLabel={joinedLabel}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       <SeoHead
         title={`${displayName} — Hồ sơ Kodexi`}
         description="Quản lý hồ sơ thành viên Kodexi, kho Source Code, Game Store đã sở hữu và lịch sử thanh toán VietQR."
@@ -285,27 +382,52 @@ export const ProfilePage: React.FC = () => {
         ref={avatarInputRef}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
-        onChange={(e) => handleImagePick('avatar', e)}
+        onChange={(e) => handleSelectRawImage('avatar', e)}
         className="hidden"
       />
       <input
         ref={coverInputRef}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
-        onChange={(e) => handleImagePick('cover', e)}
+        onChange={(e) => handleSelectRawImage('cover', e)}
         className="hidden"
       />
 
-      {/* 1. LUXURY PROFILE HERO CARD */}
+      {visitorPreview && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-4 py-3 text-xs sm:text-sm">
+          <span className="inline-flex items-center gap-2 font-medium text-amber-800 dark:text-[#F3E5AB]">
+            <Eye className="h-4 w-4" />
+            Đang xem ở chế độ Người lạ (Hồ sơ đang Công khai)
+          </span>
+          <button
+            type="button"
+            onClick={() => setVisitorPreview(false)}
+            className="gold-btn rounded-full px-4 py-1.5 text-xs font-semibold"
+          >
+            Quay lại chế độ Chủ tài khoản
+          </button>
+        </div>
+      )}
+
+      {/* 1. LUXURY PROFILE HERO CARD (Balanced 16:5 Banner + Click-to-Zoom + Privacy Controls) */}
       <section className="bento-card border-amber-600/20 dark:border-[#D4AF37]/20">
-        {/* Cover Banner */}
-        <div className="relative h-40 sm:h-52 w-full overflow-hidden rounded-t-2xl border-b border-zinc-200/80 dark:border-white/[0.08] bg-[#0e0f17]">
+        {/* Cover Banner: matched 16:5 ratio with crop modal */}
+        <div
+          onClick={() => {
+            if (user.coverUrl && !coverFailed) {
+              setLightbox({ url: user.coverUrl, title: `Ảnh bìa — ${displayName}` });
+            }
+          }}
+          className={`relative aspect-[16/5] min-h-[170px] max-h-[340px] w-full overflow-hidden rounded-t-2xl border-b border-zinc-200/80 dark:border-white/[0.08] bg-[#0e0f17] group ${
+            user.coverUrl && !coverFailed ? 'cursor-zoom-in' : ''
+          }`}
+        >
           {user.coverUrl && !coverFailed ? (
             <img
               src={user.coverUrl}
               alt="Ảnh bìa hồ sơ"
               onError={() => setCoverFailed(true)}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
             />
           ) : (
             <div
@@ -317,32 +439,99 @@ export const ProfilePage: React.FC = () => {
               }}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25 pointer-events-none" />
 
-          <div className="relative z-10 flex items-center justify-between gap-2 p-3.5 sm:p-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-xs font-medium text-zinc-100">
-              <Eye className="h-3.5 w-3.5 text-[#F3E5AB]" />
-              Chế độ: Chủ tài khoản
-            </span>
+          {/* Top Bar on Banner */}
+          <div className="absolute top-3.5 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {!visitorPreview && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setVisitorPreview(true);
+                  }}
+                  title="Xem trước cách người lạ thấy hồ sơ của bạn"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 px-3 py-1 text-xs font-medium text-zinc-100 transition-colors"
+                >
+                  <Eye className="h-3.5 w-3.5 text-[#F3E5AB]" />
+                  Xem như người lạ
+                </button>
+              )}
 
-            <button
-              type="button"
-              disabled={uploadingTarget !== null}
-              onClick={() => coverInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/20 px-3.5 py-1 text-xs font-medium text-zinc-100 transition-colors disabled:opacity-50"
-            >
-              <Camera className="h-3.5 w-3.5 text-[#F3E5AB]" />
-              {uploadingTarget === 'cover' ? 'Đang tải...' : 'Đổi ảnh bìa'}
-            </button>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full backdrop-blur-md border px-3 py-1 text-xs font-medium ${
+                  user.isProfileLocked
+                    ? 'bg-amber-950/75 border-[#D4AF37]/45 text-[#F3E5AB]'
+                    : 'bg-emerald-950/65 border-emerald-400/35 text-emerald-200'
+                }`}
+              >
+                {user.isProfileLocked ? (
+                  <>
+                    <Lock className="h-3.5 w-3.5" />
+                    Đã khóa với người lạ
+                  </>
+                ) : (
+                  <>
+                    <Globe className="h-3.5 w-3.5" />
+                    Hồ sơ công khai
+                  </>
+                )}
+              </span>
+            </div>
+
+            {!visitorPreview && (
+              <div className="flex items-center gap-2">
+                {user.coverUrl && !coverFailed && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setLightbox({ url: user.coverUrl!, title: `Ảnh bìa — ${displayName}` });
+                    }}
+                    title="Phóng to ảnh bìa"
+                    className="inline-flex items-center gap-1 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/20 px-2.5 py-1 text-xs font-medium text-zinc-100 transition-colors"
+                  >
+                    <Maximize2 className="h-3.5 w-3.5 text-[#F3E5AB]" />
+                    Xem ảnh
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={uploadingTarget !== null}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    coverInputRef.current?.click();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/20 px-3.5 py-1 text-xs font-medium text-zinc-100 transition-colors disabled:opacity-50"
+                >
+                  <Camera className="h-3.5 w-3.5 text-[#F3E5AB]" />
+                  {uploadingTarget === 'cover' ? 'Đang tải...' : 'Đổi ảnh bìa'}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Profile Identity Row */}
         <div className="px-5 sm:px-7 pb-6 pt-0 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 min-w-0">
-            {/* Avatar sits cleanly across the bottom edge of the cover without clipping camera button */}
-            <div className="relative z-20 -mt-10 sm:-mt-12 h-20 w-20 sm:h-24 sm:w-24 shrink-0">
-              <div className="h-full w-full rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center">
+            {/* Avatar sits cleanly across bottom edge of cover; clickable to view full size */}
+            <div className="relative z-20 -mt-12 sm:-mt-14 h-24 w-24 sm:h-28 sm:w-28 shrink-0">
+              <div
+                onClick={() => {
+                  if (user.avatarUrl && !avatarFailed) {
+                    setLightbox({
+                      url: user.avatarUrl,
+                      title: `Ảnh đại diện — ${displayName}`,
+                      isAvatar: true,
+                    });
+                  }
+                }}
+                className={`h-full w-full rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center ${
+                  user.avatarUrl && !avatarFailed ? 'cursor-zoom-in' : ''
+                }`}
+              >
                 {user.avatarUrl && !avatarFailed ? (
                   <img
                     src={user.avatarUrl}
@@ -356,15 +545,21 @@ export const ProfilePage: React.FC = () => {
                   </span>
                 )}
               </div>
-              <button
-                type="button"
-                disabled={uploadingTarget !== null}
-                onClick={() => avatarInputRef.current?.click()}
-                title="Đổi ảnh đại diện"
-                className="absolute -bottom-0.5 -right-0.5 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 text-[#F3E5AB] border-2 border-white dark:border-[#111118] shadow-md hover:scale-105 transition-transform disabled:opacity-50"
-              >
-                <Camera className="h-3.5 w-3.5" />
-              </button>
+
+              {!visitorPreview && (
+                <button
+                  type="button"
+                  disabled={uploadingTarget !== null}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    avatarInputRef.current?.click();
+                  }}
+                  title="Chọn & cắt ảnh đại diện"
+                  className="absolute bottom-0.5 right-0.5 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 text-[#F3E5AB] border-2 border-white dark:border-[#111118] shadow-md hover:scale-105 transition-transform disabled:opacity-50"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
 
             <div className="min-w-0 space-y-1.5 pt-1 sm:pt-4">
@@ -384,7 +579,9 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-zinc-500 dark:text-zinc-400">
-                <span className="text-amber-700 dark:text-[#D4AF37] font-medium">{displayHandle}</span>
+                <span className="text-amber-700 dark:text-[#D4AF37] font-medium">
+                  {displayHandle}
+                </span>
                 <span>·</span>
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5 shrink-0" />
@@ -424,27 +621,54 @@ export const ProfilePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setTab('settings')}
-                className="gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold"
-              >
-                <Edit3 className="h-3.5 w-3.5" />
-                Chỉnh sửa hồ sơ
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  logout();
-                  navigate('/');
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-white/[0.12] px-4 py-2 text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Đăng xuất
-              </button>
-            </div>
+            {!visitorPreview && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={togglingLock}
+                  onClick={handleToggleLock}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors disabled:opacity-50 ${
+                    user.isProfileLocked
+                      ? 'border-amber-600/45 dark:border-[#D4AF37]/45 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB]'
+                      : 'border-zinc-200 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-200 hover:border-amber-600/40 dark:hover:border-[#D4AF37]/40'
+                  }`}
+                >
+                  {user.isProfileLocked ? (
+                    <>
+                      <Lock className="h-3.5 w-3.5" />
+                      Mở khóa hồ sơ
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="h-3.5 w-3.5" />
+                      Khóa với người lạ
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTab('settings')}
+                  className="gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                  Chỉnh sửa
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    navigate('/');
+                  }}
+                  title="Đăng xuất"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-white/[0.12] px-3.5 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Đăng xuất
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -462,23 +686,25 @@ export const ProfilePage: React.FC = () => {
       )}
 
       {/* 2. PROFILE TABS */}
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-zinc-200 dark:border-white/[0.1] bg-white/85 dark:bg-[#111118]/85 p-1 backdrop-blur-md">
-        {tabButton(
-          'library',
-          <Package className="h-3.5 w-3.5" />,
-          `Kho tài nguyên (${ownedCodes.length + ownedGames.length})`
-        )}
-        {tabButton(
-          'orders',
-          <QrCode className="h-3.5 w-3.5" />,
-          `Lịch sử VietQR (${library.orders.length})`
-        )}
-        {tabButton('tools', <Bookmark className="h-3.5 w-3.5" />, 'Web Tools & Khám phá')}
-        {tabButton('settings', <Settings className="h-3.5 w-3.5" />, 'Cài đặt tài khoản')}
-      </div>
+      {!visitorPreview && (
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-zinc-200 dark:border-white/[0.1] bg-white/85 dark:bg-[#111118]/85 p-1 backdrop-blur-md">
+          {tabButton(
+            'library',
+            <Package className="h-3.5 w-3.5" />,
+            `Kho tài nguyên (${ownedCodes.length + ownedGames.length})`
+          )}
+          {tabButton(
+            'orders',
+            <QrCode className="h-3.5 w-3.5" />,
+            `Lịch sử VietQR (${library.orders.length})`
+          )}
+          {tabButton('tools', <Bookmark className="h-3.5 w-3.5" />, 'Web Tools & Khám phá')}
+          {tabButton('settings', <Settings className="h-3.5 w-3.5" />, 'Cài đặt tài khoản')}
+        </div>
+      )}
 
       {/* 3. TAB CONTENTS */}
-      {tab === 'library' && (
+      {(visitorPreview || tab === 'library') && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Source Code & SaaS Kits */}
           <div className="lg:col-span-7 space-y-3.5">
@@ -553,7 +779,7 @@ export const ProfilePage: React.FC = () => {
                     )}
                   </div>
 
-                  {order && (
+                  {order && !visitorPreview && (
                     <div className="pt-2.5 border-t border-zinc-200/80 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-2 font-mono">
                         <span className="text-zinc-500">Mã đơn:</span>
@@ -563,7 +789,7 @@ export const ProfilePage: React.FC = () => {
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleCopyKey(order.id, order.orderCode)}
+                        onClick={() => handleCopyValue(order.id, order.orderCode)}
                         className="inline-flex items-center gap-1 text-zinc-500 hover:text-amber-700 dark:hover:text-[#F3E5AB]"
                       >
                         {copiedId === order.id ? (
@@ -638,7 +864,7 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      {tab === 'orders' && (
+      {!visitorPreview && tab === 'orders' && (
         <div className="bento-card p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-xl sm:text-2xl font-semibold">
@@ -696,14 +922,10 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      {tab === 'tools' && (
+      {!visitorPreview && tab === 'tools' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {QUICK_SAVED_TOOLS.map((tool) => (
-            <Link
-              key={tool.to}
-              to={tool.to}
-              className="bento-card-hover p-5 space-y-2 group"
-            >
+            <Link key={tool.to} to={tool.to} className="bento-card-hover p-5 space-y-2 group">
               <div className="flex items-center justify-between">
                 <Wrench className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                 <Sparkles className="h-4 w-4 text-amber-700 dark:text-[#D4AF37] opacity-70 group-hover:opacity-100" />
@@ -717,13 +939,30 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      {tab === 'settings' && (
+      {!visitorPreview && tab === 'settings' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Edit Profile Form */}
-          <form onSubmit={handleSaveProfile} className="lg:col-span-7 bento-card p-5 sm:p-6 space-y-4">
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold">
-              Thông tin Hồ sơ Cá nhân
-            </h2>
+          <form
+            onSubmit={handleSaveProfile}
+            className="lg:col-span-7 bento-card p-5 sm:p-6 space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-serif text-xl sm:text-2xl font-semibold">
+                Thông tin Hồ sơ Cá nhân
+              </h2>
+              <button
+                type="button"
+                onClick={() => handleCopyValue('public-link', `${window.location.origin}${publicProfilePath}`)}
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-700 dark:text-[#D4AF37] hover:underline"
+              >
+                {copiedId === 'public-link' ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {copiedId === 'public-link' ? 'Đã copy link' : `Link: ${publicProfilePath}`}
+              </button>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -761,7 +1000,7 @@ export const ProfilePage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="admin-label">Avatar URL (hoặc bấm máy ảnh ở ảnh đại diện)</label>
+                <label className="admin-label">Avatar URL (hoặc bấm máy ảnh để cắt ảnh)</label>
                 <input
                   type="url"
                   value={avatarUrl}
@@ -773,7 +1012,7 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="admin-label">Ảnh bìa URL (hoặc bấm Đổi ảnh bìa ở trên)</label>
+              <label className="admin-label">Ảnh bìa URL (hoặc bấm Đổi ảnh bìa để cắt 16:5)</label>
               <input
                 type="url"
                 value={coverUrl}
@@ -794,6 +1033,25 @@ export const ProfilePage: React.FC = () => {
               />
             </div>
 
+            {/* Privacy Lock Setting */}
+            <label className="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50/70 dark:bg-[#0B0B11] p-3.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={isProfileLocked}
+                onChange={(e) => setIsProfileLocked(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-zinc-300 dark:border-zinc-700 accent-[#D4AF37]"
+              />
+              <div className="space-y-0.5">
+                <span className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5 text-amber-700 dark:text-[#D4AF37]" />
+                  Khóa hồ sơ không cho người lạ xem
+                </span>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Khi bật, người khác truy cập {publicProfilePath} sẽ không xem được ảnh đại diện, ảnh bìa và thông tin cá nhân của bạn.
+                </p>
+              </div>
+            </label>
+
             <button
               type="submit"
               disabled={savingProfile}
@@ -805,7 +1063,10 @@ export const ProfilePage: React.FC = () => {
           </form>
 
           {/* Security & Password Card */}
-          <form onSubmit={handleSavePassword} className="lg:col-span-5 bento-card p-5 sm:p-6 space-y-4">
+          <form
+            onSubmit={handleSavePassword}
+            className="lg:col-span-5 bento-card p-5 sm:p-6 space-y-4"
+          >
             <div className="flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-amber-700 dark:text-[#D4AF37]" />
               <h2 className="font-serif text-xl sm:text-2xl font-semibold">
@@ -835,20 +1096,21 @@ export const ProfilePage: React.FC = () => {
               <div>
                 <label className="admin-label">Mật khẩu hiện tại</label>
                 <div className="relative">
-                  <Lock className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Lock className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
                     required
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="admin-input pl-9 pr-9"
+                    className="admin-input admin-input-icon-both"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label="Hiện/ẩn mật khẩu"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -858,28 +1120,44 @@ export const ProfilePage: React.FC = () => {
 
             <div>
               <label className="admin-label">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={6}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="••••••••"
-                className="admin-input"
-              />
+              <div className="relative">
+                <Lock className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="admin-input admin-input-icon-both"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label="Hiện/ẩn mật khẩu mới"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             <div>
               <label className="admin-label">Xác nhận mật khẩu mới</label>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={6}
-                value={confirmNewPassword}
-                onChange={(e) => setConfirmNewPassword(e.target.value)}
-                placeholder="••••••••"
-                className="admin-input"
-              />
+              <div className="relative">
+                <Lock className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  minLength={6}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="admin-input admin-input-icon-left"
+                />
+              </div>
             </div>
 
             <button
@@ -894,6 +1172,224 @@ export const ProfilePage: React.FC = () => {
                   : 'Tạo mật khẩu mới'}
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Crop Modal */}
+      {cropPending && (
+        <ImageCropModal
+          file={cropPending.file}
+          mode={cropPending.mode}
+          onCancel={() => setCropPending(null)}
+          onConfirm={handleConfirmCropUpload}
+        />
+      )}
+
+      {/* Lightbox Image Viewer */}
+      {lightbox && (
+        <div
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-8"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl w-full flex flex-col items-center space-y-3"
+          >
+            <div className="w-full flex items-center justify-between text-zinc-200 px-1">
+              <p className="text-sm font-medium">{lightbox.title}</p>
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                aria-label="Đóng xem ảnh"
+                className="rounded-full bg-white/10 hover:bg-white/20 p-2 text-white transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <img
+              src={lightbox.url}
+              alt={lightbox.title}
+              className={`max-h-[78vh] w-auto object-contain shadow-2xl border border-white/15 ${
+                lightbox.isAvatar ? 'rounded-2xl' : 'rounded-2xl w-full'
+              }`}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const LockedProfileCard: React.FC<{
+  name: string;
+  handle: string;
+  joinedLabel: string;
+}> = ({ name, handle, joinedLabel }) => (
+  <div className="bento-card p-8 sm:p-12 text-center space-y-4 border-amber-600/25 dark:border-[#D4AF37]/25">
+    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-amber-600/35 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/15 text-amber-700 dark:text-[#F3E5AB]">
+      <Lock className="h-7 w-7" />
+    </div>
+    <div className="space-y-1.5">
+      <p className="text-xs font-mono text-amber-700 dark:text-[#D4AF37]">{handle}</p>
+      <h1 className="font-serif text-2xl sm:text-3xl font-semibold">{name}</h1>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
+        Chủ tài khoản đã bật chế độ <strong>Khóa hồ sơ riêng tư</strong>. Ảnh bìa, ảnh đại diện và thông tin cá nhân hiện đang được ẩn với người lạ.
+      </p>
+      <p className="text-xs font-mono text-zinc-500 pt-1">Thành viên từ {joinedLabel}</p>
+    </div>
+  </div>
+);
+
+export const PublicProfilePage: React.FC = () => {
+  const { identifier } = useParams<{ identifier: string }>();
+  const [profile, setProfile] = useState<PublicProfileData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [lightbox, setLightbox] = useState<{ url: string; title: string } | null>(null);
+
+  useEffect(() => {
+    if (!identifier) return;
+    setLoading(true);
+    setError('');
+    authService
+      .getPublicProfile(identifier)
+      .then(setProfile)
+      .catch(() => setError('Không tìm thấy hồ sơ người dùng này.'))
+      .finally(() => setLoading(false));
+  }, [identifier]);
+
+  if (loading) return <AdminDashboardSkeleton />;
+
+  if (error || !profile) {
+    return (
+      <div className="max-w-xl mx-auto bento-card p-8 text-center space-y-3 mt-10">
+        <ShieldAlert className="h-10 w-10 text-red-400 mx-auto" />
+        <p className="text-sm font-medium">{error || 'Không tìm thấy hồ sơ'}</p>
+        <Link to="/" className="gold-btn inline-flex rounded-full px-4 py-2 text-xs font-semibold">
+          Về trang chủ
+        </Link>
+      </div>
+    );
+  }
+
+  if (profile.isOwner) {
+    return <Navigate to="/profile" replace />;
+  }
+
+  const displayName = profile.name || 'Thành viên Kodexi';
+  const displayHandle = profile.handle ? `@${profile.handle}` : `@user-${profile.id.slice(0, 6)}`;
+  const joinedLabel = new Intl.DateTimeFormat('vi-VN', {
+    month: '2-digit',
+    year: 'numeric',
+  }).format(new Date(profile.createdAt));
+
+  if (profile.locked) {
+    return (
+      <div className="max-w-4xl mx-auto py-6">
+        <SeoHead title={`${displayName} — Hồ sơ riêng tư`} description="Hồ sơ đang được khóa riêng tư." path={`/u/${identifier}`} />
+        <LockedProfileCard name={displayName} handle={displayHandle} joinedLabel={joinedLabel} />
+      </div>
+    );
+  }
+
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase())
+      .join('') || 'KX';
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6">
+      <SeoHead
+        title={`${displayName} (${displayHandle}) — Kodexi`}
+        description={profile.bio || `Hồ sơ thành viên ${displayName} tại Kodexi`}
+        path={`/u/${identifier}`}
+      />
+      <section className="bento-card border-amber-600/20 dark:border-[#D4AF37]/20">
+        <div
+          onClick={() => {
+            if (profile.coverUrl) setLightbox({ url: profile.coverUrl, title: `Ảnh bìa — ${displayName}` });
+          }}
+          className={`relative aspect-[16/5] min-h-[170px] max-h-[340px] w-full overflow-hidden rounded-t-2xl border-b border-zinc-200/80 dark:border-white/[0.08] bg-[#0e0f17] ${
+            profile.coverUrl ? 'cursor-zoom-in' : ''
+          }`}
+        >
+          {profile.coverUrl ? (
+            <img src={profile.coverUrl} alt="Ảnh bìa" className="h-full w-full object-cover" />
+          ) : (
+            <div
+              className="h-full w-full"
+              style={{
+                backgroundImage:
+                  'radial-gradient(ellipse 75% 85% at 75% 15%, rgba(212, 175, 55, 0.34), transparent 62%), radial-gradient(ellipse 60% 70% at 15% 85%, rgba(99, 102, 241, 0.28), transparent 60%)',
+              }}
+            />
+          )}
+        </div>
+
+        <div className="px-5 sm:px-7 pb-6 pt-0 flex flex-col sm:flex-row items-start gap-5">
+          <div
+            onClick={() => {
+              if (profile.avatarUrl) setLightbox({ url: profile.avatarUrl, title: `Ảnh đại diện — ${displayName}` });
+            }}
+            className={`relative z-20 -mt-12 sm:-mt-14 h-24 w-24 sm:h-28 sm:w-28 shrink-0 rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center ${
+              profile.avatarUrl ? 'cursor-zoom-in' : ''
+            }`}
+          >
+            {profile.avatarUrl ? (
+              <img src={profile.avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+            ) : (
+              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#09090D]">
+                {initials}
+              </span>
+            )}
+          </div>
+
+          <div className="space-y-1.5 pt-1 sm:pt-4">
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold">{displayName}</h1>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-500">
+              <span className="text-amber-700 dark:text-[#D4AF37] font-medium">{displayHandle}</span>
+              <span>·</span>
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" />
+                {profile.location || 'Việt Nam'}
+              </span>
+              <span>·</span>
+              <span>Tham gia {joinedLabel}</span>
+            </div>
+            {profile.bio && (
+              <p className="text-sm text-zinc-600 dark:text-zinc-300 max-w-2xl leading-relaxed">
+                {profile.bio}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {lightbox && (
+        <div
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-8"
+        >
+          <div onClick={(e) => e.stopPropagation()} className="relative max-w-4xl w-full flex flex-col items-center space-y-3">
+            <div className="w-full flex items-center justify-between text-zinc-200">
+              <p className="text-sm font-medium">{lightbox.title}</p>
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                className="rounded-full bg-white/10 hover:bg-white/20 p-2 text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <img
+              src={lightbox.url}
+              alt={lightbox.title}
+              className="max-h-[78vh] w-auto rounded-2xl object-contain shadow-2xl border border-white/15"
+            />
+          </div>
         </div>
       )}
     </div>

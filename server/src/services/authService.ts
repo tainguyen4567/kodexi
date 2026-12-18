@@ -30,6 +30,7 @@ const serializeUser = (user: {
   role: Role;
   avatarUrl: string | null;
   coverUrl?: string | null;
+  isProfileLocked?: boolean;
   passwordHash?: string | null;
   googleId?: string | null;
   createdAt?: Date;
@@ -43,6 +44,7 @@ const serializeUser = (user: {
   role: user.role,
   avatarUrl: user.avatarUrl,
   coverUrl: user.coverUrl ?? null,
+  isProfileLocked: Boolean(user.isProfileLocked),
   hasPassword: Boolean(user.passwordHash),
   hasGoogle: Boolean(user.googleId),
   createdAt: user.createdAt ? user.createdAt.toISOString() : undefined,
@@ -58,6 +60,7 @@ const formatAuthResponse = (user: {
   role: Role;
   avatarUrl: string | null;
   coverUrl?: string | null;
+  isProfileLocked?: boolean;
   passwordHash?: string | null;
   googleId?: string | null;
   createdAt?: Date;
@@ -426,6 +429,7 @@ export const getMe = async (userId: string) => {
       role: true,
       avatarUrl: true,
       coverUrl: true,
+      isProfileLocked: true,
       passwordHash: true,
       googleId: true,
       createdAt: true,
@@ -444,6 +448,7 @@ export const updateProfile = async (
     location?: string;
     avatarUrl?: string;
     coverUrl?: string;
+    isProfileLocked?: boolean;
   }
 ) => {
   const current = await prisma.user.findUnique({ where: { id: userId } });
@@ -474,10 +479,69 @@ export const updateProfile = async (
       ...(payload.location !== undefined ? { location: payload.location.trim() || null } : {}),
       ...(payload.avatarUrl !== undefined ? { avatarUrl: payload.avatarUrl.trim() || null } : {}),
       ...(payload.coverUrl !== undefined ? { coverUrl: payload.coverUrl.trim() || null } : {}),
+      ...(payload.isProfileLocked !== undefined ? { isProfileLocked: payload.isProfileLocked } : {}),
     },
   });
 
   return serializeUser(updated);
+};
+
+export const getPublicProfile = async (identifier: string, viewerUserId?: string) => {
+  const clean = identifier.trim().replace(/^@+/, '');
+  if (!clean) throw new AppError('Không tìm thấy hồ sơ người dùng', 404);
+
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [{ handle: clean.toLowerCase() }, { id: clean }],
+    },
+    select: {
+      id: true,
+      name: true,
+      handle: true,
+      bio: true,
+      location: true,
+      role: true,
+      avatarUrl: true,
+      coverUrl: true,
+      isProfileLocked: true,
+      createdAt: true,
+    },
+  });
+
+  if (!user) throw new AppError('Không tìm thấy hồ sơ người dùng', 404);
+
+  const isOwner = Boolean(viewerUserId && viewerUserId === user.id);
+  if (user.isProfileLocked && !isOwner) {
+    return {
+      id: user.id,
+      name: user.name || 'Thành viên Kodexi',
+      handle: user.handle,
+      role: user.role,
+      isProfileLocked: true,
+      locked: true,
+      isOwner: false,
+      avatarUrl: null,
+      coverUrl: null,
+      bio: null,
+      location: null,
+      createdAt: user.createdAt.toISOString(),
+    };
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    handle: user.handle,
+    bio: user.bio,
+    location: user.location,
+    role: user.role,
+    avatarUrl: user.avatarUrl,
+    coverUrl: user.coverUrl,
+    isProfileLocked: user.isProfileLocked,
+    locked: false,
+    isOwner,
+    createdAt: user.createdAt.toISOString(),
+  };
 };
 
 export const changePassword = async (

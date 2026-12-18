@@ -58,3 +58,11 @@ export const getUserLibrary = asyncHandler(async (req: Request, res: Response) =
   const library = await authService.getUserLibrary(req.user!.userId, req.user!.email);
   res.json({ success: true, data: library });
 });
+
+export const getPublicProfile = asyncHandler(async (req: Request, res: Response) => {
+  const identifier = Array.isArray(req.params.identifier)
+    ? req.params.identifier[0]
+    : req.params.identifier;
+  const profile = await authService.getPublicProfile(identifier, req.user?.userId);
+  res.json({ success: true, data: profile });
+});

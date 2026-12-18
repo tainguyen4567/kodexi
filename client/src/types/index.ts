@@ -8,9 +8,25 @@ export interface User {
   role: 'ADMIN' | 'CUSTOMER';
   avatarUrl?: string | null;
   coverUrl?: string | null;
+  isProfileLocked?: boolean;
   hasPassword?: boolean;
   hasGoogle?: boolean;
   createdAt?: string;
+}
+
+export interface PublicProfileData {
+  id: string;
+  name: string | null;
+  handle: string | null;
+  bio: string | null;
+  location: string | null;
+  role: 'ADMIN' | 'CUSTOMER';
+  avatarUrl: string | null;
+  coverUrl: string | null;
+  isProfileLocked: boolean;
+  locked: boolean;
+  isOwner: boolean;
+  createdAt: string;
 }
 
 export interface ProfileProductItem {

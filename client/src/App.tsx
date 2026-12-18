@@ -31,6 +31,9 @@ const AdminLoginPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
 );
+const PublicProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({ default: m.PublicProfilePage }))
+);
 const RegisterPage = lazy(() =>
   import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage }))
 );
@@ -82,6 +85,7 @@ export function App() {
                     <Route path="/register" element={<RegisterPage />} />
                     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/u/:identifier" element={<PublicProfilePage />} />
                     <Route path="/admin/login" element={<AdminLoginPage />} />
                     <Route
                       path="/admin"

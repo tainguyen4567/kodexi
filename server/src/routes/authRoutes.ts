@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import * as authController from '../controllers/authController';
-import { authenticate } from '../middlewares/authMiddleware';
+import { authenticate, optionalAuthenticate } from '../middlewares/authMiddleware';
 import { createRateLimiter } from '../middlewares/rateLimit';
 import { validate } from '../middlewares/validate';
 import {
@@ -97,5 +97,6 @@ router.post(
   authController.changePassword
 );
 router.get('/profile/library', authenticate, authController.getUserLibrary);
+router.get('/users/:identifier', optionalAuthenticate, authController.getPublicProfile);
 
 export default router;

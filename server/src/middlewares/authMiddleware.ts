@@ -24,6 +24,23 @@ export const authenticate = (
   }
 };
 
+export const optionalAuthenticate = (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): void => {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.split(' ')[1];
+    try {
+      req.user = verifyToken(token);
+    } catch {
+      // Ignore expired/invalid token for optional auth
+    }
+  }
+  next();
+};
+
 export const requireAdmin = (
   req: Request,
   _res: Response,
