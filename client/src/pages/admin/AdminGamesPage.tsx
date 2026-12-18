@@ -17,6 +17,7 @@ import { Product } from '../../types';
 import { formatVND } from '../../utils/format';
 import { AdminRowSkeleton } from '../../components/common/Skeleton';
 import { ImageUploadField } from '../../components/admin/ImageUploadField';
+import { PackageUploadField } from '../../components/admin/PackageUploadField';
 
 export const AdminGamesPage: React.FC = () => {
   const cached = productService.getCachedAdmin('GAME');
@@ -28,8 +29,8 @@ export const AdminGamesPage: React.FC = () => {
   const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
   const [demoUrl, setDemoUrl] = useState('');
-  const [downloadUrl, setDownloadUrl] = useState('');
-  const [techStack, setTechStack] = useState('Unity, WebGL, PC, Indie');
+  const [fullPackageRef, setFullPackageRef] = useState('');
+  const [techStack, setTechStack] = useState('Unity, WebGL, Android APK, Indie');
   const [featuresText, setFeaturesText] = useState('');
   const [description, setDescription] = useState('');
   const [mode, setMode] = useState<'free' | 'paid'>('free');
@@ -58,6 +59,9 @@ export const AdminGamesPage: React.FC = () => {
     try {
       const finalPrice = mode === 'free' ? 0 : Math.max(0, Number(price) || 0);
       const parsedOrig = originalPrice.trim() ? Number(originalPrice) : null;
+      const trimmedFull = fullPackageRef.trim();
+      const isPrivateKey = trimmedFull.startsWith('supabase://');
+
       await productService.create({
         title,
         category: 'GAME',
@@ -68,7 +72,8 @@ export const AdminGamesPage: React.FC = () => {
         thumbnailUrl: thumbnailUrl.trim() || null,
         previewUrl: previewUrl.trim() || null,
         demoUrl: demoUrl.trim() || null,
-        downloadUrl: downloadUrl.trim() || null,
+        downloadUrl: !isPrivateKey && trimmedFull ? trimmedFull : null,
+        storageKey: isPrivateKey ? trimmedFull : null,
         techStack: techStack.split(',').map((s) => s.trim()).filter(Boolean),
         features: featuresText.split('\n').map((s) => s.trim()).filter(Boolean),
         isPublished: true,
@@ -78,7 +83,7 @@ export const AdminGamesPage: React.FC = () => {
       setThumbnailUrl('');
       setPreviewUrl('');
       setDemoUrl('');
-      setDownloadUrl('');
+      setFullPackageRef('');
       setFeaturesText('');
       setDescription('');
       setOriginalPrice('');
@@ -177,19 +182,29 @@ export const AdminGamesPage: React.FC = () => {
             placeholder="Link chơi thử Web / HTML5 / WebGL (https://...)"
             className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
           />
-          <input
-            type="url"
+          <PackageUploadField
             value={demoUrl}
-            onChange={(e) => setDemoUrl(e.target.value)}
-            placeholder="Link tải bản Demo chơi thử miễn phí (https://...)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+            onChange={setDemoUrl}
+            folder="games"
+            visibility="public"
+            label="Bản Demo chơi thử miễn phí (Public Bucket)"
+            placeholder="URL tải Demo .apk/.zip hoặc upload"
           />
-          <input
-            type="url"
-            value={downloadUrl}
-            onChange={(e) => setDownloadUrl(e.target.value)}
-            placeholder="Link tải bản Full miễn phí (nếu set 0đ)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+          <PackageUploadField
+            value={fullPackageRef}
+            onChange={setFullPackageRef}
+            folder="games"
+            visibility={mode === 'paid' ? 'private' : 'public'}
+            label={
+              mode === 'paid'
+                ? 'Bản Full bán (lưu Private Bucket bảo mật)'
+                : 'Bản Full miễn phí 0đ (Public Bucket)'
+            }
+            placeholder={
+              mode === 'paid'
+                ? 'Upload file .apk/.zip bản Full lên Private...'
+                : 'URL tải bản 0đ hoặc bấm Upload APK/ZIP'
+            }
           />
         </div>
 
@@ -317,6 +332,11 @@ export const AdminGamesPage: React.FC = () => {
                         >
                           {isFree ? 'Chơi thử 0đ' : formatVND(game.price)}
                         </span>
+                        {game.storageKey && (
+                          <span className="rounded px-1.5 py-0.5 text-[10px] font-medium border bg-amber-500/10 border-amber-500/30 text-amber-400">
+                            Private File
+                          </span>
+                        )}
                         {!game.isPublished && (
                           <span className="rounded px-1.5 py-0.5 text-[10px] font-medium border bg-zinc-500/10 border-zinc-500/30 text-zinc-400">
                             Đang ẩn

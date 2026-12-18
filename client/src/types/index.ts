@@ -22,6 +22,7 @@ export interface Product {
   previewUrl: string | null;
   demoUrl: string | null;
   downloadUrl: string | null;
+  storageKey?: string | null;
   techStack: string[];
   features: string[];
   version: string;

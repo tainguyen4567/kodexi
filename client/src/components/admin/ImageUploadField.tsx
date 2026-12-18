@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon, Loader2, Upload, X } from 'lucide-react';
-import { StorageProviderStatus, UploadFolder, uploadService } from '../../services/uploadService';
+import {
+  StorageProviderId,
+  StorageProviderStatus,
+  UploadFolder,
+  uploadService,
+} from '../../services/uploadService';
 
 interface ImageUploadFieldProps {
   value: string;
@@ -17,17 +22,26 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [providers, setProviders] = useState<StorageProviderStatus[]>([]);
+  const [selectedProvider, setSelectedProvider] = useState<StorageProviderId>('cloudinary');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     uploadService
       .getProviders()
-      .then(setProviders)
+      .then((list) => {
+        setProviders(list);
+        const firstReady = list.find((p) => p.supportsImages && p.configured);
+        if (firstReady) {
+          setSelectedProvider(firstReady.id);
+        }
+      })
       .catch(() => {});
   }, []);
 
-  const cloudinaryReady = providers.find((p) => p.id === 'cloudinary')?.configured ?? true;
+  const imageProviders = providers.filter((p) => p.supportsImages);
+  const activeStatus = imageProviders.find((p) => p.id === selectedProvider);
+  const canUpload = activeStatus ? activeStatus.configured : true;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -37,7 +51,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
     setError('');
     setUploading(true);
     try {
-      const url = await uploadService.uploadImage(file, folder, 'cloudinary');
+      const url = await uploadService.uploadImage(file, folder, selectedProvider);
       onChange(url);
     } catch (err: unknown) {
       const msg =
@@ -72,6 +86,22 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
           )}
         </div>
 
+        {imageProviders.length > 1 && (
+          <select
+            value={selectedProvider}
+            onChange={(e) => setSelectedProvider(e.target.value as StorageProviderId)}
+            aria-label="Chọn kho lưu ảnh"
+            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 py-2 text-xs"
+          >
+            {imageProviders.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.id === 'cloudinary' ? 'Cloudinary' : 'Supabase'}
+                {!p.configured ? ' (Chưa cài)' : ''}
+              </option>
+            ))}
+          </select>
+        )}
+
         <input
           ref={inputRef}
           type="file"
@@ -82,12 +112,12 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
 
         <button
           type="button"
-          disabled={uploading || !cloudinaryReady}
+          disabled={uploading || !canUpload}
           onClick={() => inputRef.current?.click()}
           title={
-            cloudinaryReady
-              ? 'Upload ảnh bảo mật lên Cloudinary'
-              : 'Chưa cấu hình CLOUDINARY_* trong server/.env'
+            canUpload
+              ? `Upload ảnh bảo mật lên ${selectedProvider}`
+              : `Chưa cấu hình ${selectedProvider} trong server/.env`
           }
           className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-400 px-3 py-2 text-xs font-medium hover:bg-indigo-500/20 disabled:opacity-50 shrink-0"
         >
@@ -99,15 +129,15 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
           ) : (
             <>
               <Upload className="h-3.5 w-3.5" />
-              Upload Cloudinary
+              Upload ảnh
             </>
           )}
         </button>
       </div>
 
-      {!cloudinaryReady && (
+      {!canUpload && (
         <p className="text-[11px] text-amber-400">
-          Chưa cấu hình Cloudinary trong <code>server/.env</code> (vẫn có thể dán URL ảnh trực tiếp).
+          Chưa cấu hình <code>{selectedProvider}</code> trong <code>server/.env</code> (vẫn có thể dán URL ảnh trực tiếp).
         </p>
       )}
 
