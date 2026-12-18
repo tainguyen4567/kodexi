@@ -60,10 +60,12 @@ export const ProfilePage: React.FC = () => {
   const [profileNotice, setProfileNotice] = useState('');
   const [profileError, setProfileError] = useState('');
 
-  // Image upload states
+  // Image upload & fallback states
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const coverInputRef = useRef<HTMLInputElement | null>(null);
   const [uploadingTarget, setUploadingTarget] = useState<'avatar' | 'cover' | null>(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
 
   // Password states
   const [currentPassword, setCurrentPassword] = useState('');
@@ -82,6 +84,8 @@ export const ProfilePage: React.FC = () => {
     setBio(user.bio || '');
     setAvatarUrl(user.avatarUrl || '');
     setCoverUrl(user.coverUrl || '');
+    setAvatarFailed(false);
+    setCoverFailed(false);
   }, [user]);
 
   useEffect(() => {
@@ -173,6 +177,8 @@ export const ProfilePage: React.FC = () => {
       const updated = await authService.updateProfile(
         target === 'avatar' ? { avatarUrl: uploadedUrl } : { coverUrl: uploadedUrl }
       );
+      if (target === 'avatar') setAvatarFailed(false);
+      else setCoverFailed(false);
       updateUserLocal(updated);
       setProfileNotice(
         target === 'avatar' ? 'Đã cập nhật ảnh đại diện!' : 'Đã cập nhật ảnh bìa hồ sơ!'
@@ -291,28 +297,30 @@ export const ProfilePage: React.FC = () => {
       />
 
       {/* 1. LUXURY PROFILE HERO CARD */}
-      <section className="bento-card overflow-hidden border-amber-600/20 dark:border-[#D4AF37]/20">
+      <section className="bento-card border-amber-600/20 dark:border-[#D4AF37]/20">
         {/* Cover Banner */}
-        <div className="relative h-36 sm:h-48 w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.08] bg-gradient-to-br from-[#1b160d] via-[#11111a] to-[#0b0b12]">
-          {user.coverUrl ? (
+        <div className="relative h-40 sm:h-52 w-full overflow-hidden rounded-t-2xl border-b border-zinc-200/80 dark:border-white/[0.08] bg-[#0e0f17]">
+          {user.coverUrl && !coverFailed ? (
             <img
               src={user.coverUrl}
               alt="Ảnh bìa hồ sơ"
+              onError={() => setCoverFailed(true)}
               className="h-full w-full object-cover"
             />
           ) : (
             <div
-              className="h-full w-full opacity-90"
+              className="h-full w-full"
               style={{
                 backgroundImage:
-                  'radial-gradient(ellipse 75% 80% at 65% 20%, rgba(212, 175, 55, 0.25), transparent 65%), radial-gradient(ellipse 55% 65% at 15% 80%, rgba(99, 102, 241, 0.22), transparent 60%)',
+                  'radial-gradient(ellipse 75% 85% at 75% 15%, rgba(212, 175, 55, 0.34), transparent 62%), radial-gradient(ellipse 60% 70% at 15% 85%, rgba(99, 102, 241, 0.28), transparent 60%), linear-gradient(to right, rgba(212, 175, 55, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(212, 175, 55, 0.06) 1px, transparent 1px)',
+                backgroundSize: '100% 100%, 100% 100%, 36px 36px, 36px 36px',
               }}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30 pointer-events-none" />
 
-          <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-xs font-medium text-zinc-200">
+          <div className="relative z-10 flex items-center justify-between gap-2 p-3.5 sm:p-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-xs font-medium text-zinc-100">
               <Eye className="h-3.5 w-3.5 text-[#F3E5AB]" />
               Chế độ: Chủ tài khoản
             </span>
@@ -321,7 +329,7 @@ export const ProfilePage: React.FC = () => {
               type="button"
               disabled={uploadingTarget !== null}
               onClick={() => coverInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/80 backdrop-blur-md border border-white/20 px-3 py-1 text-xs font-medium text-zinc-100 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/20 px-3.5 py-1 text-xs font-medium text-zinc-100 transition-colors disabled:opacity-50"
             >
               <Camera className="h-3.5 w-3.5 text-[#F3E5AB]" />
               {uploadingTarget === 'cover' ? 'Đang tải...' : 'Đổi ảnh bìa'}
@@ -330,32 +338,36 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         {/* Profile Identity Row */}
-        <div className="p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 min-w-0">
-            <div className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 -mt-14 sm:-mt-16 rounded-full border-4 border-white dark:border-[#111118] shadow-xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center overflow-hidden">
-              {user.avatarUrl ? (
-                <img
-                  src={user.avatarUrl}
-                  alt={displayName}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="font-serif text-2xl sm:text-3xl font-bold text-[#09090D]">
-                  {initials}
-                </span>
-              )}
+        <div className="px-5 sm:px-7 pb-6 pt-0 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+          <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 min-w-0">
+            {/* Avatar sits cleanly across the bottom edge of the cover without clipping camera button */}
+            <div className="relative z-20 -mt-10 sm:-mt-12 h-20 w-20 sm:h-24 sm:w-24 shrink-0">
+              <div className="h-full w-full rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center">
+                {user.avatarUrl && !avatarFailed ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={displayName}
+                    onError={() => setAvatarFailed(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="font-serif text-2xl sm:text-3xl font-bold text-[#09090D]">
+                    {initials}
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
                 disabled={uploadingTarget !== null}
                 onClick={() => avatarInputRef.current?.click()}
                 title="Đổi ảnh đại diện"
-                className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-[#F3E5AB] border border-[#D4AF37]/50 hover:scale-105 transition-transform"
+                className="absolute -bottom-0.5 -right-0.5 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 text-[#F3E5AB] border-2 border-white dark:border-[#111118] shadow-md hover:scale-105 transition-transform disabled:opacity-50"
               >
                 <Camera className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            <div className="min-w-0 space-y-1.5">
+            <div className="min-w-0 space-y-1.5 pt-1 sm:pt-4">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-[#F5F2EA]">
                   {displayName}
@@ -371,11 +383,11 @@ export const ProfilePage: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-zinc-500 dark:text-zinc-400">
                 <span className="text-amber-700 dark:text-[#D4AF37] font-medium">{displayHandle}</span>
                 <span>·</span>
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5" />
+                  <MapPin className="h-3.5 w-3.5 shrink-0" />
                   {user.location || 'Việt Nam'}
                 </span>
                 <span>·</span>
@@ -390,7 +402,7 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           {/* Right Quick Stats + Actions */}
-          <div className="flex flex-col sm:items-end gap-3 shrink-0">
+          <div className="flex flex-col sm:items-end gap-3.5 shrink-0 lg:pt-4">
             <div className="grid grid-cols-3 gap-4 sm:gap-6">
               <div>
                 <p className="font-mono text-xl sm:text-2xl font-bold text-amber-700 dark:text-[#F3E5AB]">
