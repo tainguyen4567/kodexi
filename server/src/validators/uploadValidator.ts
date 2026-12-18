@@ -20,7 +20,7 @@ export const MAX_SUPABASE_PACKAGE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB (Supab
 export const signUploadSchema = z.object({
   body: z
     .object({
-      provider: z.enum(['cloudinary', 'supabase']).default('cloudinary'),
+      provider: z.enum(['cloudinary', 'supabase', 'imagekit']).default('cloudinary'),
       kind: z.enum(['image', 'package']).default('image'),
       visibility: z.enum(['public', 'private']).default('public'),
       fileName: z.string().min(1).max(200),

@@ -1,7 +1,7 @@
 import { api } from './api';
 import { ApiResponse } from '../types';
 
-export type StorageProviderId = 'cloudinary' | 'supabase';
+export type StorageProviderId = 'cloudinary' | 'supabase' | 'imagekit';
 export type UploadFolder = 'posts' | 'games' | 'products';
 export type UploadKind = 'image' | 'package';
 export type UploadVisibility = 'public' | 'private';
@@ -97,8 +97,17 @@ export const uploadService = {
 
     const uploadJson = (await uploadRes.json().catch(() => ({}))) as {
       secure_url?: string;
+      url?: string;
+      message?: string;
       error?: { message?: string };
     };
+
+    if (signed.provider === 'imagekit') {
+      if (!uploadRes.ok || !uploadJson.url) {
+        throw new Error(uploadJson.message || 'Tải ảnh lên ImageKit thất bại');
+      }
+      return uploadJson.url;
+    }
 
     if (!uploadRes.ok || !uploadJson.secure_url) {
       throw new Error(uploadJson.error?.message || 'Tải ảnh lên Cloudinary thất bại');

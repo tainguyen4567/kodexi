@@ -14,6 +14,12 @@ interface ImageUploadFieldProps {
   placeholder?: string;
 }
 
+const PROVIDER_SHORT_LABELS: Record<StorageProviderId, string> = {
+  cloudinary: 'Cloudinary',
+  supabase: 'Supabase',
+  imagekit: 'ImageKit',
+};
+
 export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
   value,
   onChange,
@@ -95,7 +101,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
           >
             {imageProviders.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.id === 'cloudinary' ? 'Cloudinary' : 'Supabase'}
+                {PROVIDER_SHORT_LABELS[p.id]}
                 {!p.configured ? ' (Chưa cài)' : ''}
               </option>
             ))}
