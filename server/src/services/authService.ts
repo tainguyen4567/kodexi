@@ -524,9 +524,30 @@ export const getPublicProfile = async (identifier: string, viewerUserId?: string
       coverUrl: null,
       bio: null,
       location: null,
+      feedbackCount: 0,
+      recentFeedbacks: [],
       createdAt: user.createdAt.toISOString(),
     };
   }
+
+  const [feedbackCount, recentFeedbacks] = await Promise.all([
+    prisma.feedback.count({ where: { userId: user.id } }),
+    prisma.feedback.findMany({
+      where: { userId: user.id },
+      take: 6,
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        targetType: true,
+        parentId: true,
+        rating: true,
+        comment: true,
+        createdAt: true,
+        product: { select: { title: true, slug: true, category: true } },
+        post: { select: { title: true, slug: true } },
+      },
+    }),
+  ]);
 
   return {
     id: user.id,
@@ -540,6 +561,8 @@ export const getPublicProfile = async (identifier: string, viewerUserId?: string
     isProfileLocked: user.isProfileLocked,
     locked: false,
     isOwner,
+    feedbackCount,
+    recentFeedbacks,
     createdAt: user.createdAt.toISOString(),
   };
 };

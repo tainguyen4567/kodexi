@@ -2,6 +2,7 @@ import { FeedbackTargetType, OrderStatus } from '@prisma/client';
 import { prisma } from '../config/db';
 import { AppError } from '../utils/AppError';
 import { CACHE_KEYS, cacheDelete, cacheGetOrSet } from '../utils/cache';
+import { moderateComment } from './aiModerationService';
 
 const feedbackUserSelect = {
   id: true,
@@ -11,28 +12,67 @@ const feedbackUserSelect = {
   role: true,
 } as const;
 
+export interface SerializedFeedbackUser {
+  id: string;
+  name: string | null;
+  handle: string | null;
+  avatarUrl: string | null;
+  role: string;
+}
+
+export interface SerializedFeedbackReply {
+  id: string;
+  targetType: FeedbackTargetType;
+  productId: string | null;
+  postId: string | null;
+  parentId: string | null;
+  rating: number;
+  comment: string;
+  isVerifiedBuyer: boolean;
+  isEdited: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  user: SerializedFeedbackUser;
+}
+
+export interface SerializedFeedbackItem extends SerializedFeedbackReply {
+  replies: SerializedFeedbackReply[];
+}
+
 export interface FeedbackSummaryPayload {
-  items: Array<{
-    id: string;
-    targetType: FeedbackTargetType;
-    productId: string | null;
-    postId: string | null;
-    rating: number;
-    comment: string;
-    isVerifiedBuyer: boolean;
-    createdAt: Date;
-    user: {
-      id: string;
-      name: string | null;
-      handle: string | null;
-      avatarUrl: string | null;
-      role: string;
-    };
-  }>;
+  items: SerializedFeedbackItem[];
   totalCount: number;
+  discussionCount: number;
   averageRating: number;
   distribution: Record<1 | 2 | 3 | 4 | 5, number>;
 }
+
+const formatEntry = (entry: {
+  id: string;
+  targetType: FeedbackTargetType;
+  productId: string | null;
+  postId: string | null;
+  parentId: string | null;
+  rating: number;
+  comment: string;
+  isVerifiedBuyer: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  user: SerializedFeedbackUser;
+}): SerializedFeedbackReply => ({
+  id: entry.id,
+  targetType: entry.targetType,
+  productId: entry.productId,
+  postId: entry.postId,
+  parentId: entry.parentId,
+  rating: entry.rating,
+  comment: entry.comment,
+  isVerifiedBuyer: entry.isVerifiedBuyer,
+  isEdited: entry.updatedAt.getTime() - entry.createdAt.getTime() > 2000,
+  createdAt: entry.createdAt,
+  updatedAt: entry.updatedAt,
+  user: entry.user,
+});
 
 export const listFeedbacks = async (
   targetType: FeedbackTargetType,
@@ -46,11 +86,24 @@ export const listFeedbacks = async (
         ? { targetType, productId: targetId }
         : { targetType, postId: targetId };
 
-    const items = await prisma.feedback.findMany({
+    const allEntries = await prisma.feedback.findMany({
       where,
       include: { user: { select: feedbackUserSelect } },
       orderBy: { createdAt: 'desc' },
     });
+
+    const repliesByParent = new Map<string, SerializedFeedbackReply[]>();
+    const topLevel: SerializedFeedbackItem[] = [];
+
+    // Populate reply buckets in ascending chronological order
+    for (let idx = allEntries.length - 1; idx >= 0; idx--) {
+      const entry = allEntries[idx];
+      if (entry.parentId) {
+        const list = repliesByParent.get(entry.parentId) || [];
+        list.push(formatEntry(entry));
+        repliesByParent.set(entry.parentId, list);
+      }
+    }
 
     const distribution: Record<1 | 2 | 3 | 4 | 5, number> = {
       1: 0,
@@ -61,18 +114,25 @@ export const listFeedbacks = async (
     };
 
     let sum = 0;
-    for (const item of items) {
-      sum += item.rating;
-      const star = Math.min(5, Math.max(1, item.rating)) as 1 | 2 | 3 | 4 | 5;
+    for (const entry of allEntries) {
+      if (entry.parentId) continue;
+      sum += entry.rating;
+      const star = Math.min(5, Math.max(1, entry.rating)) as 1 | 2 | 3 | 4 | 5;
       distribution[star] += 1;
+
+      topLevel.push({
+        ...formatEntry(entry),
+        replies: repliesByParent.get(entry.id) || [],
+      });
     }
 
-    const totalCount = items.length;
+    const totalCount = topLevel.length;
     const averageRating = totalCount > 0 ? Math.round((sum / totalCount) * 10) / 10 : 0;
 
     return {
-      items,
+      items: topLevel,
       totalCount,
+      discussionCount: allEntries.length,
       averageRating,
       distribution,
     };
@@ -85,13 +145,43 @@ export const createFeedback = async (
   payload: {
     targetType: FeedbackTargetType;
     targetId: string;
-    rating: number;
+    parentId?: string | null;
+    rating?: number;
     comment: string;
   }
 ) => {
-  const { targetType, targetId, rating, comment } = payload;
-  let isVerifiedBuyer = false;
+  const { targetType, targetId, parentId, comment } = payload;
+  const rating = payload.rating ?? 5;
 
+  const moderation = await moderateComment(comment);
+  if (!moderation.allowed) {
+    throw new AppError(
+      `Bình luận chưa phù hợp với tiêu chuẩn cộng đồng: ${
+        moderation.reason || 'Vui lòng sử dụng ngôn từ lịch sự, tôn trọng.'
+      }`,
+      400
+    );
+  }
+
+  let resolvedParentId: string | null = null;
+  if (parentId) {
+    const parent = await prisma.feedback.findUnique({
+      where: { id: parentId },
+      select: { id: true, targetType: true, productId: true, postId: true, parentId: true },
+    });
+    const sameTarget =
+      parent &&
+      parent.targetType === targetType &&
+      ((targetType === FeedbackTargetType.PRODUCT && parent.productId === targetId) ||
+        (targetType === FeedbackTargetType.POST && parent.postId === targetId));
+    if (!sameTarget) {
+      throw new AppError('Không tìm thấy bình luận gốc để trả lời', 404);
+    }
+    // Keep reply threads cleanly one level deep under the root review
+    resolvedParentId = parent.parentId || parent.id;
+  }
+
+  let isVerifiedBuyer = false;
   if (targetType === FeedbackTargetType.PRODUCT) {
     const product = await prisma.product.findUnique({
       where: { id: targetId },
@@ -137,8 +227,9 @@ export const createFeedback = async (
       targetType,
       productId: targetType === FeedbackTargetType.PRODUCT ? targetId : null,
       postId: targetType === FeedbackTargetType.POST ? targetId : null,
+      parentId: resolvedParentId,
       userId,
-      rating,
+      rating: resolvedParentId ? 5 : rating,
       comment: comment.trim(),
       isVerifiedBuyer,
     },
@@ -146,7 +237,63 @@ export const createFeedback = async (
   });
 
   await cacheDelete([CACHE_KEYS.feedbackByTarget(targetType, targetId)]);
-  return created;
+  return formatEntry(created);
+};
+
+export const updateFeedback = async (
+  feedbackId: string,
+  userId: string,
+  payload: { comment: string; rating?: number }
+) => {
+  const existing = await prisma.feedback.findUnique({
+    where: { id: feedbackId },
+    select: {
+      id: true,
+      userId: true,
+      targetType: true,
+      productId: true,
+      postId: true,
+      parentId: true,
+      rating: true,
+    },
+  });
+
+  if (!existing) {
+    throw new AppError('Không tìm thấy bình luận', 404);
+  }
+  if (existing.userId !== userId) {
+    throw new AppError('Bạn chỉ có thể chỉnh sửa bình luận của chính mình', 403);
+  }
+
+  const moderation = await moderateComment(payload.comment);
+  if (!moderation.allowed) {
+    throw new AppError(
+      `Nội dung chỉnh sửa chưa phù hợp với tiêu chuẩn cộng đồng: ${
+        moderation.reason || 'Vui lòng sử dụng ngôn từ lịch sự, tôn trọng.'
+      }`,
+      400
+    );
+  }
+
+  const updated = await prisma.feedback.update({
+    where: { id: feedbackId },
+    data: {
+      comment: payload.comment.trim(),
+      rating:
+        !existing.parentId && typeof payload.rating === 'number'
+          ? payload.rating
+          : existing.rating,
+    },
+    include: { user: { select: feedbackUserSelect } },
+  });
+
+  const targetId =
+    existing.targetType === FeedbackTargetType.PRODUCT ? existing.productId : existing.postId;
+  if (targetId) {
+    await cacheDelete([CACHE_KEYS.feedbackByTarget(existing.targetType, targetId)]);
+  }
+
+  return formatEntry(updated);
 };
 
 export const deleteFeedback = async (feedbackId: string, userId: string, role: string) => {

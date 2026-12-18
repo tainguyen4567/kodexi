@@ -2,17 +2,25 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
+  CornerDownRight,
   Loader2,
   LogIn,
   MessageSquare,
+  Pencil,
   Send,
   ShieldCheck,
+  Sparkles,
   Star,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { feedbackService } from '../../services/feedbackService';
-import { FeedbackSummary, FeedbackTargetType } from '../../types';
+import {
+  FeedbackReplyItem,
+  FeedbackSummary,
+  FeedbackTargetType,
+} from '../../types';
 import { formatDate } from '../../utils/format';
 
 interface FeedbackSectionProps {
@@ -49,6 +57,7 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
     cached || {
       items: [],
       totalCount: 0,
+      discussionCount: 0,
       averageRating: 0,
       distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
     }
@@ -62,15 +71,38 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
+  // Reply states
+  const [replyingTo, setReplyingTo] = useState<{
+    parentId: string;
+    authorName: string;
+  } | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [submittingReply, setSubmittingReply] = useState(false);
+  const [replyError, setReplyError] = useState('');
+
+  // Edit states
+  const [editingEntry, setEditingEntry] = useState<{
+    id: string;
+    isReply: boolean;
+    comment: string;
+    rating: number;
+  } | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
+
+  const syncSummary = (data: FeedbackSummary) => {
+    setSummary(data);
+    onSummaryChange?.({
+      averageRating: data.averageRating,
+      totalCount: data.totalCount,
+    });
+  };
+
   useEffect(() => {
     let active = true;
     const preCached = feedbackService.getCached(targetType, targetId);
     if (preCached) {
-      setSummary(preCached);
-      onSummaryChange?.({
-        averageRating: preCached.averageRating,
-        totalCount: preCached.totalCount,
-      });
+      syncSummary(preCached);
       setLoading(false);
     } else {
       setLoading(true);
@@ -79,19 +111,11 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
     feedbackService
       .list(targetType, targetId, (fresh) => {
         if (!active) return;
-        setSummary(fresh);
-        onSummaryChange?.({
-          averageRating: fresh.averageRating,
-          totalCount: fresh.totalCount,
-        });
+        syncSummary(fresh);
       })
       .then((data) => {
         if (!active) return;
-        setSummary(data);
-        onSummaryChange?.({
-          averageRating: data.averageRating,
-          totalCount: data.totalCount,
-        });
+        syncSummary(data);
       })
       .catch(() => {})
       .finally(() => {
@@ -105,10 +129,15 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
 
   const activeStar = hoverRating ?? rating;
 
+  const refreshFeedbackList = async () => {
+    const fresh = await feedbackService.list(targetType, targetId);
+    syncSummary(fresh);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || comment.trim().length < 4) {
-      setError('Vui lòng nhập nhận xét tối thiểu 4 ký tự.');
+    if (!user || comment.trim().length < 2) {
+      setError('Vui lòng nhập nhận xét tối thiểu 2 ký tự.');
       return;
     }
     setSubmitting(true);
@@ -121,12 +150,7 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
         rating,
         comment: comment.trim(),
       });
-      const fresh = await feedbackService.list(targetType, targetId);
-      setSummary(fresh);
-      onSummaryChange?.({
-        averageRating: fresh.averageRating,
-        totalCount: fresh.totalCount,
-      });
+      await refreshFeedbackList();
       setComment('');
       setRating(5);
       setNotice('Cảm ơn bạn đã gửi đánh giá!');
@@ -137,21 +161,199 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
     }
   };
 
+  const handleSubmitReply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !replyingTo || replyText.trim().length < 2) {
+      setReplyError('Vui lòng nhập nội dung phản hồi.');
+      return;
+    }
+    setSubmittingReply(true);
+    setReplyError('');
+    try {
+      await feedbackService.create({
+        targetType,
+        targetId,
+        parentId: replyingTo.parentId,
+        comment: replyText.trim(),
+      });
+      await refreshFeedbackList();
+      setReplyingTo(null);
+      setReplyText('');
+    } catch (err: any) {
+      setReplyError(err?.response?.data?.message || 'Không thể gửi phản hồi lúc này.');
+    } finally {
+      setSubmittingReply(false);
+    }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingEntry || editingEntry.comment.trim().length < 2) {
+      setEditError('Nội dung chỉnh sửa tối thiểu 2 ký tự.');
+      return;
+    }
+    setSavingEdit(true);
+    setEditError('');
+    try {
+      await feedbackService.update(editingEntry.id, targetType, targetId, {
+        comment: editingEntry.comment.trim(),
+        ...(editingEntry.isReply ? {} : { rating: editingEntry.rating }),
+      });
+      await refreshFeedbackList();
+      setEditingEntry(null);
+    } catch (err: any) {
+      setEditError(err?.response?.data?.message || 'Không thể lưu chỉnh sửa.');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     setDeletingId(id);
     try {
       await feedbackService.remove(id, targetType, targetId);
-      const fresh = await feedbackService.list(targetType, targetId);
-      setSummary(fresh);
-      onSummaryChange?.({
-        averageRating: fresh.averageRating,
-        totalCount: fresh.totalCount,
-      });
+      await refreshFeedbackList();
     } catch {
       // ignore
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const startReply = (parentId: string, authorName: string, mentionName?: string) => {
+    setEditingEntry(null);
+    setReplyError('');
+    setReplyingTo({ parentId, authorName });
+    setReplyText(mentionName ? `@${mentionName} ` : '');
+  };
+
+  const startEdit = (entry: FeedbackReplyItem, isReply: boolean) => {
+    setReplyingTo(null);
+    setEditError('');
+    setEditingEntry({
+      id: entry.id,
+      isReply,
+      comment: entry.comment,
+      rating: entry.rating,
+    });
+  };
+
+  const renderEntryHeader = (entry: FeedbackReplyItem, isReply: boolean) => {
+    const authorName = entry.user.name || 'Thành viên Kodexi';
+    const authorHandle = entry.user.handle ? `@${entry.user.handle}` : null;
+    const profilePath = entry.user.handle ? `/u/${entry.user.handle}` : `/u/${entry.user.id}`;
+    const initials =
+      authorName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase())
+        .join('') || 'KX';
+    const isOwner = Boolean(user && user.id === entry.user.id);
+    const canDelete = Boolean(user && (isOwner || user.role === 'ADMIN'));
+
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            to={profilePath}
+            title={`Xem hồ sơ của ${authorName}`}
+            className={`${
+              isReply ? 'h-8 w-8 text-[11px]' : 'h-9 w-9 text-xs'
+            } shrink-0 overflow-hidden rounded-full border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/15 flex items-center justify-center font-bold text-amber-800 dark:text-[#F3E5AB] hover:ring-2 hover:ring-amber-500/50 transition-all`}
+          >
+            {entry.user.avatarUrl ? (
+              <img src={entry.user.avatarUrl} alt={authorName} className="h-full w-full object-cover" />
+            ) : (
+              initials
+            )}
+          </Link>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to={profilePath}
+                className="text-sm font-semibold text-zinc-900 dark:text-[#F5F2EA] hover:text-amber-700 dark:hover:text-[#F3E5AB] transition-colors truncate"
+              >
+                {authorName}
+              </Link>
+              {authorHandle && (
+                <Link
+                  to={profilePath}
+                  className="text-xs font-mono text-zinc-500 dark:text-zinc-400 hover:text-amber-700 dark:hover:text-[#F3E5AB] hover:underline"
+                >
+                  {authorHandle}
+                </Link>
+              )}
+              {entry.user.role === 'ADMIN' && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-600/30 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-800 dark:text-[#F3E5AB]">
+                  <ShieldCheck className="h-3 w-3" />
+                  Atelier Team
+                </span>
+              )}
+              {entry.isVerifiedBuyer && !isReply && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 dark:border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2 className="h-3 w-3" />
+                  {verifiedBadgeLabel}
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 flex items-center gap-1.5">
+              <span>{formatDate(entry.createdAt)}</span>
+              {entry.isEdited && <span className="italic">(đã chỉnh sửa)</span>}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {!isReply && (
+            <div className="flex items-center gap-0.5 mr-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`h-3.5 w-3.5 ${
+                    star <= entry.rating
+                      ? 'fill-amber-500 text-amber-500 dark:fill-[#D4AF37] dark:text-[#D4AF37]'
+                      : 'text-zinc-300 dark:text-zinc-700'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+
+          {isOwner && (
+            <button
+              type="button"
+              onClick={() => startEdit(entry, isReply)}
+              title="Chỉnh sửa bình luận của bạn"
+              className="rounded-lg p-1.5 text-zinc-400 hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-[#F3E5AB] transition-colors"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+          )}
+
+          {canDelete && (
+            <button
+              type="button"
+              disabled={deletingId === entry.id}
+              onClick={() => handleDelete(entry.id)}
+              title={
+                user?.role === 'ADMIN' && !isOwner
+                  ? 'Admin xóa bình luận này'
+                  : 'Xóa bình luận của bạn'
+              }
+              className="rounded-lg p-1.5 text-zinc-400 hover:bg-red-500/10 hover:text-red-500 transition-colors disabled:opacity-50"
+            >
+              {deletingId === entry.id ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Trash2 className="h-3.5 w-3.5" />
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -203,18 +405,21 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
       {/* Submit Feedback Composer Box */}
       <div className="rounded-2xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-[#0B0B11]/90 p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Gửi đánh giá của bạn
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              Gửi đánh giá của bạn
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/25 dark:border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono text-emerald-700 dark:text-emerald-400">
+              <Sparkles className="h-3 w-3" />
+              AI Kiểm duyệt văn minh
+            </span>
+          </div>
 
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-mono text-amber-700 dark:text-[#F3E5AB]">
               {RATING_LABELS[activeStar]}
             </span>
-            <div
-              className="flex items-center gap-1"
-              onMouseLeave={() => setHoverRating(null)}
-            >
+            <div className="flex items-center gap-1" onMouseLeave={() => setHoverRating(null)}>
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
@@ -272,17 +477,15 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-zinc-300 dark:border-white/[0.12] px-4 py-3">
             <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
-              Đăng nhập tài khoản Kodexi để chia sẻ đánh giá và gắn huy hiệu thành viên.
+              Đăng nhập tài khoản Kodexi để chia sẻ đánh giá, trả lời bình luận và xem hồ sơ thành viên.
             </p>
-            <div className="flex items-center gap-2">
-              <Link
-                to="/login"
-                className="gold-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                Đăng nhập để đánh giá
-              </Link>
-            </div>
+            <Link
+              to="/login"
+              className="gold-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              Đăng nhập để đánh giá
+            </Link>
           </div>
         )}
       </div>
@@ -311,112 +514,225 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {summary.items.map((item) => {
-            const authorName = item.user.name || 'Thành viên Kodexi';
-            const authorHandle = item.user.handle ? `@${item.user.handle}` : null;
-            const profilePath = item.user.handle ? `/u/${item.user.handle}` : `/u/${item.user.id}`;
-            const initials =
-              authorName
-                .split(/\s+/)
-                .filter(Boolean)
-                .slice(0, 2)
-                .map((p) => p[0]?.toUpperCase())
-                .join('') || 'KX';
-            const canDelete = Boolean(user && (user.id === item.user.id || user.role === 'ADMIN'));
+            const authorDisplayName = item.user.name || 'Thành viên Kodexi';
+            const isEditingThis = editingEntry?.id === item.id;
+            const isReplyingThis = replyingTo?.parentId === item.id;
 
             return (
               <div
                 key={item.id}
-                className="rounded-2xl border border-zinc-200/80 dark:border-white/[0.07] bg-white/70 dark:bg-[#0B0B11]/60 p-4 sm:p-5 space-y-2.5 transition-colors hover:border-amber-600/30 dark:hover:border-[#D4AF37]/25"
+                className="rounded-2xl border border-zinc-200/80 dark:border-white/[0.07] bg-white/70 dark:bg-[#0B0B11]/60 p-4 sm:p-5 space-y-3 transition-colors hover:border-amber-600/30 dark:hover:border-[#D4AF37]/25"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Link
-                      to={profilePath}
-                      className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/15 flex items-center justify-center text-xs font-bold text-amber-800 dark:text-[#F3E5AB]"
-                    >
-                      {item.user.avatarUrl ? (
-                        <img
-                          src={item.user.avatarUrl}
-                          alt={authorName}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        initials
-                      )}
-                    </Link>
+                {renderEntryHeader(item, false)}
 
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                          to={profilePath}
-                          className="text-sm font-semibold text-zinc-900 dark:text-[#F5F2EA] hover:text-amber-700 dark:hover:text-[#F3E5AB] transition-colors truncate"
-                        >
-                          {authorName}
-                        </Link>
-                        {authorHandle && (
-                          <Link
-                            to={profilePath}
-                            className="text-xs font-mono text-zinc-500 dark:text-zinc-400 hover:underline"
-                          >
-                            {authorHandle}
-                          </Link>
-                        )}
-                        {item.user.role === 'ADMIN' && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-600/30 dark:border-[#D4AF37]/35 bg-amber-500/10 dark:bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-800 dark:text-[#F3E5AB]">
-                            <ShieldCheck className="h-3 w-3" />
-                            Atelier Team
-                          </span>
-                        )}
-                        {item.isVerifiedBuyer && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 dark:border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
-                            <CheckCircle2 className="h-3 w-3" />
-                            {verifiedBadgeLabel}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
-                        {formatDate(item.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-0.5">
+                {/* Comment body OR inline Edit form */}
+                {isEditingThis && editingEntry ? (
+                  <form onSubmit={handleSaveEdit} className="pl-12 space-y-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-zinc-500">Đổi số sao:</span>
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
+                        <button
                           key={star}
-                          className={`h-3.5 w-3.5 ${
-                            star <= item.rating
-                              ? 'fill-amber-500 text-amber-500 dark:fill-[#D4AF37] dark:text-[#D4AF37]'
-                              : 'text-zinc-300 dark:text-zinc-700'
-                          }`}
-                        />
+                          type="button"
+                          onClick={() =>
+                            setEditingEntry((prev) => (prev ? { ...prev, rating: star } : prev))
+                          }
+                          className="p-0.5"
+                        >
+                          <Star
+                            className={`h-4 w-4 ${
+                              star <= editingEntry.rating
+                                ? 'fill-amber-500 text-amber-500 dark:fill-[#D4AF37] dark:text-[#D4AF37]'
+                                : 'text-zinc-300 dark:text-zinc-700'
+                            }`}
+                          />
+                        </button>
                       ))}
                     </div>
-
-                    {canDelete && (
+                    <input
+                      type="text"
+                      value={editingEntry.comment}
+                      onChange={(e) =>
+                        setEditingEntry((prev) =>
+                          prev ? { ...prev, comment: e.target.value } : prev
+                        )
+                      }
+                      maxLength={1500}
+                      className="admin-input text-sm"
+                    />
+                    {editError && <p className="text-xs text-red-500">{editError}</p>}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="submit"
+                        disabled={savingEdit}
+                        className="gold-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold disabled:opacity-60"
+                      >
+                        {savingEdit ? 'Đang lưu...' : 'Lưu chỉnh sửa'}
+                      </button>
                       <button
                         type="button"
-                        disabled={deletingId === item.id}
-                        onClick={() => handleDelete(item.id)}
-                        title="Xóa đánh giá"
-                        className="rounded-lg p-1.5 text-zinc-400 hover:bg-red-500/10 hover:text-red-500 transition-colors disabled:opacity-50"
+                        onClick={() => setEditingEntry(null)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 dark:border-white/[0.1] px-3 py-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
                       >
-                        {deletingId === item.id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-3.5 w-3.5" />
-                        )}
+                        Hủy
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  </form>
+                ) : (
+                  <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line pl-12">
+                    {item.comment}
+                  </p>
+                )}
+
+                {/* Action row under comment */}
+                <div className="pl-12 flex flex-wrap items-center gap-4 text-xs">
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={() => startReply(item.id, authorDisplayName)}
+                      className="inline-flex items-center gap-1.5 text-zinc-500 hover:text-amber-700 dark:text-zinc-400 dark:hover:text-[#F3E5AB] font-medium transition-colors"
+                    >
+                      <CornerDownRight className="h-3.5 w-3.5" />
+                      Trả lời
+                    </button>
+                  ) : (
+                    <Link
+                      to="/login"
+                      className="inline-flex items-center gap-1.5 text-zinc-500 hover:text-amber-700 dark:text-zinc-400 dark:hover:text-[#F3E5AB]"
+                    >
+                      <CornerDownRight className="h-3.5 w-3.5" />
+                      Đăng nhập để trả lời
+                    </Link>
+                  )}
+
+                  {item.replies.length > 0 && (
+                    <span className="text-[11px] font-mono text-zinc-400">
+                      {item.replies.length} phản hồi
+                    </span>
+                  )}
                 </div>
 
-                <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line pl-12">
-                  {item.comment}
-                </p>
+                {/* Nested Replies */}
+                {item.replies.length > 0 && (
+                  <div className="ml-8 sm:ml-12 mt-2 space-y-2.5 border-l-2 border-zinc-200/80 dark:border-white/[0.08] pl-4">
+                    {item.replies.map((reply) => {
+                      const replyAuthorName = reply.user.name || 'Thành viên Kodexi';
+                      const isEditingReply = editingEntry?.id === reply.id;
+
+                      return (
+                        <div
+                          key={reply.id}
+                          className="rounded-xl border border-zinc-200/70 dark:border-white/[0.06] bg-zinc-50/70 dark:bg-[#111118]/80 p-3.5 space-y-2"
+                        >
+                          {renderEntryHeader(reply, true)}
+
+                          {isEditingReply && editingEntry ? (
+                            <form onSubmit={handleSaveEdit} className="pl-11 space-y-2">
+                              <input
+                                type="text"
+                                value={editingEntry.comment}
+                                onChange={(e) =>
+                                  setEditingEntry((prev) =>
+                                    prev ? { ...prev, comment: e.target.value } : prev
+                                  )
+                                }
+                                maxLength={1500}
+                                className="admin-input text-xs sm:text-sm"
+                              />
+                              {editError && <p className="text-xs text-red-500">{editError}</p>}
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="submit"
+                                  disabled={savingEdit}
+                                  className="gold-btn rounded-lg px-3 py-1 text-xs font-semibold disabled:opacity-60"
+                                >
+                                  {savingEdit ? 'Đang lưu...' : 'Lưu'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingEntry(null)}
+                                  className="rounded-lg border border-zinc-200 dark:border-white/[0.1] px-2.5 py-1 text-xs text-zinc-500"
+                                >
+                                  Hủy
+                                </button>
+                              </div>
+                            </form>
+                          ) : (
+                            <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line pl-11">
+                              {reply.comment}
+                            </p>
+                          )}
+
+                          {user && (
+                            <div className="pl-11">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  startReply(
+                                    item.id,
+                                    authorDisplayName,
+                                    reply.user.handle || replyAuthorName
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-amber-700 dark:hover:text-[#F3E5AB]"
+                              >
+                                <CornerDownRight className="h-3 w-3" />
+                                Trả lời {replyAuthorName}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Inline Reply Composer for this thread */}
+                {isReplyingThis && replyingTo && (
+                  <form
+                    onSubmit={handleSubmitReply}
+                    className="ml-8 sm:ml-12 mt-2 rounded-xl border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/5 dark:bg-[#D4AF37]/5 p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-amber-800 dark:text-[#F3E5AB]">
+                        Đang trả lời <strong>{replyingTo.authorName}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setReplyingTo(null)}
+                        className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        autoFocus
+                        value={replyText}
+                        onChange={(e) => setReplyText(e.target.value)}
+                        placeholder={`Nhập phản hồi lịch sự gửi tới ${replyingTo.authorName}...`}
+                        maxLength={1500}
+                        className="admin-input flex-1 text-xs sm:text-sm py-2"
+                      />
+                      <button
+                        type="submit"
+                        disabled={submittingReply}
+                        className="gold-btn inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold shrink-0 disabled:opacity-60"
+                      >
+                        {submittingReply ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Send className="h-3.5 w-3.5" />
+                        )}
+                        {submittingReply ? 'Đang gửi...' : 'Gửi phản hồi'}
+                      </button>
+                    </div>
+                    {replyError && <p className="text-xs text-red-500">{replyError}</p>}
+                  </form>
+                )}
               </div>
             );
           })}

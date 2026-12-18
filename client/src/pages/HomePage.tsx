@@ -143,20 +143,20 @@ export const HomePage: React.FC = () => {
       />
 
       {/* 1. LUXURY 3D HERO SECTION */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center pt-1 pb-2">
-        <div className="lg:col-span-7 space-y-5">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pt-1 pb-2">
+        <div className="lg:col-span-6 space-y-5">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/10 px-3.5 py-1 text-xs font-medium text-amber-800 dark:text-[#F3E5AB]">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Nền tảng Source Code, Game Studio, Dev Tools &amp; Tech Blog
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight leading-[1.1]">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.95rem] font-semibold tracking-tight leading-[1.1]">
             Xây dựng sản phẩm
             <br />
             nhanh hơn với <span className="italic gold-gradient-text">Kodexi</span>
           </h1>
 
-          <p className="text-zinc-600 dark:text-zinc-400 max-w-2xl text-sm sm:text-base leading-relaxed">
+          <p className="text-zinc-600 dark:text-zinc-400 max-w-xl text-sm sm:text-base leading-relaxed">
             Hệ sinh thái tinh gọn dành cho lập trình viên Việt Nam: kho Source Code chuẩn
             production, Game Studio chơi thử trực tiếp, 20 công cụ Web Tools chạy 100%
             Client-Side bảo mật tuyệt đối và chuyên trang Tech Blog chuyên sâu.
@@ -186,7 +186,7 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 pt-3 border-t border-zinc-200 dark:border-white/[0.06] max-w-xl">
+          <div className="grid grid-cols-3 gap-4 pt-3 border-t border-zinc-200 dark:border-white/[0.06] max-w-lg">
             <div>
               <p className="font-serif text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-[#F5F2EA]">
                 20+
@@ -209,7 +209,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* 3D Interactive Obsidian Showcase Card */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6">
           <Tilt3DCard maxTilt={5}>
             <div className="bento-card p-5 space-y-3.5 border-[#D4AF37]/25 shadow-[0_24px_70px_-24px_rgba(0,0,0,0.7)]">
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-white/[0.06]">
@@ -431,64 +431,55 @@ export const HomePage: React.FC = () => {
                   <Link
                     to={`/store/${featuredProduct.slug}`}
                     onMouseEnter={() => productService.prefetchBySlug(featuredProduct.slug)}
-                    className="bento-card-hover block overflow-hidden"
+                    className="bento-card-hover block p-5 sm:p-6 space-y-3.5"
                   >
-                    {featuredProduct.thumbnailUrl && (
-                      <div className="h-44 sm:h-48 w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-zinc-900">
-                        <img
-                          src={featuredProduct.thumbnailUrl}
-                          alt={featuredProduct.title}
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.parentElement!.style.display = 'none';
-                          }}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <div className="p-4 sm:p-5 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="rounded bg-amber-500/15 dark:bg-[#D4AF37]/15 border border-amber-600/35 dark:border-[#D4AF37]/35 px-2 py-0.5 text-[11px] font-mono uppercase text-amber-800 dark:text-[#D4AF37]">
-                            Flagship
-                          </span>
-                          <span className="text-xs font-mono text-zinc-500">
-                            v{featuredProduct.version}
-                          </span>
-                        </div>
-                        <span
-                          className={`rounded-md px-2.5 py-0.5 text-xs font-mono font-semibold ${
-                            featuredProduct.price === 0
-                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-600/30 dark:border-emerald-500/30'
-                              : 'bg-[#D4AF37] text-[#09090D]'
-                          }`}
-                        >
-                          {formatVND(featuredProduct.price)}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-amber-500/15 dark:bg-[#D4AF37]/15 border border-amber-600/35 dark:border-[#D4AF37]/35 px-2 py-0.5 text-[11px] font-mono uppercase text-amber-800 dark:text-[#D4AF37]">
+                          Flagship
+                        </span>
+                        <span className="text-xs font-mono text-zinc-500">
+                          v{featuredProduct.version}
                         </span>
                       </div>
+                      <span
+                        className={`rounded-md px-2.5 py-0.5 text-xs font-mono font-semibold ${
+                          featuredProduct.price === 0
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-600/30 dark:border-emerald-500/30'
+                            : 'bg-[#D4AF37] text-[#09090D]'
+                        }`}
+                      >
+                        {formatVND(featuredProduct.price)}
+                      </span>
+                    </div>
 
-                      <div>
-                        <h3 className="text-base sm:text-lg font-semibold line-clamp-1">
-                          {featuredProduct.title}
-                        </h3>
-                        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
-                          {featuredProduct.tagline || featuredProduct.description}
-                        </p>
-                      </div>
+                    <div>
+                      <h3 className="text-lg sm:text-xl font-semibold line-clamp-1 text-zinc-900 dark:text-[#F5F2EA]">
+                        {featuredProduct.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+                        {featuredProduct.tagline || featuredProduct.description}
+                      </p>
+                    </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <div className="flex flex-wrap gap-1.5">
-                          {featuredProduct.techStack.slice(0, 4).map((tech) => (
-                            <span
-                              key={tech}
-                              className="rounded border border-zinc-200 dark:border-white/[0.08] px-2 py-0.5 text-xs font-mono text-zinc-600 dark:text-zinc-400"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                        <span className="text-xs sm:text-sm font-medium text-amber-700 dark:text-[#D4AF37]">Xem chi tiết →</span>
-                      </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {featuredProduct.techStack.slice(0, 4).map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-md border border-zinc-200 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#0B0B11] px-2.5 py-0.5 text-xs font-mono text-zinc-600 dark:text-zinc-300"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-200/70 dark:border-white/[0.06] text-xs">
+                      <span className="text-zinc-500 font-mono">
+                        {featuredProduct.downloadCount} lượt tải · Clean Code
+                      </span>
+                      <span className="font-medium text-amber-700 dark:text-[#D4AF37]">
+                        Xem chi tiết →
+                      </span>
                     </div>
                   </Link>
                 </Tilt3DCard>
@@ -780,46 +771,31 @@ export const HomePage: React.FC = () => {
               </Link>
             )}
 
-            {/* Right 2x2 Grid of 4 Posts (#02 .. #05) */}
+            {/* Right 2x2 Grid of 4 Posts (#02 .. #05) — Clean text-first editorial cards matching reference */}
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {restPosts.map((post, idx) => (
                 <Link
                   key={post.id}
                   to={`/blog/${post.slug}`}
                   onMouseEnter={() => postService.prefetchBySlug(post.slug)}
-                  className="bento-card-hover overflow-hidden flex flex-col justify-between group"
+                  className="bento-card-hover p-5 flex flex-col justify-between gap-3 group"
                 >
-                  <div>
-                    {post.coverImage && (
-                      <div className="h-28 sm:h-32 w-full overflow-hidden border-b border-zinc-200/80 dark:border-white/[0.06] bg-zinc-900">
-                        <img
-                          src={post.coverImage}
-                          alt={post.title}
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.parentElement!.style.display = 'none';
-                          }}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                    )}
-                    <div className="p-4 pb-2 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-mono text-zinc-500">
-                        <span className="text-amber-700 dark:text-[#D4AF37] font-medium">
-                          #{String(idx + 2).padStart(2, '0')} · {post.readingTime} phút đọc
-                        </span>
-                        <span>{post.views} lượt xem</span>
-                      </div>
-                      <h3 className="font-semibold text-base leading-snug line-clamp-2 group-hover:text-amber-700 dark:group-hover:text-[#F3E5AB] transition-colors">
-                        {post.title}
-                      </h3>
-                      <p className="text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
-                        {post.excerpt}
-                      </p>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-mono text-zinc-500">
+                      <span className="text-amber-700 dark:text-[#D4AF37] font-medium">
+                        #{String(idx + 2).padStart(2, '0')} · {post.readingTime} phút đọc
+                      </span>
+                      <span>{post.views} lượt xem</span>
                     </div>
+                    <h3 className="font-semibold text-base sm:text-[17px] leading-snug line-clamp-2 text-zinc-900 dark:text-[#F5F2EA] group-hover:text-amber-700 dark:group-hover:text-[#F3E5AB] transition-colors">
+                      {post.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-3 leading-relaxed">
+                      {post.excerpt}
+                    </p>
                   </div>
 
-                  <div className="px-4 pb-4 pt-1.5 flex flex-wrap gap-1.5">
+                  <div className="pt-1 flex flex-wrap gap-1.5">
                     {post.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
@@ -892,10 +868,9 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {loading && affiliates.length === 0 ? (
               <>
-                <AffiliateBannerSkeleton />
                 <AffiliateBannerSkeleton />
                 <AffiliateBannerSkeleton />
               </>
@@ -904,7 +879,7 @@ export const HomePage: React.FC = () => {
                 Chưa có ưu đãi nào được kích hoạt.
               </div>
             ) : (
-              affiliates.map((aff) => (
+              affiliates.slice(0, 2).map((aff) => (
                 <AffiliateBanner
                   key={aff.id}
                   code={aff.code}

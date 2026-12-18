@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
+  ArrowLeft,
   Bookmark,
   Camera,
   Check,
@@ -17,6 +18,7 @@ import {
   LogOut,
   MapPin,
   Maximize2,
+  MessageSquare,
   Package,
   Play,
   QrCode,
@@ -24,6 +26,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Star,
   User as UserIcon,
   Wrench,
   X,
@@ -1411,28 +1414,52 @@ export const PublicProfilePage: React.FC = () => {
           )}
         </div>
 
-        <div className="px-5 sm:px-8 pb-6 pt-0 space-y-4">
-          <div
-            onClick={() => {
-              if (profile.avatarUrl) {
-                setLightbox({ url: profile.avatarUrl, title: `Ảnh đại diện — ${displayName}` });
-              }
-            }}
-            className={`relative z-20 -mt-14 sm:-mt-16 h-28 w-28 sm:h-32 sm:w-32 shrink-0 rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-2xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center ${
-              profile.avatarUrl ? 'cursor-zoom-in' : ''
-            }`}
-          >
-            {profile.avatarUrl ? (
-              <img src={profile.avatarUrl} alt={displayName} className="h-full w-full object-cover" />
-            ) : (
-              <span className="font-serif text-3xl sm:text-4xl font-bold text-[#09090D]">
-                {initials}
-              </span>
-            )}
+        <div className="px-5 sm:px-8 pb-7 pt-0 space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div
+              onClick={() => {
+                if (profile.avatarUrl) {
+                  setLightbox({ url: profile.avatarUrl, title: `Ảnh đại diện — ${displayName}` });
+                }
+              }}
+              className={`relative z-20 -mt-14 sm:-mt-16 h-28 w-28 sm:h-32 sm:w-32 shrink-0 rounded-full overflow-hidden border-4 border-white dark:border-[#111118] shadow-2xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9b761b] flex items-center justify-center ${
+                profile.avatarUrl ? 'cursor-zoom-in' : ''
+              }`}
+            >
+              {profile.avatarUrl ? (
+                <img src={profile.avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+              ) : (
+                <span className="font-serif text-3xl sm:text-4xl font-bold text-[#09090D]">
+                  {initials}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="text-center px-2">
+                <p className="font-mono text-lg font-bold text-amber-700 dark:text-[#F3E5AB]">
+                  {profile.feedbackCount ?? 0}
+                </p>
+                <p className="text-[11px] text-zinc-500">Đánh giá &amp; Bình luận</p>
+              </div>
+              <Link
+                to="/store"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 dark:border-white/[0.1] px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-amber-600/40 dark:hover:border-[#D4AF37]/40 transition-colors"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Khám phá Kodexi
+              </Link>
+            </div>
           </div>
 
           <div className="space-y-2">
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold">{displayName}</h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-serif text-2xl sm:text-3xl font-semibold">{displayName}</h1>
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-600/30 dark:border-[#D4AF37]/30 bg-amber-500/10 dark:bg-[#D4AF37]/15 px-2.5 py-0.5 text-[11px] font-mono text-amber-800 dark:text-[#F3E5AB]">
+                <ShieldCheck className="h-3 w-3" />
+                {profile.role === 'ADMIN' ? 'Atelier Team' : 'Thành viên Kodexi'}
+              </span>
+            </div>
             {profile.bio && (
               <p className="text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
                 {profile.bio}
@@ -1450,6 +1477,79 @@ export const PublicProfilePage: React.FC = () => {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Public Community Reviews & Comments */}
+      <section className="bento-card p-6 sm:p-7 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-zinc-500">
+              HOẠT ĐỘNG CỘNG ĐỒNG
+            </p>
+            <h2 className="font-serif text-xl font-semibold text-zinc-900 dark:text-[#F5F2EA]">
+              Đánh giá &amp; Bình luận gần đây ({profile.feedbackCount ?? 0})
+            </h2>
+          </div>
+        </div>
+
+        {!profile.recentFeedbacks || profile.recentFeedbacks.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-zinc-200 dark:border-white/[0.08] p-6 text-center text-xs text-zinc-500">
+            Thành viên này chưa đăng đánh giá hoặc bình luận công khai nào.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {profile.recentFeedbacks.map((fb) => {
+              const targetLink = fb.product
+                ? fb.product.category === 'GAME'
+                  ? `/games/${fb.product.slug}`
+                  : `/store/${fb.product.slug}`
+                : fb.post
+                  ? `/blog/${fb.post.slug}`
+                  : '/';
+              const targetTitle = fb.product?.title || fb.post?.title || 'Kodexi';
+              const targetKind = fb.product
+                ? fb.product.category === 'GAME'
+                  ? 'Game Store'
+                  : 'Source Code'
+                : 'Tech Blog';
+
+              return (
+                <Link
+                  key={fb.id}
+                  to={targetLink}
+                  className="bento-card-hover p-4 space-y-2.5 flex flex-col justify-between"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="font-mono uppercase tracking-wider text-amber-700 dark:text-[#D4AF37]">
+                        {targetKind} {fb.parentId ? '· Phản hồi' : ''}
+                      </span>
+                      {!fb.parentId && (
+                        <span className="inline-flex items-center gap-0.5 font-mono text-amber-600 dark:text-[#F3E5AB]">
+                          <Star className="h-3 w-3 fill-amber-500 text-amber-500 dark:fill-[#D4AF37] dark:text-[#D4AF37]" />
+                          {fb.rating}.0
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-semibold text-zinc-900 dark:text-[#F5F2EA] line-clamp-1">
+                      {targetTitle}
+                    </p>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+                      &ldquo;{fb.comment}&rdquo;
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400 pt-1">
+                    <span className="inline-flex items-center gap-1">
+                      <MessageSquare className="h-3 w-3" />
+                      {formatDate(fb.createdAt)}
+                    </span>
+                    <span className="text-amber-700 dark:text-[#F3E5AB]">Xem ngữ cảnh →</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {lightbox && (

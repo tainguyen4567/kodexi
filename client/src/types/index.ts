@@ -14,6 +14,17 @@ export interface User {
   createdAt?: string;
 }
 
+export interface PublicProfileFeedbackItem {
+  id: string;
+  targetType: FeedbackTargetType;
+  parentId: string | null;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  product: { title: string; slug: string; category: ProductCategory } | null;
+  post: { title: string; slug: string } | null;
+}
+
 export interface PublicProfileData {
   id: string;
   name: string | null;
@@ -26,6 +37,8 @@ export interface PublicProfileData {
   isProfileLocked: boolean;
   locked: boolean;
   isOwner: boolean;
+  feedbackCount?: number;
+  recentFeedbacks?: PublicProfileFeedbackItem[];
   createdAt: string;
 }
 
@@ -139,21 +152,29 @@ export interface FeedbackUser {
   role: 'ADMIN' | 'CUSTOMER';
 }
 
-export interface FeedbackItem {
+export interface FeedbackReplyItem {
   id: string;
   targetType: FeedbackTargetType;
   productId: string | null;
   postId: string | null;
+  parentId: string | null;
   rating: number;
   comment: string;
   isVerifiedBuyer: boolean;
+  isEdited?: boolean;
   createdAt: string;
+  updatedAt?: string;
   user: FeedbackUser;
+}
+
+export interface FeedbackItem extends FeedbackReplyItem {
+  replies: FeedbackReplyItem[];
 }
 
 export interface FeedbackSummary {
   items: FeedbackItem[];
   totalCount: number;
+  discussionCount?: number;
   averageRating: number;
   distribution: Record<1 | 2 | 3 | 4 | 5, number>;
 }

@@ -1,5 +1,10 @@
 import { api } from './api';
-import { ApiResponse, FeedbackItem, FeedbackSummary, FeedbackTargetType } from '../types';
+import {
+  ApiResponse,
+  FeedbackReplyItem,
+  FeedbackSummary,
+  FeedbackTargetType,
+} from '../types';
 import { fetchWithCache, getCachedData, invalidateClientCache } from '../utils/clientCache';
 
 const TTL_MS = 30_000;
@@ -31,11 +36,22 @@ export const feedbackService = {
   async create(payload: {
     targetType: FeedbackTargetType;
     targetId: string;
-    rating: number;
+    parentId?: string | null;
+    rating?: number;
     comment: string;
-  }): Promise<FeedbackItem> {
-    const { data } = await api.post<ApiResponse<FeedbackItem>>('/feedback', payload);
+  }): Promise<FeedbackReplyItem> {
+    const { data } = await api.post<ApiResponse<FeedbackReplyItem>>('/feedback', payload);
     invalidateClientCache([cacheKey(payload.targetType, payload.targetId)]);
+    return data.data;
+  },
+  async update(
+    id: string,
+    targetType: FeedbackTargetType,
+    targetId: string,
+    payload: { comment: string; rating?: number }
+  ): Promise<FeedbackReplyItem> {
+    const { data } = await api.patch<ApiResponse<FeedbackReplyItem>>(`/feedback/${id}`, payload);
+    invalidateClientCache([cacheKey(targetType, targetId)]);
     return data.data;
   },
   async remove(id: string, targetType: FeedbackTargetType, targetId: string): Promise<void> {
