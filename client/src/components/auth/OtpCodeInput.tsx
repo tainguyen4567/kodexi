@@ -79,9 +79,13 @@ export const OtpCodeInput: React.FC<OtpCodeInputProps> = ({
           ref={(el) => {
             inputRefs.current[idx] = el;
           }}
+          name={`otp_digit_${idx + 1}`}
           type="text"
           inputMode="numeric"
           autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-form-type="other"
           maxLength={length}
           disabled={disabled}
           value={digit}

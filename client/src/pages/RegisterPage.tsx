@@ -319,6 +319,7 @@ export const RegisterPage: React.FC = () => {
                 <Lock className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
                   required
                   minLength={6}
                   value={password}
@@ -345,6 +346,7 @@ export const RegisterPage: React.FC = () => {
                 <Lock className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type={showConfirm ? 'text' : 'password'}
+                  autoComplete="new-password"
                   required
                   minLength={6}
                   value={confirmPassword}

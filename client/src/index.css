@@ -69,6 +69,32 @@
   }
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #f8fafc inset !important;
+  -webkit-text-fill-color: #18181b !important;
+  caret-color: #18181b;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill,
+.dark select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0b0b11 inset !important;
+  -webkit-text-fill-color: #f4f4f5 !important;
+  caret-color: #f3e5ab;
+  transition: background-color 9999s ease-out 0s;
+}
+
 @keyframes kodexi-shimmer {
   100% {
     transform: translateX(100%);

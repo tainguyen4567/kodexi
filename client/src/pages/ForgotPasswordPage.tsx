@@ -303,6 +303,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   <Lock className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     required
                     minLength={6}
                     value={password}
@@ -329,6 +330,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   <Lock className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     required
                     minLength={6}
                     value={confirmPassword}
