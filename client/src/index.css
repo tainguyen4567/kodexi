@@ -4,10 +4,44 @@
 
 @layer utilities {
   .bento-card {
-    @apply rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/50 backdrop-blur-md transition-all duration-200;
+    @apply rounded-2xl border border-zinc-200/90 dark:border-[#D4AF37]/15 bg-white/95 dark:bg-[#111118]/75 shadow-[0_6px_24px_-8px_rgba(24,24,27,0.08)] dark:shadow-none backdrop-blur-md dark:backdrop-blur-xl transition-all duration-300;
   }
   .bento-card-hover {
-    @apply bento-card hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm;
+    @apply bento-card hover:border-amber-600/45 dark:hover:border-[#D4AF37]/40 hover:shadow-[0_14px_34px_-12px_rgba(180,130,20,0.2)] dark:hover:shadow-[0_14px_40px_-16px_rgba(212,175,55,0.22)];
+  }
+  .gold-gradient-text {
+    background: linear-gradient(125deg, #7a5207 0%, #b47d14 45%, #8a5a08 80%, #c48d1f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .gold-gradient-text {
+    background: linear-gradient(125deg, #b88b1e 0%, #f3e5ab 45%, #d4af37 75%, #fff2c6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .gold-btn {
+    background: linear-gradient(135deg, #d4af37 0%, #eed98d 50%, #c59b27 100%);
+    color: #09090d;
+    box-shadow: 0 8px 26px -8px rgba(212, 175, 55, 0.55);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease, box-shadow 0.22s ease;
+  }
+  .gold-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 32px -8px rgba(212, 175, 55, 0.7);
+  }
+  .obsidian-grid-bg {
+    background-image:
+      radial-gradient(ellipse 70% 45% at 20% 0%, rgba(212, 175, 55, 0.08), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 85% 15%, rgba(99, 102, 241, 0.07), transparent 55%),
+      linear-gradient(to right, rgba(212, 175, 55, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(212, 175, 55, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  }
+  .page-enter {
+    animation: kodexi-page-enter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .skeleton-shimmer {
     @apply relative overflow-hidden bg-zinc-200/80 dark:bg-zinc-800/70;
@@ -29,7 +63,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(255, 255, 255, 0.08),
+      rgba(212, 175, 55, 0.1),
       transparent
     );
   }
@@ -38,5 +72,16 @@
 @keyframes kodexi-shimmer {
   100% {
     transform: translateX(100%);
+  }
+}
+
+@keyframes kodexi-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }

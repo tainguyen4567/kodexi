@@ -1,198 +1,369 @@
-import React from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Gamepad2, LogIn, LogOut, Moon, ShieldCheck, Sun, User as UserIcon } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  FileText,
+  Gamepad2,
+  LogIn,
+  LogOut,
+  Moon,
+  Package,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  User as UserIcon,
+  Wrench,
+  X,
+} from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { productService } from '../../services/productService';
 import { postService } from '../../services/postService';
 import { affiliateService } from '../../services/affiliateService';
 
+const QUICK_TOOL_LINKS = [
+  { label: 'Tạo mã QR gắn Logo', to: '/tools/tao-ma-qr-gan-logo' },
+  { label: 'Nén ảnh WebP', to: '/tools/nen-anh-webp' },
+  { label: 'Format JSON / SQL', to: '/tools/format-json-sql' },
+  { label: 'Base64 / JWT / Hash', to: '/tools/base64-jwt-sha256-uuid' },
+  { label: 'Tính lương Gross → Net', to: '/tools/tinh-luong-gross-net' },
+  { label: 'Tạo mã VietQR', to: '/tools/tao-ma-vietqr' },
+  { label: 'Regex Tester', to: '/tools/regex-tester' },
+  { label: 'So sánh Diff Checker', to: '/tools/so-sanh-van-ban-diff' },
+];
+
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const isAdminRoute = pathname.startsWith('/admin');
 
-  const navClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const searchResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const products = (productService.getCachedPublic('SOURCE_CODE') || []).map((p) => ({
+      id: p.id,
+      label: p.title,
+      group: 'Source Code',
+      to: `/store/${p.slug}`,
+      icon: <Package className="h-3.5 w-3.5 text-amber-400" />,
+    }));
+    const games = (productService.getCachedPublic('GAME') || []).map((g) => ({
+      id: g.id,
+      label: g.title,
+      group: 'Game Store',
+      to: `/games/${g.slug}`,
+      icon: <Gamepad2 className="h-3.5 w-3.5 text-violet-400" />,
+    }));
+    const posts = (postService.getCachedPublic() || []).map((p) => ({
+      id: p.id,
+      label: p.title,
+      group: 'Tech Blog',
+      to: `/blog/${p.slug}`,
+      icon: <FileText className="h-3.5 w-3.5 text-sky-400" />,
+    }));
+    const tools = QUICK_TOOL_LINKS.map((t) => ({
+      id: t.to,
+      label: t.label,
+      group: 'Web Tool',
+      to: t.to,
+      icon: <Wrench className="h-3.5 w-3.5 text-emerald-400" />,
+    }));
+
+    const all = [...tools, ...products, ...games, ...posts];
+    if (!q) return all.slice(0, 8);
+    return all.filter(
+      (item) => item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q)
+    ).slice(0, 10);
+  }, [query, searchOpen]);
+
+  const navPillClass = ({ isActive }: { isActive: boolean }) =>
+    `px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] whitespace-nowrap transition-all duration-200 inline-flex items-center gap-1.5 ${
       isActive
-        ? 'text-zinc-900 dark:text-white font-medium'
-        : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+        ? 'bg-zinc-900 text-white dark:bg-[#D4AF37]/15 dark:text-[#F3E5AB] font-medium border border-zinc-800 dark:border-[#D4AF37]/35 shadow-sm'
+        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-[#F5F2EA] border border-transparent'
     }`;
 
   const mobileNavClass = ({ isActive }: { isActive: boolean }) =>
-    `text-xs whitespace-nowrap rounded-md px-2.5 py-1 transition-colors inline-flex items-center gap-1 ${
+    `text-xs whitespace-nowrap rounded-full px-3 py-1 transition-colors inline-flex items-center gap-1 ${
       isActive
-        ? 'bg-indigo-500/10 text-indigo-400 font-medium border border-indigo-500/30'
-        : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+        ? 'bg-amber-500/15 dark:bg-[#D4AF37]/15 text-amber-800 dark:text-[#F3E5AB] font-medium border border-amber-600/35 dark:border-[#D4AF37]/35'
+        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/75 dark:bg-[#09090b]/75 backdrop-blur-md">
-      <div className="flex h-14 w-full items-center justify-between px-4 sm:px-8 lg:px-12">
-        <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight shrink-0">
-          <img
-            src="/logo.png"
-            alt="Kodexi logo"
-            className="h-8 w-8 object-contain drop-shadow-[0_2px_8px_rgba(212,175,55,0.28)]"
-          />
-          <span>Kodexi</span>
-        </Link>
+    <>
+      <header className="sticky top-0 z-40 border-b border-zinc-200/90 dark:border-[#D4AF37]/15 bg-white/90 dark:bg-[#07070B]/80 backdrop-blur-xl">
+        {/* Top subtle luxury announcement strip */}
+        <div className="hidden lg:flex items-center justify-between px-4 sm:px-8 lg:px-12 py-1.5 border-b border-zinc-200/70 dark:border-white/[0.05] text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-600 dark:text-zinc-400">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Hệ sinh thái mã nguồn · 20 Web Tools 100% Client-Side
+          </span>
+          <span>VietQR Tự Động · Source Code · Game Store · Tech Blog</span>
+        </div>
 
-        <nav className="hidden md:flex items-center gap-6">
-          <NavLink
-            to="/store"
-            onMouseEnter={() => productService.prefetchPublic('SOURCE_CODE')}
-            className={navClass}
-          >
+        <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-8 lg:px-12">
+          <Link to="/" className="flex items-center gap-3 shrink-0 group">
+            <img
+              src="/logo.png"
+              alt="Kodexi logo"
+              className="h-9 w-9 object-contain drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)] transition-transform duration-300 group-hover:scale-105"
+            />
+            <div className="leading-tight">
+              <span className="block font-semibold tracking-tight text-base">Kodexi</span>
+              <span className="block text-[10px] font-mono text-amber-700 dark:text-[#D4AF37]/80 tracking-wider">
+                dev.platform
+              </span>
+            </div>
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-1 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-zinc-100/90 dark:bg-[#111118]/80 p-1 backdrop-blur-md">
+            <NavLink
+              to="/store"
+              onMouseEnter={() => productService.prefetchPublic('SOURCE_CODE')}
+              className={navPillClass}
+            >
+              Source Code
+            </NavLink>
+            <NavLink
+              to="/games"
+              onMouseEnter={() => productService.prefetchPublic('GAME')}
+              className={navPillClass}
+            >
+              <Gamepad2 className="h-3.5 w-3.5 text-amber-700 dark:text-[#D4AF37]" />
+              Game Store
+            </NavLink>
+            <NavLink to="/tools" className={navPillClass}>
+              Web Tools
+            </NavLink>
+            <NavLink
+              to="/blog"
+              onMouseEnter={() => postService.prefetchPublic()}
+              className={navPillClass}
+            >
+              Tech Blog
+            </NavLink>
+            <NavLink
+              to="/deals"
+              onMouseEnter={() => affiliateService.prefetchPublic()}
+              className={navPillClass}
+            >
+              Ưu đãi
+            </NavLink>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-100/70 dark:bg-[#111118]/80 px-3 py-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-[#F3E5AB] transition-colors"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">Tìm nhanh...</span>
+              <kbd className="rounded border border-zinc-300 dark:border-zinc-700 px-1.5 py-0.5 text-[10px] font-mono">
+                ⌘K
+              </kbd>
+            </button>
+
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 dark:border-white/[0.1] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-[#F3E5AB] transition-colors"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            {user ? (
+              <div className="flex items-center gap-2">
+                {user.role === 'ADMIN' ? (
+                  <Link
+                    to="/admin"
+                    onMouseEnter={() => {
+                      productService.prefetchAdmin('SOURCE_CODE');
+                      productService.prefetchAdmin('GAME');
+                      postService.prefetchAdmin();
+                      affiliateService.prefetchAdmin();
+                    }}
+                    className="gold-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Dashboard
+                  </Link>
+                ) : (
+                  <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 dark:border-white/[0.1] px-2.5 py-1 text-xs">
+                    {user.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt={user.name || user.email}
+                        className="h-5 w-5 rounded-full object-cover"
+                      />
+                    ) : (
+                      <UserIcon className="h-3.5 w-3.5 text-zinc-400" />
+                    )}
+                    <span className="max-w-[120px] truncate font-medium">
+                      {user.name || user.email}
+                    </span>
+                  </div>
+                )}
+                <button
+                  onClick={logout}
+                  title="Đăng xuất"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 dark:border-white/[0.1] text-zinc-500 hover:text-red-400 transition-colors"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                Đăng nhập
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile & Narrow Viewport Nav Row */}
+        <nav className="flex md:hidden items-center gap-2 overflow-x-auto border-t border-zinc-200/70 dark:border-white/[0.06] px-4 py-2">
+          <NavLink to="/store" className={mobileNavClass}>
             Source Code
           </NavLink>
-          <NavLink
-            to="/games"
-            onMouseEnter={() => productService.prefetchPublic('GAME')}
-            className={navClass}
-          >
-            <Gamepad2 className="h-4 w-4 text-violet-400" />
+          <NavLink to="/games" className={mobileNavClass}>
+            <Gamepad2 className="h-3.5 w-3.5 text-[#D4AF37]" />
             Game Store
           </NavLink>
-          <NavLink to="/tools" className={navClass}>
+          <NavLink to="/tools" className={mobileNavClass}>
             Web Tools
           </NavLink>
-          <NavLink
-            to="/blog"
-            onMouseEnter={() => postService.prefetchPublic()}
-            className={navClass}
-          >
+          <NavLink to="/blog" className={mobileNavClass}>
             Tech Blog
           </NavLink>
-          <NavLink
-            to="/deals"
-            onMouseEnter={() => affiliateService.prefetchPublic()}
-            className={navClass}
-          >
+          <NavLink to="/deals" className={mobileNavClass}>
             Ưu đãi
           </NavLink>
         </nav>
 
-        <div className="flex items-center gap-2">
-          {/* Tạm ẩn nút Nhận Job Zalo */}
+        {/* Quick Admin Navigation Strip */}
+        {user?.role === 'ADMIN' && isAdminRoute && (
+          <nav className="flex items-center gap-2 overflow-x-auto border-t border-zinc-200/70 dark:border-[#D4AF37]/15 px-4 sm:px-8 lg:px-12 py-1.5 bg-zinc-100/70 dark:bg-[#0D0D14]/90">
+            <NavLink to="/admin" end className={mobileNavClass}>
+              Tổng quan
+            </NavLink>
+            <NavLink
+              to="/admin/products"
+              onMouseEnter={() => productService.prefetchAdmin('SOURCE_CODE')}
+              className={mobileNavClass}
+            >
+              Quản lý Source Code
+            </NavLink>
+            <NavLink
+              to="/admin/games"
+              onMouseEnter={() => productService.prefetchAdmin('GAME')}
+              className={mobileNavClass}
+            >
+              Quản lý Game Store
+            </NavLink>
+            <NavLink
+              to="/admin/posts"
+              onMouseEnter={() => postService.prefetchAdmin()}
+              className={mobileNavClass}
+            >
+              Quản lý Tech Blog
+            </NavLink>
+            <NavLink
+              to="/admin/affiliates"
+              onMouseEnter={() => affiliateService.prefetchAdmin()}
+              className={mobileNavClass}
+            >
+              Quản lý Affiliate
+            </NavLink>
+          </nav>
+        )}
+      </header>
 
-          {user ? (
-            <div className="flex items-center gap-2">
-              {user.role === 'ADMIN' ? (
-                <Link
-                  to="/admin"
-                  onMouseEnter={() => {
-                    productService.prefetchAdmin('SOURCE_CODE');
-                    productService.prefetchAdmin('GAME');
-                    postService.prefetchAdmin();
-                    affiliateService.prefetchAdmin();
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-3 py-1.5 text-xs font-medium hover:opacity-90 transition-opacity"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Dashboard
-                </Link>
-              ) : (
-                <div className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 text-xs">
-                  {user.avatarUrl ? (
-                    <img
-                      src={user.avatarUrl}
-                      alt={user.name || user.email}
-                      className="h-5 w-5 rounded-full object-cover"
-                    />
-                  ) : (
-                    <UserIcon className="h-3.5 w-3.5 text-zinc-400" />
-                  )}
-                  <span className="max-w-[120px] truncate font-medium">
-                    {user.name || user.email}
-                  </span>
-                </div>
-              )}
+      {/* Quick Command Search Modal */}
+      {searchOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 backdrop-blur-sm p-4 pt-20"
+          onClick={() => setSearchOpen(false)}
+        >
+          <div
+            className="bento-card w-full max-w-lg overflow-hidden bg-white dark:bg-[#111118] border-[#D4AF37]/30 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2.5 border-b border-zinc-200 dark:border-white/[0.08] px-4 py-3">
+              <Search className="h-4 w-4 text-[#D4AF37]" />
+              <input
+                autoFocus
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Tìm nhanh công cụ, Source Code, Game, bài viết..."
+                className="flex-1 bg-transparent text-sm focus:outline-none"
+              />
               <button
-                onClick={logout}
-                title="Đăng xuất"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-red-400 transition-colors"
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="text-zinc-400 hover:text-white"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-          ) : (
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors"
-            >
-              <LogIn className="h-3.5 w-3.5" />
-              Đăng nhập
-            </Link>
-          )}
-
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition-colors"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+            <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+              {searchResults.length === 0 ? (
+                <p className="py-6 text-center text-xs text-zinc-500">Không tìm thấy kết quả phù hợp.</p>
+              ) : (
+                searchResults.map((item) => (
+                  <button
+                    key={`${item.group}-${item.id}`}
+                    type="button"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setQuery('');
+                      navigate(item.to);
+                    }}
+                    className="w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-xs hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      {item.icon}
+                      <span className="truncate font-medium">{item.label}</span>
+                    </span>
+                    <span className="shrink-0 rounded-md border border-zinc-200 dark:border-white/[0.08] px-2 py-0.5 text-[10px] font-mono text-zinc-500">
+                      {item.group}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+            <div className="border-t border-zinc-200 dark:border-white/[0.06] px-4 py-2 flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+              <span className="inline-flex items-center gap-1">
+                <Sparkles className="h-3 w-3 text-[#D4AF37]" />
+                Kodexi Quick Jump
+              </span>
+              <span>ESC để đóng</span>
+            </div>
+          </div>
         </div>
-      </div>
-
-      {/* Responsive nav row for mobile & narrow split-pane viewports */}
-      <nav className="flex md:hidden items-center gap-2 overflow-x-auto border-t border-zinc-200/70 dark:border-zinc-800/70 px-4 py-2">
-        <NavLink to="/store" className={mobileNavClass}>
-          Source Code
-        </NavLink>
-        <NavLink to="/games" className={mobileNavClass}>
-          <Gamepad2 className="h-3.5 w-3.5 text-violet-400" />
-          Game Store
-        </NavLink>
-        <NavLink to="/tools" className={mobileNavClass}>
-          Web Tools
-        </NavLink>
-        <NavLink to="/blog" className={mobileNavClass}>
-          Tech Blog
-        </NavLink>
-        <NavLink to="/deals" className={mobileNavClass}>
-          Ưu đãi
-        </NavLink>
-      </nav>
-
-      {/* Quick Admin navigation strip when inside /admin */}
-      {user?.role === 'ADMIN' && isAdminRoute && (
-        <nav className="flex items-center gap-2 overflow-x-auto border-t border-zinc-200/70 dark:border-zinc-800/70 px-4 sm:px-8 lg:px-12 py-1.5 bg-zinc-100/60 dark:bg-zinc-900/40">
-          <NavLink to="/admin" end className={mobileNavClass}>
-            Tổng quan
-          </NavLink>
-          <NavLink
-            to="/admin/products"
-            onMouseEnter={() => productService.prefetchAdmin('SOURCE_CODE')}
-            className={mobileNavClass}
-          >
-            Quản lý Source Code
-          </NavLink>
-          <NavLink
-            to="/admin/games"
-            onMouseEnter={() => productService.prefetchAdmin('GAME')}
-            className={mobileNavClass}
-          >
-            Quản lý Game Store
-          </NavLink>
-          <NavLink
-            to="/admin/posts"
-            onMouseEnter={() => postService.prefetchAdmin()}
-            className={mobileNavClass}
-          >
-            Quản lý Tech Blog
-          </NavLink>
-          <NavLink
-            to="/admin/affiliates"
-            onMouseEnter={() => affiliateService.prefetchAdmin()}
-            className={mobileNavClass}
-          >
-            Quản lý Affiliate
-          </NavLink>
-        </nav>
       )}
-    </header>
+    </>
   );
 };
