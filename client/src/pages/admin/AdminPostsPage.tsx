@@ -13,6 +13,7 @@ import {
 import { AiNewsTopic, AiSyncResponse, postService } from '../../services/postService';
 import { Post } from '../../types';
 import { AdminRowSkeleton } from '../../components/common/Skeleton';
+import { ImageUploadField } from '../../components/admin/ImageUploadField';
 
 export const AdminPostsPage: React.FC = () => {
   const cached = postService.getCachedAdmin();
@@ -208,19 +209,18 @@ export const AdminPostsPage: React.FC = () => {
           placeholder="Tiêu đề bài viết..."
           className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           <input
             value={excerpt}
             onChange={(e) => setExcerpt(e.target.value)}
             placeholder="Tóm tắt ngắn..."
             className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
           />
-          <input
-            type="url"
+          <ImageUploadField
             value={coverImage}
-            onChange={(e) => setCoverImage(e.target.value)}
-            placeholder="URL ảnh bìa minh họa (https://...)"
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+            onChange={setCoverImage}
+            folder="posts"
+            placeholder="URL ảnh bìa bài viết (https://...) hoặc upload"
           />
         </div>
         <input

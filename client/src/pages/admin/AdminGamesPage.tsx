@@ -16,6 +16,7 @@ import { productService } from '../../services/productService';
 import { Product } from '../../types';
 import { formatVND } from '../../utils/format';
 import { AdminRowSkeleton } from '../../components/common/Skeleton';
+import { ImageUploadField } from '../../components/admin/ImageUploadField';
 
 export const AdminGamesPage: React.FC = () => {
   const cached = productService.getCachedAdmin('GAME');
@@ -162,13 +163,12 @@ export const AdminGamesPage: React.FC = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <input
-            type="url"
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <ImageUploadField
             value={thumbnailUrl}
-            onChange={(e) => setThumbnailUrl(e.target.value)}
-            placeholder="URL ảnh bìa Game (https://...)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+            onChange={setThumbnailUrl}
+            folder="games"
+            placeholder="URL ảnh bìa Game (https://...) hoặc upload"
           />
           <input
             type="url"

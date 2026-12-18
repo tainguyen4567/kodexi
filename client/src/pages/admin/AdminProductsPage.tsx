@@ -5,6 +5,7 @@ import { productService } from '../../services/productService';
 import { Product } from '../../types';
 import { formatVND } from '../../utils/format';
 import { AdminRowSkeleton } from '../../components/common/Skeleton';
+import { ImageUploadField } from '../../components/admin/ImageUploadField';
 
 export const AdminProductsPage: React.FC = () => {
   const cached = productService.getCachedAdmin('SOURCE_CODE');
@@ -12,6 +13,7 @@ export const AdminProductsPage: React.FC = () => {
   const [loading, setLoading] = useState(!cached);
   const [title, setTitle] = useState('');
   const [tagline, setTagline] = useState('');
+  const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState(0);
   const [techStack, setTechStack] = useState('React, TypeScript, Node.js');
@@ -33,6 +35,7 @@ export const AdminProductsPage: React.FC = () => {
       title,
       category: 'SOURCE_CODE',
       tagline,
+      thumbnailUrl: thumbnailUrl.trim() || null,
       description,
       price: Number(price),
       techStack: techStack.split(',').map((s) => s.trim()).filter(Boolean),
@@ -40,6 +43,7 @@ export const AdminProductsPage: React.FC = () => {
     });
     setTitle('');
     setTagline('');
+    setThumbnailUrl('');
     setDescription('');
     setPrice(0);
     load();
@@ -78,12 +82,20 @@ export const AdminProductsPage: React.FC = () => {
             className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
           />
         </div>
-        <input
-          value={tagline}
-          onChange={(e) => setTagline(e.target.value)}
-          placeholder="Tagline ngắn..."
-          className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <input
+            value={tagline}
+            onChange={(e) => setTagline(e.target.value)}
+            placeholder="Tagline ngắn..."
+            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-transparent px-3 py-2 text-sm"
+          />
+          <ImageUploadField
+            value={thumbnailUrl}
+            onChange={setThumbnailUrl}
+            folder="products"
+            placeholder="URL ảnh minh họa Source Code hoặc upload"
+          />
+        </div>
         <input
           value={techStack}
           onChange={(e) => setTechStack(e.target.value)}

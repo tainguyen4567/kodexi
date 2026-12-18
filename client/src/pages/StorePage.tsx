@@ -54,27 +54,42 @@ export const StorePage: React.FC = () => {
               key={p.id}
               to={`/store/${p.slug}`}
               onMouseEnter={() => productService.prefetchBySlug(p.slug)}
-              className="bento-card-hover p-5 flex flex-col justify-between"
+              className="bento-card-hover overflow-hidden flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono text-zinc-500">v{p.version}</span>
-                  <span
-                    className={`rounded-md px-2 py-0.5 text-xs font-medium ${
-                      p.price === 0
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                        : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
-                    }`}
-                  >
-                    {formatVND(p.price)}
-                  </span>
+                {p.thumbnailUrl && (
+                  <div className="aspect-video w-full overflow-hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
+                    <img
+                      src={p.thumbnailUrl}
+                      alt={p.title}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.parentElement!.style.display = 'none';
+                      }}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className="p-5 pb-0">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-mono text-zinc-500">v{p.version}</span>
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                        p.price === 0
+                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                          : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                      }`}
+                    >
+                      {formatVND(p.price)}
+                    </span>
+                  </div>
+                  <h2 className="mt-3 font-semibold">{p.title}</h2>
+                  <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3">
+                    {p.tagline || p.description}
+                  </p>
                 </div>
-                <h2 className="mt-3 font-semibold">{p.title}</h2>
-                <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3">
-                  {p.tagline || p.description}
-                </p>
               </div>
-              <div className="mt-4 flex flex-wrap gap-1.5">
+              <div className="p-5 pt-4 flex flex-wrap gap-1.5">
                 {p.techStack.map((tech) => (
                   <span
                     key={tech}

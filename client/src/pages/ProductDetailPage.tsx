@@ -53,6 +53,7 @@ export const ProductDetailPage: React.FC = () => {
         title={product.title}
         description={product.tagline || product.description.slice(0, 155)}
         path={`/store/${product.slug}`}
+        image={product.thumbnailUrl || undefined}
       />
       <Link to="/store" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
         <ArrowLeft className="h-3.5 w-3.5" />
@@ -77,6 +78,19 @@ export const ProductDetailPage: React.FC = () => {
             )}
           </div>
         </div>
+
+        {product.thumbnailUrl && (
+          <div className="overflow-hidden rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-900/40">
+            <img
+              src={product.thumbnailUrl}
+              alt={product.title}
+              onError={(e) => {
+                e.currentTarget.parentElement!.style.display = 'none';
+              }}
+              className="w-full max-h-96 object-cover"
+            />
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {product.techStack.map((tech) => (
